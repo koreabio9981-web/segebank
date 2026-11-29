@@ -32,7 +32,7 @@ const only = process.argv[3];
   await p.evaluate(() => order()); await cap(p, '10_몰_05_주문완료', '몰 / 주문 완료');
   await go('mypage', '10_몰_06_마이페이지', '몰 / 마이페이지');
   await p.close();
-  for (const [f, pre, lab] of [['office.html','20_오피스','오피스'],['seller.html','30_판매자센터','판매자센터'],['admin.html','40_관리자','관리자']]) {
+  for (const [f, pre, lab] of [['office.html','20_오피스','오피스'],['seller.html','30_판매자센터','판매자센터'],['admin.html','40_관리자','관리자'],['franchise.html','70_분양BC','분양 B·C']]) {
     p = await desk.newPage(); await p.goto(ROOT + f);
     const items = await p.$$eval('.side a[href^="#"]', as => as.map(a => [a.getAttribute('href').slice(1), a.textContent.trim()]));
     let i = 1;
@@ -43,6 +43,10 @@ const only = process.argv[3];
   p = await mob.newPage();
   const ms = [['', '01_시작'], ['shop', '02_손님화면'], ['items', '03_진열상품'], ['manage', '04_관리'], ['stats', '05_실적'], ['done', '06_개설완료']];
   for (const [h, t] of ms) { await p.goto(ROOT + 'myshop.html' + (h ? '#' + h : '')); await cap(p, `50_개인몰_${t}`, `개인몰(휴대폰) / ${t.slice(3)}`); }
+  await p.goto(ROOT + 'account.html'); await p.evaluate(() => localStorage.clear());
+  const acc = [['ref','03_추천링크'],['login','01_로그인'],['find','02_아이디찾기'],['terms','04_약관동의'],['verify','05_본인인증'],['account','06_아이디비밀번호'],['sponsor','07_추천인확인'],['joined','08_가입완료'],['install','09_홈화면설치'],['installHint','10_설치안내'],['offline','11_인터넷끊김'],['member','12_유료회원안내'],['charge','13_충전결제'],['charged','14_충전완료'],['wallet','15_내포인트'],['refund','16_환불신청'],['refunded','17_환불완료']];
+  await p.evaluate(() => { DB.acc = {agree:{tos:true,priv:true,mlm:true,mkt:false}, phone:'010-1234-5678', verified:true, id:'hong01', pay:'card', amount:1500000, charged:true, refund:true}; save(); });
+  for (const [h, t] of acc.sort()) { await p.goto(ROOT + 'account.html#' + h); await cap(p, `55_가입포인트_${t}`, `가입·포인트(휴대폰) / ${t.slice(3)}`); }
   for (const [f, h, t] of [['mall.html','','60_몰모바일_01_홈'],['mall.html','mypage','60_몰모바일_02_마이페이지'],['office.html','','61_오피스모바일_01_홈'],['office.html','wallet','61_오피스모바일_02_지갑']]) {
     await p.goto(ROOT + f + (h ? '#' + h : '')); await cap(p, t, t.replace(/^\d+_/, '').replace(/_\d+_/, ' / '));
   }

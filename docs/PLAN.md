@@ -30,7 +30,7 @@
 | ① 사업 조건 | ✅ 다단계, 도메인 sogaebank.com, 판매 방식 3종(관리자 설정), 유료회원 150만 원(포인트형) | [다단계](MLM_COMPLIANCE.md) · [판매 방식](SALES_MODEL_DESIGN.md) · [유료회원](PAID_MEMBERSHIP_DESIGN.md) |
 | ② 수당규정서 | ✅ **v0.3 승인 + 변호사 검토 완료**(매칭 5%) → 의견서 반영 후 v1.0 확정 | [기준서 v0.3](BONUS_RULES_V0.3.md) · 시뮬레이터(엑셀·웹·Access) |
 | ③ 사이트맵 | ✅ | [모바일 웹 설계](MOBILE_WEB_DESIGN.md) |
-| ④ 화면 설계 | ✅ 시안(몰·오피스·판매자센터·관리자·개인몰) | `mockup/` |
+| ④ 화면 설계 | ✅ 전체 시안 91화면(몰·오피스·판매자센터·관리자·개인몰·가입/포인트·분양 B/C) + 피그마 편집용 SVG | `mockup/`, `design/figma/` |
 | ⑤ 디자인 기준 | ✅ 기본 기준 + 홍보물 | [모바일 웹 설계](MOBILE_WEB_DESIGN.md) 5장 · `marketing/` |
 | ⑥ 시스템 설계 | ✅ (바이너리·포인트·분양 반영) | [시스템](SEGEBANK_DESIGN.md) · [분양](MALL_FRANCHISE_DESIGN.md) · [수당 기준서 v0.3](BONUS_RULES_V0.3.md) · [개발 설계서](dev/TECH_SPEC.md) |
 | ⑦ 외부 연동 목록 | ✅ 14개 연동, 계약 서류표 | [외부 연동](INTEGRATIONS.md) |

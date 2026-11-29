@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분양 B·C 시안</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  .pv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .pv-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#eef0f4;font-size:12px;color:var(--sub)}
+  .pv-bar i{width:10px;height:10px;border-radius:50%;background:#cfd5e1;display:inline-block}
+  .pv-bar span{margin-left:8px;background:#fff;border-radius:6px;padding:3px 10px;flex:1}
+  .sf-head{display:flex;align-items:center;gap:14px;padding:16px 22px;color:#fff}
+  .sf-head b{font-size:20px}.sf-head nav{margin-left:auto;display:flex;gap:16px;font-size:13px;opacity:.9}
+  .sf-banner{padding:34px 22px;font-size:22px;font-weight:800}
+  .sf-banner p{font-size:13px;font-weight:400;margin-top:6px;opacity:.85}
+  .sf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px 22px}
+  .sf-grid .nm{font-size:13px;margin-top:6px}.sf-grid .pr{font-weight:700}
+  .sf-foot{background:#f4f6fa;padding:14px 22px;font-size:11px;color:var(--sub);line-height:1.7}
+  .sw{display:flex;gap:8px}.sw label{width:34px;height:34px;border-radius:8px;cursor:pointer;border:3px solid transparent}.sw label.on{border-color:var(--ink)}
+  .sw input{display:none}
+  .two{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
+  .plan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .plan .card{margin:0}.plan .card.on{border:2px solid var(--pri)}
+  .plan ul{padding-left:18px;margin:8px 0;color:var(--sub);font-size:13px}
+  .price{font-size:22px;font-weight:800;margin:6px 0}
+  .chk2 div{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+  .wl-head{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line)}
+  .wl-head b{font-size:20px;color:#0f766e}
+  @media (max-width:1000px){.two{grid-template-columns:1fr}.sf-grid{grid-template-columns:repeat(2,1fr)}.plan{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="assets/common.js"></script>
+<script>
+if (!DB.fr) DB.fr = {bApplied:true, bStatus:'승인', bColor:'#1a8f5a', bSlug:'greenfood', bNotice:'11월 김장 김치 예약 판매 중!', bShowMain:true,
+  tenants:[
+    {id:'T001', name:'에이비씨몰', domain:'abcmall.com', sub:'abcmall.sogaebank.com', plan:'표준', opened:'2026-10-01', status:'운영중', ssl:'정상', mlm:false, fee:0},
+    {id:'T002', name:'헬스온', domain:'', sub:'healthon.sogaebank.com', plan:'기본', opened:'2026-11-10', status:'운영중', ssl:'정상', mlm:false, fee:0},
+    {id:'T003', name:'라이프케어', domain:'lifecare.co.kr', sub:'lifecare.sogaebank.com', plan:'프리미엄', opened:'', status:'오픈준비', ssl:'발급대기', mlm:true, fee:0},
+    {id:'T004', name:'굿딜스토어', domain:'gooddeal.kr', sub:'gooddeal.sogaebank.com', plan:'기본', opened:'2026-08-15', status:'정지', ssl:'만료임박', mlm:false, fee:0}]};
+const F = DB.fr;
+const PLANS = {기본:['몰 + 관리자', '하위 주소', '상품 1,000개'], 표준:['기본 포함', '자기 도메인 연결', '판매자 입점(분양 B)'], 프리미엄:['표준 포함', '회원 개인몰(분양 A)', '추천·조직 기능 🔒', '전용 지원']};
+const FRBADGE = {운영중:'ok', 오픈준비:'warn', 정지:'bad', 정상:'ok', 발급대기:'warn', 만료임박:'bad', 미납:'bad', 납부:'ok', 청구:'warn'};
+const fb = s => `<span class="b ${FRBADGE[s] || BADGE[s] || 'n'}">${esc(s)}</span>`;
+const greenProducts = () => DB.products.filter(p => p.seller === 'S001' && p.status !== '숨김');
+const browser = (url, inner) => `<div class="pv"><div class="pv-bar"><i></i><i></i><i></i><span>🔒 ${url}</span></div>${inner}</div>`;
+
+/* 분양 B: 판매자 독립몰 손님 화면 */
+const storeHome = () => browser(`${F.bSlug}.sogaebank.com`, `
+  <div class="sf-head" style="background:${F.bColor}"><b>그린푸드</b><span style="font-size:12px;opacity:.85">농장에서 바로 온 김치</span><nav><span>전체</span><span>김치</span><span>육류</span><span>공지</span><span>로그인</span><span>🛒</span></nav></div>
+  <div class="sf-banner" style="background:${F.bColor}22;color:${F.bColor}">${esc(F.bNotice)}<p>소개뱅크 계정으로 로그인해서 바로 주문할 수 있어요.</p></div>
+  <div class="sf-grid">${greenProducts().map(p => `<div>${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${won(p.price)}</div>${p.status === '품절' ? '<div class="help" style="color:var(--bad)">품절</div>' : ''}</div>`).join('')}</div>
+  <div class="sf-foot">판매자: 그린푸드 (대표 오정민 · 사업자 123-45-67890 · 통신판매업 ○○○) · 주문·결제는 (주)소개뱅크 시스템으로 처리됩니다.<br>고객센터: 그린푸드 02-111-2222 / 소개뱅크 ○○○○-○○○○ · 이 쇼핑몰에서 산 상품도 소개뱅크 몰 마이페이지에서 주문 내역을 볼 수 있습니다.</div>`);
+
+/* 분양 C: 화이트라벨 업체 손님 화면 */
+const wlHome = () => browser('abcmall.com', `
+  <div class="wl-head"><b>ABC MALL</b><input placeholder="ABC몰에서 검색" style="max-width:360px"><span style="margin-left:auto;font-size:13px;color:var(--sub)">로그인 · 회원가입 · 장바구니</span></div>
+  <div class="sf-banner" style="background:#e6f4f1;color:#0f766e">에이비씨몰 오픈 기념 전 상품 무료배송<p>에이비씨몰 회원 전용 혜택 (소개뱅크 회원과 별도 가입)</p></div>
+  <div class="sf-grid">${[['프리미엄 원두 1kg', 32000, '#6b4f3a'], ['드립백 50개입', 27500, '#a0522d'], ['핸드드립 세트', 58000, '#556b2f'], ['콜드브루 원액', 19800, '#2f4f4f']].map(([n, p, c]) => `<div><div class="thumb" style="background:${c}">${n[0]}</div><div class="nm">${n}</div><div class="pr">${won(p)}</div></div>`).join('')}</div>
+  <div class="sf-foot">상호: (주)에이비씨 · 대표 ○○○ · 사업자 ○○○-○○-○○○○○ · 통신판매업 ○○○ · 개인정보보호책임자 ○○○<br>결제대행: 에이비씨 자체 PG 계약 · 이 쇼핑몰은 소개뱅크 쇼핑몰 솔루션으로 만들어졌습니다(표시 여부는 요금제별 설정).</div>`);
+
+const ROLE = {seller:'판매자 · 그린푸드', platform:'플랫폼 본사 · 최고관리자', tenant:'업체 관리자 · 에이비씨몰'};
+let role = 'seller';
+
+sideApp({
+  brand:'분양', role:() => ROLE[curRole()],
+  menus:[
+    ['분양 B · 판매자센터', {
+      bApply:['독립몰 신청 · 상태', () => `<div class="steps"><div class="done">1. 신청</div><div class="${F.bStatus === '승인' ? 'done' : 'on'}">2. 관리자 승인</div><div class="${F.bStatus === '승인' ? 'on' : ''}">3. 꾸미기 · 오픈</div></div>`
+        + card('독립몰 신청 (SEL-20)', `<div class="form2">
+          <div class="field"><label>희망 주소 <i>*</i></label><div style="display:flex;align-items:center;gap:6px"><input value="${F.bSlug}" style="max-width:200px"><span class="help">.sogaebank.com</span></div><div class="help" style="color:var(--ok)">✔ 사용할 수 있는 주소입니다 (금칙어·중복 검사)</div></div>
+          <div class="field"><label>독립몰 이름 <i>*</i></label><input value="그린푸드"></div>
+          <div class="field"><label>소개 문구</label><input value="농장에서 바로 온 김치"></div>
+          <div class="field"><label>소개뱅크 몰에도 함께 노출</label><select><option>노출함 (권장)</option><option>독립몰에만 노출</option></select></div></div>
+          <p class="help">독립몰 주문 수수료: 몰 직접 유입 8% (소개뱅크 몰 주문은 기존 수수료) · 월 이용료 [ ]원 (결정 필요)</p>`)
+        + card('신청 상태', table([['신청일', r => r[0]], ['희망 주소', r => r[1]], ['상태', r => badge(r[2])], ['처리일', r => r[3]], ['메모', r => r[4]]],
+            [['2026-11-25', 'greenfood.sogaebank.com', F.bStatus, F.bStatus === '승인' ? '2026-11-26' : '-', F.bStatus === '승인' ? '꾸미기 후 [오픈]을 누르면 공개됩니다' : '관리자 › 분양몰 관리에서 심사']]))
+        + `<div class="bar"><button class="ghost" onclick="F.bStatus=F.bStatus==='승인'?'승인대기':'승인';save();rerender()">데모: 상태 바꾸기 (${F.bStatus})</button><a class="btn" href="#bDesign">꾸미기로 이동</a></div>`],
+      bDesign:['독립몰 꾸미기', () => `<div class="two">
+        ${card('꾸미기 (SEL-21 · PC 권장)', `
+          <div class="field"><label>대표 색</label><div class="sw">${['#1a8f5a', '#2457d6', '#d9622b', '#1d2433', '#8e44ad'].map(c => `<label class="${F.bColor === c ? 'on' : ''}" style="background:${c}"><input type="radio" name="c" onchange="F.bColor='${c}';save();rerender()"></label>`).join('')}</div></div>
+          <div class="field"><label>로고</label><div class="drop" style="padding:14px">로고 이미지 올리기 (PNG, 가로 400px 권장)</div></div>
+          <div class="field"><label>배너 문구</label><input value="${esc(F.bNotice)}" onchange="F.bNotice=this.value;save();rerender()"></div>
+          <div class="field"><label>상단 메뉴</label><input value="전체, 김치, 육류, 공지"></div>
+          <div class="field"><label>자기 도메인 연결 (2단계)</label><input placeholder="예: greenfood.co.kr" disabled><div class="help">2단계에서 제공 · 연결하면 보안 인증서(SSL) 자동 발급</div></div>
+          <div style="display:flex;gap:8px"><button class="ghost" onclick="toast('임시 저장 (시안)')">임시 저장</button><button onclick="toast('오픈 완료 (시안)');location.hash='bStore'">저장하고 오픈</button></div>`)}
+        <div>${storeHome()}</div></div>`],
+      bStore:['손님 화면 미리보기', () => storeHome() + `<p class="help" style="margin-top:10px">상품을 누르면 소개뱅크 몰과 같은 상품 상세·주문 화면이 독립몰 머리말·꼬리말로 열립니다(SF-02). 회원은 소개뱅크 공통 계정입니다.</p>`],
+    }],
+    ['분양 C · 플랫폼 본사', {
+      pTenants:['분양 업체 목록', () => kpis([['운영 중', F.tenants.filter(t => t.status === '운영중').length + '곳'], ['오픈 준비', F.tenants.filter(t => t.status === '오픈준비').length + '곳'], ['정지', F.tenants.filter(t => t.status === '정지').length + '곳'], ['이번 달 이용료 청구', won(1290000)]])
+        + card('분양 업체 (PLT-01)', `<div class="bar"><input placeholder="업체명·도메인 검색"><select><option>전체 상태</option><option>운영중</option><option>오픈준비</option><option>정지</option></select><a class="btn" href="#pCreate">+ 분양 사이트 생성</a></div>`
+          + table([['업체 ID', r => r.id], ['업체명', r => esc(r.name)], ['주소', r => `${r.domain || '-'}<br><span class="help">${r.sub}</span>`], ['요금제', r => r.plan], ['개설일', r => r.opened || '-'], ['추천·조직', r => r.mlm ? '<span class="b warn">🔒 등록증빙 대기</span>' : '<span class="b g">꺼짐</span>'], ['상태', r => fb(r.status)],
+            ['관리', r => `<button class="sm ghost" onclick="toast('${esc(r.name)} 관리자 화면 열기 (접속 기록 남음)')">들어가기</button> <button class="sm ${r.status === '정지' ? '' : 'bad'}" onclick="toggleTenant('${r.id}')">${r.status === '정지' ? '정지 해제' : '정지'}</button>`]], F.tenants))
+        + `<p class="help">본사 최고관리자가 업체 데이터를 열면 누가·언제·무엇을 봤는지 기록됩니다. 업체끼리는 데이터가 완전히 분리됩니다(tenant_id + 행 단위 보안).</p>`],
+      pCreate:['분양 사이트 생성', () => `<div class="steps"><div class="done">1. 상담</div><div class="done">2. 계약</div><div class="on">3. 사이트 생성</div><div>4. 업체 설정</div><div>5. 본사 점검 · 오픈</div></div>`
+        + card('분양 사이트 생성 (계약 완료 업체)', `<div class="form2">
+          <div class="field"><label>업체명 <i>*</i></label><input value="라이프케어"></div>
+          <div class="field"><label>사업자등록번호 <i>*</i></label><input value="678-90-12345"></div>
+          <div class="field"><label>하위 주소 <i>*</i></label><div style="display:flex;align-items:center;gap:6px"><input value="lifecare" style="max-width:200px"><span class="help">.sogaebank.com</span></div></div>
+          <div class="field"><label>요금제 <i>*</i></label><select><option>기본</option><option>표준</option><option selected>프리미엄</option></select></div>
+          <div class="field"><label>업체 관리자 이메일 <i>*</i></label><input value="admin@lifecare.co.kr"></div>
+          <div class="field"><label>계약서 · 개인정보 처리위탁 계약서 <i>*</i></label><div class="drop" style="padding:12px">파일 2개 올리기</div></div></div>`)
+        + card('자동으로 준비되는 것', `<div class="chk2">${['업체 공간(tenant) 생성 · 데이터 분리', '업체 관리자 계정 발급 (첫 로그인 시 비밀번호 변경)', '기본 카테고리 · 약관 틀 · 개인정보처리방침 틀', '하위 주소 발급 · 보안 인증서(SSL)', '추천·조직 기능은 꺼진 상태로 시작 (방문판매법 등록 증빙 확인 후 켬)'].map(t => `<div>✔ ${t}</div>`).join('')}</div>`)
+        + `<div class="bar"><button onclick="toast('사이트 생성 완료 (시안) → 업체에 안내 메일 발송');location.hash='pTenants'">사이트 생성</button></div>`],
+      pPlans:['요금제 · 청구', () => `<div class="plan">${Object.entries(PLANS).map(([k, f], i) => `<div class="card ${k === '표준' ? 'on' : ''}"><b>${k}</b><div class="price">월 [ ]원</div><ul>${f.map(x => `<li>${x}</li>`).join('')}</ul><div class="help">개설비 [ ]원 · 금액 결정 필요</div><div class="help">이용 업체 ${F.tenants.filter(t => t.plan === k).length}곳</div></div>`).join('')}</div>`
+        + card('이번 달 청구 (PLT-02)', table([['업체', r => r[0]], ['요금제', r => r[1]], ['청구액', r => won(r[2]), 'r'], ['청구일', r => r[3]], ['납부', r => fb(r[4])], ['처리', r => r[4] === '미납' ? `<button class="sm ghost" onclick="toast('미납 안내 발송 (시안)')">안내 발송</button>` : '-']],
+            [['에이비씨몰', '표준', 590000, '2026-11-01', '납부'], ['헬스온', '기본', 290000, '2026-11-10', '청구'], ['굿딜스토어', '기본', 290000, '2026-10-15', '미납'], ['라이프케어', '프리미엄', 0, '-', '청구']]))
+        + `<p class="help">미납 30일이면 이용 정지 안내, 60일이면 정지(계약서 조건). 정지해도 데이터는 계약 기간 동안 보관 후 반환·삭제합니다.</p>`],
+      pDomains:['도메인 · 인증서', () => card('도메인 · 보안 인증서 상태 (PLT-03)', table([['업체', r => esc(r.name)], ['하위 주소', r => r.sub], ['자기 도메인', r => r.domain || '-'], ['DNS 연결', r => r.domain ? (r.ssl === '발급대기' ? fb('발급대기') : fb('정상')) : '-'], ['인증서(SSL)', r => fb(r.ssl)], ['만료일', r => r.ssl === '만료임박' ? '<b style="color:var(--bad)">2026-12-05</b>' : '2027-02-01'], ['처리', r => r.ssl === '정상' ? '-' : `<button class="sm ghost" onclick="toast('재발급 요청 (시안)')">재발급</button>`]], F.tenants))
+        + card('자기 도메인 연결 안내 (업체에게 보내는 내용)', `<ol style="margin:0;padding-left:18px"><li>도메인 관리 화면에서 <b>CNAME</b> 기록 추가: <code>www → abcmall.sogaebank.com</code></li><li>최대 24시간 뒤 자동 확인 → 인증서 자동 발급</li><li>만료 30일 전 자동 갱신, 실패하면 본사와 업체에 알림</li></ol>`)],
+    }],
+    ['분양 C · 업체 관리자 (예: 에이비씨몰)', {
+      tDash:['업체 관리자 홈', () => `<div class="notice-box">이 화면은 소개뱅크 관리자 화면과 같은 구성이며, <b>에이비씨몰 데이터만</b> 보입니다. 결제·정산은 에이비씨몰 자체 PG 계약으로 처리됩니다.</div>`
+        + kpis([['오늘 주문', '18건'], ['오늘 매출', won(642000)], ['신규 회원', '7명'], ['답변 대기 문의', '2건']])
+        + card('오픈 전 체크리스트 (본사 점검)', `<div class="chk2">${[['사업자 정보 · 통신판매업 신고번호 입력', true], ['PG(결제대행) 계약 정보 입력 · 테스트 결제', true], ['이용약관 · 개인정보처리방침 업체명으로 수정', true], ['고객센터 연락처 · 반품 주소', true], ['자기 도메인 연결', true], ['추천·조직 기능', false]].map(([t, ok]) => `<div>${ok ? '✅' : '⛔'} ${t}${ok ? '' : ' <span class="help">(요금제 미포함 · 사용하려면 방문판매법 등록 증빙 필요)</span>'}</div>`).join('')}</div>`)
+        + card('업체 관리자 메뉴', `<p class="help">상품 · 카테고리 · 주문 · 회원 · 공지 · 문의 · 운영 설정 · PG 설정 · 디자인 · 도메인 · 이용료 청구서</p><a class="btn ghost" href="admin.html">소개뱅크 관리자 시안에서 화면 보기 →</a>`)],
+      tSettings:['업체 설정 · PG', () => card('사업자 · 결제 설정', `<div class="form2">
+          <div class="field"><label>상호</label><input value="(주)에이비씨"></div><div class="field"><label>통신판매업 신고번호</label><input value="2026-서울강남-00000"></div>
+          <div class="field"><label>PG사</label><select><option>업체 계약 PG 선택</option><option selected>(예) ○○페이먼츠</option></select></div><div class="field"><label>PG 상점 아이디</label><input value="abcmall_mid"></div>
+          <div class="field"><label>PG 비밀 키</label><input type="password" value="••••••••••"><div class="help">암호화 저장 · 본사도 볼 수 없음</div></div><div class="field"><label>고객센터</label><input value="1588-0000"></div></div>
+          <p class="help">대금은 업체 계좌로 바로 들어가며 소개뱅크를 거치지 않습니다(전자금융 규제 위험 축소). 소개뱅크는 이용료만 청구합니다.</p>`)],
+      tStore:['업체 몰 손님 화면', () => wlHome() + `<p class="help" style="margin-top:10px">회원은 소개뱅크와 완전히 별도입니다. 같은 아이디가 다른 업체에 있어도 됩니다(업체 ID + 아이디로 구분).</p>`],
+    }],
+  ],
+});
+function curRole(){ const k = location.hash.slice(1); return k.startsWith('p') ? 'platform' : k.startsWith('t') ? 'tenant' : 'seller'; }
+function toggleTenant(id){ const t = F.tenants.find(t => t.id === id); t.status = t.status === '정지' ? '운영중' : '정지'; save(); toast(`${t.name}: ${t.status}${t.status === '정지' ? ' (사유 기록 · 업체에 통지)' : ''}`); rerender(); }
+</script>
+</body>
+</html>
