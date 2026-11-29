@@ -22,6 +22,10 @@ const ME = DB.members[0]; // 데모: 김민수(kim01)
 const myBonus = () => DB.bonuses.filter(b => b.st === '적립').reduce((s, b) => s + b.amt, 0);
 if (!DB.wallet) DB.wallet = {avail:468300, reserved:32800, shop:1500000, free:75000, est:21000};
 const WALLET = DB.wallet;
+if (!DB.kyc) DB.kyc = {rrn:true, bank:true}; // 데모: 주민번호·계좌 등록 여부
+const KYC = DB.kyc;
+const kycOk = () => KYC.rrn && KYC.bank;
+const kycMissing = () => [KYC.rrn ? '' : '주민등록번호', KYC.bank ? '' : '계좌'].filter(Boolean).join('·');
 const pt = n => Number(n).toLocaleString('ko-KR') + 'P';
 const myOrders = () => DB.orders.filter(o => o.buyer === ME.id);
 
@@ -52,16 +56,19 @@ sideApp({
         + `<p class="help">매출(구매)은 쇼핑몰에서 결제하면 자동으로 쌓입니다. 별도 "매출 신청"은 없습니다. <a href="mall.html" style="color:var(--pri)">쇼핑몰로 가기 →</a></p>`],
     }],
     ['수당', {
-      bonus: ['수당 내역', () => kpis([['이번 달 합계', won(myBonus())], ['지급 완료', won(DB.bonuses.filter(b => b.st === '지급완료').reduce((s, b) => s + b.amt, 0))], ['정산 예정', won(DB.bonuses.filter(b => b.st === '정산예정').reduce((s, b) => s + b.amt, 0))]])
+      bonus: ['수당 내역', () => kpis([['이번 달 합계 (정산 완료)', won(myBonus())], [badge('출금가능') + ' 90%', won(Math.round(myBonus() * 0.9))], [badge('정산대기') + ' 10% · 월말 확정 후 해제', won(myBonus() - Math.round(myBonus() * 0.9))]])
         + card('수당 목록', periodBar('<select><option>전체 수당</option><option>직추천 수당</option><option>바이너리 매칭</option><option>롤업 수당</option><option>직급 보너스</option></select>')
           + table([['정산 기간', r => r.date], ['종류', r => r.type], ['발생 근거', r => r.from], ['금액', r => won(r.amt), 'r'], ['월말 확정', r => r.st === '예상' ? '구매 확정 후 정산' : '11월 말 확정 예정'], ['상태', r => badge(r.st)]], DB.bonuses))
-        + `<div class="notice-box ok">수당 기준서 v0.3: 직추천 10% · 바이너리 매칭(소실적) 5% · 롤업 1~10대 각 1%(직급별 개방) · 직급 보너스 3%. <b>매일 새벽 정산</b>되어 90%는 출금 가능, 10%는 월말 확정 전까지 정산 대기로 적립됩니다. 그달 지급률이 33%를 넘으면 정산 대기분에서 조정됩니다.</div>`],
+        + `<div class="notice-box ok">수당 기준서 v1.0: 직추천 10% · 바이너리 매칭(소실적) 5% · 롤업 1~10대 각 1%(직급별 개방) · 직급 보너스 3%. <b>매일 새벽 정산</b>되어 90%는 출금 가능, 10%는 월말 확정 전까지 정산 대기로 적립됩니다. 그달 지급률이 33%를 넘으면 정산 대기분에서 조정됩니다.</div>`],
       daily: ['일별 정산', () => card('일별 정산 합계 (매일 00:30, 전날 구매 확정분)', `<div class="bar"><select style="max-width:200px"><option>2026-11</option><option>2026-10</option></select><button>조회</button></div>`
         + table([['정산 기간', r => r[0]], ['직추천', r => won(r[1]), 'r'], ['매칭', r => won(r[2]), 'r'], ['롤업', r => won(r[3]), 'r'], ['직급 보너스', r => won(r[4]), 'r'], ['삭감 계수', r => r[5]], ['합계', r => `<b>${won(r[1] + r[2] + r[3] + r[4])}</b>`, 'r']],
           [['11/26', 12300, 4400, 900, 240, '월말 확정 전'], ['11/25', 5300, 0, 620, 240, '월말 확정 전'], ['11/24', 9100, 3800, 410, 230, '월말 확정 전'], ['10월 합계(확정)', 210400, 96200, 18800, 7200, '1.000 (해제 완료)']]))],
       rank: ['내 직급 · 수당 자격', () => kpis([['현재 직급', ME.grade], ['누적 소실적 PV', ME.pv.toLocaleString()], ['다음 직급(플래티넘)까지', (20000000 - ME.pv).toLocaleString() + ' PV']])
-        + card('이번 달 수당 자격 (본인 구매 + 개인몰 소비자 판매 PV ≥ 100,000)', `<div style="background:var(--line);border-radius:6px;height:14px;overflow:hidden"><div style="width:72%;height:100%;background:var(--pri)"></div></div>
-          <p class="help" style="margin-top:8px">본인 구매 52,000 PV + 개인몰 소비자 판매 20,000 PV = <b>72,000 / 100,000 PV</b> · 이번 달 남은 기간에 채우면 수당 자격이 생깁니다.</p>`)
+        + card('오늘 기준 수당 자격 · 직전 30일 구매 PV (매일 판정) · 본인 구매 + 개인몰 소비자 판매 PV ≥ 100,000', `<div style="background:var(--line);border-radius:6px;height:14px;overflow:hidden"><div style="width:72%;height:100%;background:var(--pri)"></div></div>
+          <p class="help" style="margin-top:8px">직전 30일(10/30~11/28): 본인 구매 52,000 PV + 개인몰 소비자 판매 20,000 PV = <b>72,000 / 100,000 PV</b> · 앞으로 7일 안에 28,000 PV를 더 채우면 그날 정산부터 수당 자격이 생깁니다. 자격은 매일 00:10에 직전 30일 기준으로 다시 판정하며, 30일이 지난 PV는 범위에서 빠집니다.</p>
+          <p class="help">구매를 강요하지 않습니다. 필요한 상품이 있을 때만 이용하세요.</p>`)
+        + card('앞으로 7일간 30일 범위에서 빠지는 PV', table([['날짜', r => r[0]], ['빠지는 PV', r => r[1].toLocaleString(), 'r'], ['그날 직전 30일 PV', r => r[2].toLocaleString(), 'r']],
+          [['11/30', 0, 72000], ['12/1', 12000, 60000], ['12/3', 8000, 52000]]))
         + card('직급 기준 (기준서 제6조, 직급은 내려가지 않음)', table([['직급', r => r[0]], ['누적 소실적 PV', r => r[1].toLocaleString(), 'r'], ['롤업 개방', r => r[2] + '대', 'r'], ['보너스 지분', r => r[3], 'r']],
           [['판매원', 0, 3, 0], ['실버', 1000000, 5, 0], ['골드', 5000000, 7, 1], ['플래티넘', 20000000, 9, 2], ['다이아몬드', 50000000, 10, 4]]))],
     }],
@@ -73,20 +80,22 @@ sideApp({
           <div class="card kpi"><div class="l">출금 불가 · 쇼핑 전용</div><div class="v">${pt(WALLET.shop + WALLET.free)}</div><div class="help">충전 포인트 ${pt(WALLET.shop)} (5년·환불 가능)<br><span style="color:var(--bad)">보너스·적립금 ${pt(WALLET.free)} · 11/30 소멸 예정</span> · <a href="mall.html" style="color:var(--pri)">쇼핑하기</a></div></div>
           <div class="card kpi"><div class="l">예상 수당 (구매 확정 전)</div><div class="v">+${pt(WALLET.est)}</div><div class="help">잔액 아님 · 확정 다음 날 새벽 정산</div></div>
         </div>`
-        + card('출금 신청', `<div class="form2"><div class="field"><label>신청 금액 (1만 원 이상, 1천 원 단위)</label><input id="wamt" type="number" step="1000" placeholder="예: 100000" oninput="calcW()"></div>
+        + card('출금 신청', (kycOk() ? '' : `<div class="notice-box bad" style="margin-bottom:10px">주민등록번호·계좌 등록 전에는 지급이 보류됩니다 (미등록: ${kycMissing()}) <a class="btn sm" href="#bank">지금 등록</a></div>`)
+          + `<div class="form2"><div class="field"><label>신청 금액 (1만 원 이상, 1천 원 단위)</label><input id="wamt" type="number" step="1000" placeholder="예: 100000" oninput="calcW()"></div>
           <div class="field"><label>원천징수 3.3% / 실지급액</label><input id="wres" disabled value="0원 / 0원"></div></div>
-          <p class="help">3.3%는 수수료가 아니라 사업소득 원천징수(소득세 3% + 지방소득세 0.3%)입니다. 신청 다음 영업일에 국민 ***-7890으로 입금됩니다.</p>
-          <button onclick="applyW()">출금 신청</button> <a class="btn ghost" href="#bank">계좌·주민번호 등록</a>`)
+          <p class="help">3.3%는 수수료가 아니라 사업소득 원천징수(소득세 3% + 지방소득세 0.3%)입니다. 신청할 때 휴대폰 인증번호로 본인 재인증을 합니다. 신청 다음 영업일에 ${KYC.bank ? '국민 ***-7890' : '등록한 계좌'}으로 입금됩니다.<br>매월 말일 22:00에 남은 출금 가능 잔액은 자동 출금됩니다(소멸 없음 · 주민번호·계좌 미등록 시 보류).</p>
+          <button onclick="applyW()">출금 신청</button> <a class="btn ghost" href="#bank">계좌·주민번호 등록</a>
+          <label class="chk help" style="margin-top:10px"><input type="checkbox" ${kycOk() ? '' : 'checked'} onchange="KYC.rrn = KYC.bank = !this.checked; save(); rerender()"> 데모: 주민등록번호·계좌 미등록 상태로 보기</label>`)
         + card('출금 내역', table([['신청일', r => r.date], ['신청액', r => won(r.amt), 'r'], ['원천징수', r => won(r.fee), 'r'], ['실지급', r => won(r.amt - r.fee), 'r'], ['상태', r => badge(r.st)]], DB.withdrawals.filter(w => w.who === ME.id)))],
     }],
     ['조직', {
-      binary: ['바이너리 조직도', () => kpis([['좌 실적(이번 주+이월)', '1,240,000 PV'], ['우 실적(이번 주+이월)', '880,000 PV'], ['예상 매칭(소실적 × 5%)', won(44000)], ['다음 주 이월', '좌 360,000 PV']])
+      binary: ['바이너리 조직도', () => kpis([['좌 누적(이월 포함)', '124,000 PV'], ['우 누적(이월 포함)', '88,000 PV'], ['어제 매칭(소실적 × 5%)', `${won(88000 * 0.05)}<div class="help">소실적 88,000 PV × 5% · 11/26 정산</div>`], ['이월 잔액 (큰 쪽)', '좌 36,000 PV<div class="help">124,000 − 88,000 · 매일 정산 후 이월</div>']])
         + card('후원(배치) 조직 · 좌/우', `<div class="tree"><ul><li><span class="node g-골드"><b>김민수 (나)</b><small>kim01 · 골드</small></span><ul>
-          <li><span class="node g-실버"><b>좌 · 이서연</b><small>lee22 · 실버</small></span><ul><li><span class="node g-실버 stop"><b>좌 · 최유진</b><small>choi3 · 정지</small></span></li><li><span class="node"><b>우 · 정하늘</b><small>jung5</small></span></li></ul></li>
-          <li><span class="node g-실버"><b>우 · 윤지아</b><small>yoon4 · 실버</small></span><ul><li><span class="node"><b>좌 · 서예준</b><small>seo8</small></span></li><li><span class="node"><b>우 · 강민재</b><small>kang2</small></span></li></ul></li>
-          </ul></li></ul></div><p class="help">후원인을 지정하지 않으면 작은 쪽 실적 라인의 가장 바깥쪽 맨 아래에 자동 배치됩니다(기준서 제4조). 이월 실적은 6개월 지나거나 수당 자격 없음 3개월 연속 시 소멸합니다.</p>`)],
-      tree: ['추천 계보도', () => card(`내 조직 (${ME.id} 기준)`, `<div class="bar"><input placeholder="회원 아이디 찾기"><button class="ghost">찾기</button></div><div class="tree">${renderTree(ME.id)}</div>`)],
-      team: ['마이팀 정보', () => card('하위 회원 목록', table([['아이디', r => r.id], ['이름', r => r.name], ['직급', r => r.grade], ['추천인', r => r.sponsor], ['가입일', r => r.joined], ['PV', r => r.pv.toLocaleString(), 'r'], ['상태', r => badge(r.status)]], DB.members.slice(1)))],
+          <li><span class="node g-실버"><b>좌 · ${maskName('이서연')}</b><small>lee22 · 실버</small></span><ul><li><span class="node g-실버 stop"><b>좌 · ${maskName('최유진')}</b><small>choi3 · 정지</small></span></li><li><span class="node"><b>우 · ${maskName('정하늘')}</b><small>jung5</small></span></li></ul></li>
+          <li><span class="node g-실버"><b>우 · ${maskName('윤지아')}</b><small>yoon4 · 실버</small></span><ul><li><span class="node"><b>좌 · ${maskName('서예준')}</b><small>seo8</small></span></li><li><span class="node"><b>우 · ${maskName('강민재')}</b><small>kang2</small></span></li></ul></li>
+          </ul></li></ul></div><p class="help">후원인을 지정하지 않으면 작은 쪽 실적 라인의 가장 바깥쪽 맨 아래에 자동 배치됩니다(기준서 제4조). 매칭은 매일 00:30에 전날까지의 좌·우 실적(이월 포함) 중 작은 쪽 × 5%로 정산하고, 양쪽에서 소실적만큼 뺀 나머지를 이월합니다(제8조). 이월 실적은 6개월 지나거나 수당 자격 없음 3개월 연속 시 소멸합니다. 하위 회원 이름은 가려서 보입니다(판매원 약관 제11조).</p>`)],
+      tree: ['추천 계보도', () => card(`내 조직 (${ME.id} 기준)`, `<div class="bar"><input placeholder="회원 아이디 찾기"><button class="ghost">찾기</button></div><div class="tree">${renderTree(ME.id, {mask:true, self:ME.id})}</div>`)],
+      team: ['마이팀 정보', () => card('하위 회원 목록', table([['아이디', r => r.id], ['이름', r => maskName(r.name)], ['직급', r => r.grade], ['추천인', r => r.sponsor], ['가입일', r => r.joined], ['PV', r => r.pv.toLocaleString(), 'r'], ['상태', r => badge(r.status)]], DB.members.slice(1)))],
     }],
     ['판매원', {
       register: ['판매원 등록', () => `<div class="steps"><div class="done">1. 회원가입</div><div class="on">2. 판매원 등록</div><div>3. 등록증 발급</div></div>`
@@ -96,7 +105,7 @@ sideApp({
           <p class="help">판매원 등록비는 없습니다. 등록이나 자격 유지를 위해 상품을 사야 할 의무도 없습니다.</p>`)
         + card('② 결격사유 확인 (방문판매법)', `<p class="help">아래에 해당하지 않음을 확인합니다. 해당되면 등록할 수 없습니다.</p>
           ${['국가·지방·교육 공무원이 아닙니다', '미성년자가 아닙니다(또는 법정대리인 동의를 받았습니다)', '법인이 아닙니다', '회사의 지배주주·임직원이 아닙니다', '방문판매법 위반으로 형을 선고받고 법정 기간이 지나지 않은 경우가 아닙니다'].map(t => `<label class="chk"><input type="checkbox" class="reg"> ${t}</label>`).join('')}`)
-        + card('③ 추천인 · 후원인(배치)', `<div class="form2"><div class="field"><label>추천인 (직추천·롤업 기준)</label><input value="lee22 (이서연)" disabled></div><div class="field"><label>후원인 (바이너리 좌·우 기준)</label><input id="sp" placeholder="비우면 자동 배치"></div></div>
+        + card('③ 추천인 · 후원인(배치)', `<div class="form2"><div class="field"><label>추천인 (직추천·롤업 기준)</label><input value="lee22 (${maskName('이서연')})" disabled></div><div class="field"><label>후원인 (바이너리 좌·우 기준)</label><input id="sp" placeholder="비우면 자동 배치"></div></div>
           <div class="bar"><label class="chk"><input type="radio" name="side" checked> 자동 배치 (추천인의 작은 실적 쪽 바깥쪽 맨 아래)</label><label class="chk"><input type="radio" name="side"> 좌</label><label class="chk"><input type="radio" name="side"> 우</label></div>
           <p class="help">배치는 등록 후 바꿀 수 없습니다(7일 이내 본인·추천인·후원인 모두 동의 시 1회 예외).</p>`)
         + card('④ 본인 확인', `<button class="ghost" onclick="toast('휴대폰 본인확인 완료 (시안)')">휴대폰 본인확인</button> <span class="help">회원가입 때 완료했다면 생략</span>`)
@@ -130,9 +139,10 @@ sideApp({
         <div class="field"><label>은행</label><select><option>국민은행</option><option>신한은행</option><option>우리은행</option><option>농협</option></select></div>
         <div class="field"><label>계좌번호</label><input value="123-456-7890"></div><div class="field"><label>예금주</label><input value="${ME.name}"></div></div>
         <div class="notice-box">예금주가 회원 이름과 같아야 합니다. 주민등록번호는 수당을 처음 받기 전에 원천징수 신고용으로 한 번만 받고 암호화해 보관합니다.</div>
-        <button onclick="toast('계좌 확인 후 저장했습니다 (시안)')">계좌 확인 및 저장</button>`)
+        <p class="help">상태: ${KYC.bank ? badge('정상') + ' 국민 ***-7890 등록됨' : badge('보류') + ' 계좌 미등록 · 지급 보류'}</p>
+        <button onclick="reauth(() => { KYC.bank = true; save(); toast('본인 재인증 · 계좌 확인 후 저장했습니다 (시안)'); rerender(); })">계좌 확인 및 저장</button>`)
         + card('주민등록번호 (원천징수 신고용, 1회 등록)', `<div class="form2"><div class="field"><label>주민등록번호</label><input placeholder="000000-0000000" type="password"></div><div></div></div>
-          <p class="help">소득세법에 따른 지급명세서 제출에만 쓰이며 암호화해 보관합니다. 등록하지 않으면 수당 지급이 보류됩니다.</p><button onclick="toast('본인 재인증 후 등록했습니다 (시안)')">본인 인증 후 등록</button>`)],
+          <p class="help">소득세법에 따른 지급명세서 제출에만 쓰이며 암호화해 보관합니다. 등록하지 않으면 수당 지급이 보류됩니다. 상태: ${KYC.rrn ? badge('정상') + ' 등록됨' : badge('보류') + ' 미등록'}</p><button onclick="reauth(() => { KYC.rrn = true; save(); toast('본인 재인증 후 등록했습니다 (시안)'); rerender(); })">본인 인증 후 등록</button>`)],
     }],
     ['소통', {
       notice: ['공지사항', () => card('공지', DB.notices.filter(n => n.to !== '판매자').map(n => `<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary><b>${esc(n.t)}</b> <span class="help">${n.d}</span></summary><p>${esc(n.body)}</p></details>`).join(''))],
@@ -147,9 +157,19 @@ function applyW(){
   const v = +document.getElementById('wamt').value || 0;
   if (v < 10000 || v % 1000) return toast('1만 원 이상, 1천 원 단위로 입력하세요');
   if (v > WALLET.avail) return toast('출금 가능 포인트를 넘었습니다');
-  WALLET.avail -= v;
-  DB.withdrawals.unshift({no:'W-' + String(DB.withdrawals.length + 105).padStart(4, '0'), who:ME.id, amt:v, fee:Math.round(v * 0.033 / 10) * 10, bank:'국민 ***-7890', date:today(), st:'신청'});
-  save(); toast('출금 신청했습니다. 다음 영업일에 입금됩니다'); rerender();
+  if (!kycOk()) { toast('주민등록번호·계좌 등록 전에는 지급이 보류됩니다'); location.hash = 'bank'; return; }
+  reauth(() => {
+    WALLET.avail -= v;
+    DB.withdrawals.unshift({no:'W-' + String(DB.withdrawals.length + 105).padStart(4, '0'), who:ME.id, amt:v, fee:Math.round(v * 0.033 / 10) * 10, bank:'국민 ***-7890', date:today(), st:'신청'});
+    save(); toast('출금 신청했습니다. 다음 영업일에 입금됩니다'); rerender();
+  });
+}
+/* 본인 재인증 (공통 4-5): 출금 신청 · 계좌/주민번호 저장 전. 시안은 아무 6자리 숫자 허용 */
+function reauth(onOk){
+  modal('본인 재인증 — 휴대폰 인증번호 6자리', [{name:'code', label:'010-****-5678로 보낸 인증번호 (시안: 아무 6자리 숫자, 예 123456)', type:'text'}], v => {
+    if (!/^\d{6}$/.test(v.code)) { toast('인증번호 6자리를 입력해 주세요'); return false; }
+    onOk();
+  }, '인증');
 }
 function regDist(){
   const all = [...document.querySelectorAll('.reg')];

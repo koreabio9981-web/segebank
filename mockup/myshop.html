@@ -70,7 +70,7 @@
     <p>휴대폰 화면 안의 버튼을 누르면 실제 순서대로 넘어갑니다. 아래 목록으로 원하는 화면에 바로 갈 수도 있습니다.</p>
     <ol id="list"></ol>
     <div class="rules"><b>확정 규칙</b><br>
-      ① 자동 개설 (금칙어 통과 시 즉시)<br>② 판매원 등록 + 본인인증 회원 누구나, 직급·구매 조건 없음<br>③ 이용료 무료<br>④ 비회원 구매도 주인 실적 인정 (35% 기준 금액 포함 여부는 변호사 확인)<br>
+      ① 자동 개설 (금칙어 통과 시 즉시)<br>② 판매원 등록 + 본인인증 회원 누구나, 직급·구매 조건 없음<br>③ 이용료 무료<br>④ 비회원(소비자) 구매 PV = 주인 실적(자격 PV에 포함). 회원 구매 = 그 회원 본인 실적(주인 화면엔 참고로만 표시, 주인 실적 아님) (35% 기준 금액 포함 여부는 변호사 확인)<br>⑤ 손님 화면에는 PV를 표시하지 않음 · 구매자 아이디는 가림(ha**)<br>⑥ 주소 금칙어는 주소 전체 또는 하이픈(-)으로 나눈 단어가 같을 때만 막음 (email 가능, admin·my-admin 불가)<br>
       가격·상품 설명은 본사 그대로, 수익 보장 문구 금지.<br><br>
       <a href="index.html" style="color:var(--pri)">← 시안 전체 화면 목록</a> · <a href="#" onclick="resetShop()" style="color:var(--pri)">이 시안 처음부터</a></div>
   </div>
@@ -95,7 +95,9 @@ function checkSlug(v){
   if (!v) return ['', ''];
   if (!/^[a-z0-9-]{3,20}$/.test(v)) return ['bad', '영문 소문자·숫자·하이픈(-) 3~20자로 입력하세요'];
   if (/^-|-$/.test(v)) return ['bad', '하이픈으로 시작하거나 끝날 수 없습니다'];
-  if (BANNED_SLUG.some(b => v.includes(b))) return ['bad', '사용할 수 없는 단어가 들어 있습니다'];
+  // 금칙어는 주소 전체 또는 하이픈(-)으로 나눈 단어와 같을 때만 막음 (email 가능, admin·my-admin 불가) — 2026-11-29 결정
+  const segs = v.split('-');
+  if (BANNED_SLUG.some(b => v === b || segs.includes(b))) return ['bad', '사용할 수 없는 단어가 들어 있습니다'];
   if (TAKEN.includes(v)) return ['bad', '이미 사용 중인 주소입니다'];
   return ['ok', '✔ 사용할 수 있는 주소입니다'];
 }
@@ -109,7 +111,7 @@ const V = {
   intro: ['오피스 › 내 쇼핑몰', '내 쇼핑몰', () => `
     <div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:44px">🛍️</div>
       <h3 style="font-size:18px;margin:8px 0">나만의 쇼핑몰을 무료로 열어 보세요</h3>
-      <p class="help" style="margin:0">소개뱅크 상품을 내 이름으로 소개하고 공유할 수 있어요.<br>내 쇼핑몰에서 판매된 상품은 <b>내 판매 실적</b>이 됩니다.</p></div>
+      <p class="help" style="margin:0">소개뱅크 상품을 내 이름으로 소개하고 공유할 수 있어요.<br>비회원(소비자)이 내 쇼핑몰에서 산 상품은 <b>내 판매 실적</b>이 됩니다.<br>회원이 산 상품은 그 회원 본인의 실적이에요.</p></div>
     ${card('개설 조건', `<div class="row"><span>✅</span><span class="t">판매원 등록 완료</span></div><div class="row"><span>✅</span><span class="t">휴대폰 본인인증 완료</span></div><div class="row"><span>💰</span><span class="t">이용료 <b>무료</b> · 구매 조건 없음</span></div>`)}
     <p class="help">결제·배송·교환·고객센터는 소개뱅크 본사가 처리합니다. 상품 가격과 설명은 본사 정보 그대로 보입니다.</p>`,
     () => `<a class="btn" href="#s1">내 쇼핑몰 만들기</a>`, '내 쇼핑몰'],
@@ -118,7 +120,7 @@ const V = {
     <h3 style="font-size:17px;margin-bottom:6px">쇼핑몰 주소를 정해 주세요</h3><p class="help">손님이 들어오는 주소예요. 30일에 한 번 바꿀 수 있어요.</p>
     <div class="slug"><input id="slug" value="${esc(S.slug || ME.id)}" autocomplete="off" oninput="this.value=this.value.toLowerCase();slugMsg()"><span>.sogaebank.com</span></div>
     <div class="msg" id="slugMsg"></div>
-    <p class="help">예: kim01, minsu-health · 사용 불가: admin, 다른 회사 이름 등</p>`,
+    <p class="help">예: kim01, minsu-health · 사용 불가: admin, my-admin, 다른 회사 이름 등 (주소 전체나 하이픈으로 나눈 단어가 금칙어일 때)</p>`,
     () => `<button onclick="goS2()">다음</button>`],
 
   s2: ['개설 ② 몰 소개', '쇼핑몰 만들기 (2/4)', () => `${prog(2)}
@@ -140,7 +142,7 @@ const V = {
     <label class="opt ${S.mode === 'ALL' ? 'on' : ''}" onclick="S.mode='ALL';save();draw()"><b>전체 상품 자동 진열 (추천)</b><span>새 상품도 자동으로 올라가요</span></label>
     <label class="opt ${S.mode === 'PICK' ? 'on' : ''}" onclick="S.mode='PICK';save();draw()"><b>내가 직접 고르기</b><span>개설 후 [진열 상품]에서 고를 수 있어요</span></label>
     ${card('개설 전 확인', `<div class="row"><span class="t">주소</span><b style="font-size:13px">${esc(S.slug)}.sogaebank.com</b></div><div class="row"><span class="t">이름</span><b style="font-size:13px">${esc(S.title)}</b></div><div class="row"><span class="t">디자인</span><b style="font-size:13px">${TPL[S.tpl][0]}</b></div>`)}
-    <label style="display:flex;gap:8px;font-size:12px;color:var(--sub)"><input type="checkbox" id="agree" style="width:auto" checked> 개인몰 운영 규칙(과장 광고 금지, 가격 변경 불가)에 동의합니다</label>`,
+    <label style="display:flex;gap:8px;font-size:12px;color:var(--sub)"><input type="checkbox" id="agree" style="width:auto"> 개인몰 운영 규칙(과장 광고 금지, 가격 변경 불가)에 동의합니다</label>`,
     () => `<button onclick="openShop()">내 쇼핑몰 열기</button>`],
 
   done: ['개설 완료 · 공유', '개설 완료', () => `
@@ -152,7 +154,7 @@ const V = {
     () => `<a class="btn" href="#shop">내 쇼핑몰 보기 (손님 화면)</a>`, '내 쇼핑몰'],
 
   shop: ['개인몰 홈 (손님 화면)', null, () => { const [n, c, bg] = TPL[S.tpl]; const feat = shown().filter(p => S.featured.includes(p.no)), rest = shown().filter(p => !S.featured.includes(p.no));
-    const pg = ps => `<div class="pg">${ps.map(p => `<a href="javascript:toast('상품 상세 → 주문 (본사 결제 화면, 시안)')">${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${won(p.price)}</div><div class="help">PV ${p.pv}${p.status === '품절' ? ' · <span style="color:var(--bad)">품절</span>' : ''}</div></a>`).join('')}</div>`;
+    const pg = ps => `<div class="pg">${ps.map(p => `<a href="javascript:toast('상품 상세 → 주문 (본사 결제 화면, 시안)')">${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${won(p.price)}</div>${p.status === '품절' ? '<div class="help"><span style="color:var(--bad)">품절</span></div>' : ''}</a>`).join('')}</div>`;
     return `<div style="margin:-16px -16px 14px;background:${c};color:#fff;padding:18px 16px"><div style="font-size:12px;opacity:.8">${esc(S.slug)}.sogaebank.com</div><div style="font-size:19px;font-weight:800">${esc(S.title)}</div></div>
       <div class="owner" style="background:${bg}"><div class="avatar">🙂</div><div><b>${ME.name}</b><div class="help" style="color:var(--ink)">${esc(S.intro)}</div></div></div>
       ${feat.length ? `<h3 style="font-size:15px;margin:0 0 10px"><span class="star">★</span> ${ME.name}님이 추천하는 상품</h3>${pg(feat)}<br>` : ''}
@@ -165,7 +167,7 @@ const V = {
     <div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:14px"><div class="help">${esc(S.slug)}.sogaebank.com <span class="b ok">운영 중</span></div><div style="font-weight:700;font-size:16px;margin-top:2px">${esc(S.title)}</div></div>
     <div class="mini"><div><b>32</b><span>오늘 방문</span></div><div><b>2</b><span>오늘 주문</span></div><div><b>1</b><span>새 가입</span></div></div>
     <div class="share" style="margin-bottom:14px"><a href="#shop"><b>👀</b>미리보기</a><a href="#s3"><b>🎨</b>꾸미기</a><a href="#items"><b>📦</b>진열 상품</a><a href="#done"><b>📤</b>공유</a></div>
-    ${card('이번 달 개인몰 실적', `<div class="row"><span class="t">회원 구매</span><b style="font-size:13px">${won(1240000)} · PV 1,050</b></div><div class="row"><span class="t">비회원(소비자) 구매</span><b style="font-size:13px">${won(386000)} · PV 320</b></div><div class="row"><span class="t">합계</span><b style="font-size:13px">${won(1626000)} · PV 1,370</b></div><a href="#stats" class="help" style="display:block;text-align:right;margin-top:6px;color:var(--pri)">자세히 →</a>`)}`,
+    ${card('이번 달 개인몰 실적', `<div class="row"><span class="t">비회원(소비자) 구매 <span class="b ok">내 실적</span></span><b style="font-size:13px">${won(386000)} · PV 320</b></div><div class="row"><span class="t">내 실적 합계</span><b style="font-size:13px">PV 320</b></div><div class="row" style="color:var(--sub)"><span class="t">회원 구매 (참고 · 주인 실적 아님)</span><span style="font-size:13px">${won(1240000)} · PV 1,050</span></div><a href="#stats" class="help" style="display:block;text-align:right;margin-top:6px;color:var(--pri)">자세히 →</a>`)}`,
     () => '', '내 쇼핑몰'],
 
   items: ['진열 상품 고르기', '진열 상품', () => `
@@ -179,9 +181,10 @@ const V = {
 
   stats: ['개인몰 실적', '개인몰 실적', () => `
     <div class="bar"><select style="width:100%"><option>2026년 11월</option><option>2026년 10월</option></select></div>
-    ${card('', table([['구분', r => r[0]], ['주문', r => r[1], 'r'], ['금액', r => won(r[2]), 'r'], ['PV', r => r[3], 'r']], [['회원 구매', 14, 1240000, '1,050'], ['비회원 구매', 6, 386000, '320'], ['합계', 20, 1626000, '1,370']]))}
-    ${card('최근 주문', table([['날짜', r => r[0]], ['구매자', r => r[1]], ['금액', r => won(r[2]), 'r']], [['11-26', '비회원', 58900], ['11-26', 'han9', 24900], ['11-25', '비회원', 44000]]))}
-    <div class="notice-box" style="font-size:12px">개인몰 실적은 내 판매 실적으로 합산되고, 수당은 <b>수당 규정</b>에 따라 계산됩니다. 비회원 구매는 실적으로 인정되며, 수당 총액 한도(35%) 계산 방식은 법률 확인 후 확정됩니다.</div>`,
+    ${card('내 실적 (비회원·소비자 구매)', table([['구분', r => r[0]], ['주문', r => r[1], 'r'], ['금액', r => won(r[2]), 'r'], ['PV', r => r[3], 'r']], [['비회원 구매', 6, 386000, '320'], ['내 실적 합계', 6, 386000, '320']]))}
+    ${card('참고: 회원 구매 (그 회원 본인 실적 · 주인 실적 아님)', table([['구분', r => r[0]], ['주문', r => r[1], 'r'], ['금액', r => won(r[2]), 'r'], ['PV', r => r[3], 'r']], [['회원 구매', 14, 1240000, '1,050']]))}
+    ${card('최근 주문', table([['날짜', r => r[0]], ['구매자', r => r[1]], ['금액', r => won(r[2]), 'r'], ['실적', r => r[3]]], [['11-26', '비회원', 58900, '내 실적'], ['11-26', 'ha**', 24900, '회원 본인'], ['11-25', '비회원', 44000, '내 실적']]))}
+    <div class="notice-box" style="font-size:12px">비회원(소비자) 구매 PV만 내 판매 실적(자격 PV)에 합산됩니다. 회원이 내 쇼핑몰에서 산 것은 그 회원 본인 실적이라 참고로만 보여 드려요. 수당은 <b>수당 규정</b>에 따라 계산되며, 수당 총액 한도(35%) 계산 방식은 법률 확인 후 확정됩니다. 구매자 아이디는 일부만 보입니다.</div>`,
     () => `<a class="btn ghost" href="#manage">← 관리로</a>`, '내 쇼핑몰'],
 };
 

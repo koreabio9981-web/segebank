@@ -59,7 +59,7 @@ const SEED = {
     {period:'2026-11 2차 (11/16~11/30)',seller:'S002',gross:2210000,rate:12,st:'정산예정'},
   ],
   notices: [
-    {t:'12월 정산 일정 안내',d:'2026-11-25',to:'전체',body:'12월 회원 수당은 매주 화요일, 판매자 정산은 월 2회 진행됩니다.'},
+    {t:'12월 정산 일정 안내',d:'2026-11-25',to:'전체',body:'수당은 매일 00:30에 전날 구매 확정분으로 정산됩니다 (90% 출금 가능 · 10% 정산 대기). 월말 22:00 출금 가능 잔액은 자동 지급됩니다. 판매자 정산은 월 2회 진행됩니다.'},
     {t:'판매자 일괄 등록 양식 변경',d:'2026-11-20',to:'판매자',body:'일괄 등록 양식에 "배송비" 열이 추가되었습니다. 새 양식을 내려받아 사용해 주세요.'},
     {t:'개인정보 처리방침 변경',d:'2026-11-01',to:'전체',body:'변경된 방침은 12월 1일부터 적용됩니다.'},
   ],
@@ -70,7 +70,7 @@ const SEED = {
   ],
 };
 
-/* PV = 공급가(판매가 ÷ 1.1, 부가세 제외) × 70% (기준서 v0.3 제2조, 시스템 자동 계산) */
+/* PV = 공급가(판매가 ÷ 1.1, 부가세 제외) × 70% (기준서 v1.0 제2조, 시스템 자동 계산) */
 /* 판매 방식(관리자 설정): 그린푸드 = 위탁, 헬스플러스 = 직매입, 미네랄 워터 = 중개(오픈마켓) 예시 */
 SEED.products.forEach(p => {
   p.mode = p.no === 205 ? 'MARKETPLACE' : p.seller === 'S001' ? 'CONSIGN' : 'DIRECT_BUY';
@@ -82,7 +82,7 @@ const MODE = {DIRECT_BUY:'직매입', CONSIGN:'위탁 판매', MARKETPLACE:'중�
 /* ===== 시안용 저장소 =====
    판매자 신청 → 관리자 승인 흐름을 화면끼리 이어서 보여 주려고 브라우저 저장소(localStorage)를 씁니다.
    실제 서비스에서는 서버 DB가 이 역할을 합니다. */
-const KEY = 'segebank-mock-v4';
+const KEY = 'segebank-mock-v5';
 const DB = (() => {
   let data;
   try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
@@ -103,7 +103,7 @@ const orderTitle = o => { const p = productBy(o.items[0][0]); return (p ? p.name
 
 const BADGE = {
   정상:'ok',지급완료:'ok',승인:'ok',배송완료:'ok',구매확정:'ok',답변완료:'ok',판매중:'ok',
-  대기:'warn',승인대기:'warn',정산예정:'warn',지급예정:'warn',이월:'g',보류:'bad',신청:'warn',출금완료:'ok',적립:'ok',예상:'n',가능:'ok',불가:'g',적용중:'ok',이력:'g',답변대기:'warn',배송준비:'warn',
+  대기:'warn',승인대기:'warn',정산예정:'warn',지급예정:'warn',이월:'g',보류:'bad',출금가능:'ok',정산대기:'warn',신청:'warn',출금완료:'ok',적립:'ok',예상:'n',가능:'ok',불가:'g',적용중:'ok',이력:'g',답변대기:'warn',배송준비:'warn',
   결제완료:'n',배송중:'n',
   정지:'bad',반려:'bad',품절:'bad',판매중지:'bad',오류:'bad',
   숨김:'g',취소:'g',
@@ -140,12 +140,16 @@ function modal(title, fields, onOk, okLabel = '확인'){
 }
 
 /* 조직도 */
-const nodeHtml = k => `<span class="node g-${k.grade}${k.status === '정지' ? ' stop' : ''}"><b>${esc(k.name)}</b><small>${k.id} · ${k.grade}${k.status === '정지' ? ' · 정지' : ''}</small></span>`;
-function tree(root){
+/* 이름 가림: 이서연 → 이*연, 김수 → 김*, 남궁민수 → 남**수 (판매원 약관 제11조 · 공통 4-3) */
+const maskName = n => { const a = [...String(n ?? '')]; return a.length < 2 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
+/* opt = {mask:true, self:'kim01'} → self 외 회원 이름 가림 (오피스용). 관리자는 opt 없이 실명 */
+const shownName = (k, opt = {}) => opt.mask && k.id !== opt.self ? maskName(k.name) : k.name;
+const nodeHtml = (k, opt = {}) => `<span class="node g-${k.grade}${k.status === '정지' ? ' stop' : ''}"><b>${esc(shownName(k, opt))}</b><small>${k.id} · ${k.grade}${k.status === '정지' ? ' · 정지' : ''}</small></span>`;
+function tree(root, opt = {}){
   const kids = DB.members.filter(m => m.sponsor === root);
-  return kids.length ? `<ul>${kids.map(k => `<li>${nodeHtml(k)}${tree(k.id)}</li>`).join('')}</ul>` : '';
+  return kids.length ? `<ul>${kids.map(k => `<li>${nodeHtml(k, opt)}${tree(k.id, opt)}</li>`).join('')}</ul>` : '';
 }
-const renderTree = id => { const m = DB.members.find(x => x.id === id); return `<ul><li>${nodeHtml(m)}${tree(id)}</li></ul>`; };
+const renderTree = (id, opt = {}) => { const m = DB.members.find(x => x.id === id); return `<ul><li>${nodeHtml(m, opt)}${tree(id, opt)}</li></ul>`; };
 function centerTrees(){ document.querySelectorAll('.tree').forEach(t => t.scrollLeft = (t.scrollWidth - t.clientWidth) / 2); }
 
 /* ===== 사이드 메뉴형 앱 (오피스, 판매자센터, 관리자 공통) =====

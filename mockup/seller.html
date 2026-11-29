@@ -16,6 +16,45 @@ const myProducts = () => DB.products.filter(p => p.seller === DB.currentSeller);
 const myOrders = () => DB.orders.filter(o => o.items.some(([no]) => productBy(no)?.seller === DB.currentSeller));
 const mySales = o => o.items.filter(([no]) => productBy(no)?.seller === DB.currentSeller).reduce((s, [no, q]) => s + productBy(no).price * q, 0);
 
+/* 판매 방식: 관리자가 판매자 단위로 정함(ADM-12). 판매자는 보기만 (SALES_MODEL_DESIGN 3-2) */
+const sellerMode = s => (s && s.mode) || (s && s.id === 'S001' ? 'CONSIGN' : 'DIRECT_BUY');
+const prodMode = p => p.mode || sellerMode(sellerBy(p.seller));
+const isMarket = m => m === 'MARKETPLACE';
+/* PV = 원 단위 버림(판매가 ÷ 1.1 × 0.7). 중개(MARKETPLACE) 상품은 0 (수당 기준서 제2조, ISSUES A8) */
+const calcPV = (price, mode) => isMarket(mode) ? 0 : Math.floor((+price || 0) / 1.1 * 0.7);
+const pvCell = p => isMarket(prodMode(p)) ? '<span class="help">없음</span>' : (p.pv || 0).toLocaleString();
+const modeLine = () => `판매 방식: ${MODE[sellerMode(ME())]} (관리자가 정함)`;
+const PV_HELP = 'PV는 판매가 ÷ 1.1 × 70%로 시스템이 자동 계산합니다(판매자 입력 불가). 중개(오픈마켓) 상품은 PV·포인트 결제가 없습니다.';
+
+/* 판매 정지 (판매자 약관 제8조②: 처분 전 사유 통지 + [7]일 이상 소명 기회) */
+const isSuspended = () => ME()?.status === '정지';
+const SUSP_OK = ['orders', 'suspended'];
+function suspInfo(s){
+  const x = s.suspend || {};
+  return {reason: x.reason || s.reason || '-', notified: x.notified || '-', days: x.days || 7, deadline: x.deadline || '-', stopped: x.stopped || '-', appeal: x.appeal};
+}
+function appealForm(){
+  const s = ME();
+  modal('소명서 제출', [{name:'t', label:'소명 내용 (관리자에게 전달됩니다, 10자 이상)', type:'textarea'}, {name:'f', label:'증빙 파일 (선택)', type:'file'}], v => {
+    if ((v.t || '').length < 10) { toast('소명 내용을 10자 이상 적어 주세요'); return false; }
+    s.suspend = s.suspend || {}; s.suspend.appeal = {text: v.t, at: today()}; save(); toast('소명서를 제출했습니다. 관리자가 검토 후 결과를 알려 드립니다'); rerender();
+  }, '제출');
+}
+function suspBanner(){
+  const s = ME(); if (!s || s.status !== '정지 예고') return '';
+  const i = suspInfo(s);
+  return `<div class="notice-box bad"><b>판매 정지 예고</b> · 사유: ${esc(i.reason)}<br>통지일 ${i.notified} · 소명 기간 ${i.days}일 · <b>소명 마감 ${i.deadline}</b>. 마감까지 소명하지 않거나 소명이 받아들여지지 않으면 판매가 정지되고 판매중 상품이 모두 판매중지됩니다.<br>
+    ${i.appeal ? `소명서 제출 완료 (${i.appeal.at}) · 관리자 검토 중` : `<button class="sm" style="margin-top:6px" onclick="appealForm()">소명서 제출</button>`}</div>`;
+}
+function suspendedView(){
+  const s = ME(); const i = suspInfo(s);
+  return card('', `<div class="notice-box bad">판매가 정지된 계정입니다. 사유: <b>${esc(i.reason)}</b></div>
+    ${table([['항목', r => r[0]], ['내용', r => r[1]]], [['정지 예고(통지)일', i.notified], ['소명 기간', `${i.days}일 (마감 ${i.deadline})`], ['정지일', i.stopped], ['소명서', i.appeal ? `제출 완료 (${i.appeal.at}) · 관리자 검토 중` : '미제출']])}
+    <p>정지 처분에 대해 소명할 수 있습니다. 소명이 받아들여지면 정지가 해제되고 판매중지된 상품은 정지 전 상태로 돌아갑니다.</p>
+    <div class="bar">${i.appeal ? '' : '<button onclick="appealForm()">소명서 제출</button>'}<a class="btn ghost" href="#orders">주문 · 배송 관리</a></div>
+    <p class="help">정지 중에도 <b>이미 결제된 주문</b>의 발주 확인·송장 입력은 [주문 · 배송 관리]에서 계속 처리해야 합니다(소비자 보호). 그 밖의 메뉴(상품 등록·수정, 정산 등)는 닫힙니다. 정산은 정지 해제 또는 계약 종료 시 처리됩니다(시안).</p>`);
+}
+
 function switchSeller(v){ DB.currentSeller = v; save(); location.hash = ''; rerender(); }
 const roleBox = () => `<div>판매자 · ${ME() ? esc(ME().company) : '신규 사용자'}</div>
   <select style="margin-top:6px;padding:4px;font-size:12px" onchange="switchSeller(this.value)">
@@ -51,7 +90,7 @@ function guard(){
   if (s.status === '반려') return {title:'입점 신청 반려', html: flowSteps(1) + card('', `
     <div class="notice-box bad">입점 신청이 반려되었습니다. 사유: <b>${esc(s.reason || '사유 없음')}</b></div>
     <p>사유를 보완해서 다시 신청할 수 있습니다.</p><button onclick="reapply()">보완해서 다시 신청</button>`)};
-  if (s.status === '정지') return {title:'판매 정지', html: card('', `<div class="notice-box bad">판매가 정지된 계정입니다. 사유: ${esc(s.reason || '-')}<br>관리자에게 문의하세요.</div>`)};
+  /* 정지(정지·정지 예고)는 메뉴 대신 막지 않음: 정지 시 '주문 · 배송 관리'와 '정지 안내 · 소명'만 열림 (아래 menus 감싸기) */
   return null;
 }
 function apply(){
@@ -96,8 +135,9 @@ function validateRow(r){
 function toProduct(r, status = '판매중'){
   const n = c => +String(r[c] || 0).replace(/,/g, '');
   const colors = ['#d9534f', '#2e86c1', '#e0a800', '#48c9b0', '#8e44ad', '#5d6d7e'];
+  const mode = sellerMode(ME()); /* 판매자 기본 판매 방식 (관리자 지정) */
   return {no: Math.max(...DB.products.map(p => p.no)) + 1, seller: DB.currentSeller, name: r.상품명, cat: r.카테고리, price: n('판매가'), list: n('정가') || n('판매가'),
-    stock: n('재고'), pv: Math.floor(n('판매가') / 1.1 * 0.7), ship: n('배송비'), status: n('재고') === 0 && status === '판매중' ? '품절' : status, color: colors[DB.products.length % colors.length]};
+    stock: n('재고'), mode, pv: calcPV(n('판매가'), mode), pointOk: !isMarket(mode), ship: n('배송비'), status: n('재고') === 0 && status === '판매중' ? '품절' : status, color: colors[DB.products.length % colors.length]};
 }
 function parseCSV(text){
   text = text.replace(/^﻿/, '');
@@ -161,21 +201,22 @@ function bulkView(){
     + `<div style="display:flex;gap:8px;flex-wrap:wrap">${bulkRows.fail ? `<button class="ghost" onclick="downloadErrors(bulkRows.errs)">오류 줄만 내려받아 고치기</button>` : ''}<a class="btn" href="#products">상품 목록 보기</a><button class="ghost" onclick="bulkRows=null;rerender()">새로 올리기</button></div>`);
   const upload = card('1~2. 양식 내려받기 → 파일 올리기', `
     <div class="bar"><button class="ghost" onclick="downloadTemplate()">⬇ 일괄 등록 양식 내려받기 (CSV)</button><button class="ghost" onclick="loadRows(SAMPLE)">예시 파일로 해 보기 (오류 포함 7줄)</button></div>
-    <label class="drop" id="drop">여기에 CSV 파일을 끌어다 놓거나 <b style="color:var(--pri)">눌러서 선택</b>하세요<br><span class="help">필수 열: ${REQUIRED.join(', ')} · 한 번에 최대 1,000줄</span>
+    <label class="drop" id="drop">여기에 CSV 파일을 끌어다 놓거나 <b style="color:var(--pri)">눌러서 선택</b>하세요<br><span class="help">필수 열: ${REQUIRED.join(', ')} · 한 번에 최대 1,000줄</span><br><span class="help">${modeLine()} · PV 열은 없습니다(자동 계산, 중개 상품은 PV·포인트 결제 없음)</span>
       <input type="file" accept=".csv" style="display:none" onchange="readFile(this.files[0])"></label>
     <details style="margin-top:12px"><summary class="help">양식 작성 규칙 보기</summary>
       ${table([['열', r => r[0]], ['필수', r => r[1]], ['규칙', r => r[2]]], [['상품명', '필수', '60자 이내'], ['카테고리', '필수', DB.categories.join(', ') + ' 중 하나'], ['판매가', '필수', '숫자만(원). 0보다 커야 함'], ['정가', '', '비우면 판매가와 같음. 판매가보다 낮으면 오류'], ['재고', '필수', '숫자. 0이면 품절로 등록'], ['옵션', '', '예) 색상:빨강/파랑'], ['대표이미지URL', '', '비우면 등록 후 따로 올림'], ['배송비', '', '숫자. 비우면 0원(무료)'], ['상세설명', '', '자유 입력']])}</details>`);
   if (step === 1) return steps + upload;
   const ok = bulkRows.filter(r => !r._err).length, bad = bulkRows.length - ok;
   return steps + card(`3. 검사 결과: 전체 ${bulkRows.length}줄 · 정상 ${ok} · 오류 ${bad}`, `
+    <p class="help">${modeLine()} · ${PV_HELP}</p>
     ${bad ? `<div class="notice-box bad">오류가 있는 ${bad}줄은 등록되지 않습니다. 정상 줄만 먼저 등록하거나, 파일을 고쳐서 다시 올리세요.</div>` : '<div class="notice-box ok">모든 줄이 정상입니다.</div>'}
-    ${table([['줄', r => r._line], ['상품명', r => esc(r.상품명) || '<span class="help">(빈칸)</span>'], ['카테고리', r => esc(r.카테고리)], ['판매가', r => esc(r.판매가), 'r'], ['재고', r => esc(r.재고), 'r'], ['PV(자동)', r => Math.floor((+String(r.판매가 || 0).replace(/,/g, '') || 0) / 1.1 * 0.7).toLocaleString(), 'r'],
+    ${table([['줄', r => r._line], ['상품명', r => esc(r.상품명) || '<span class="help">(빈칸)</span>'], ['카테고리', r => esc(r.카테고리)], ['판매가', r => esc(r.판매가), 'r'], ['재고', r => esc(r.재고), 'r'], ['PV(자동)', r => isMarket(sellerMode(ME())) ? '<span class="help">없음</span>' : calcPV(+String(r.판매가 || 0).replace(/,/g, ''), sellerMode(ME())).toLocaleString(), 'r'],
       ['결과', r => r._err ? `<span class="b bad">오류</span> <span style="color:var(--bad);font-size:12px">${r._errs.join(', ')}</span>` : badge('정상')]], bulkRows)}
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button onclick="commitBulk()" ${ok ? '' : 'disabled'}>정상 ${ok}건 등록</button>${bad ? `<button class="ghost" onclick="downloadErrors(bulkRows.filter(r=>r._err))">오류 줄 내려받기</button>` : ''}<button class="ghost" onclick="bulkRows=null;rerender()">취소</button></div>`);
 }
 
 /* ===== 화면 정의 ===== */
-sideApp({
+const SELLER_APP = ({
   brand: '판매자센터',
   role: roleBox,
   guard,
@@ -191,17 +232,20 @@ sideApp({
     }],
     ['상품', {
       products: ['상품 목록', () => card(`내 상품 (${myProducts().length}개)`, `<div class="bar"><input placeholder="상품명 검색"><select><option>전체 상태</option><option>판매중</option><option>품절</option><option>숨김</option></select><button>검색</button><a class="btn ghost" href="#add">+ 개별 등록</a><a class="btn ghost" href="#bulk">⬆ 일괄 등록</a></div>`
-        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['카테고리', r => r.cat], ['판매가', r => won(r.price), 'r'], ['재고', r => r.stock, 'r'], ['PV', r => r.pv, 'r'], ['상태', r => badge(r.status)],
+        + `<p class="help">${PV_HELP} 판매 방식은 관리자가 정하며 보기만 할 수 있습니다.</p>`
+        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['카테고리', r => r.cat], ['판매 방식', r => `<span class="help">${MODE[prodMode(r)]}</span>`], ['판매가', r => won(r.price), 'r'], ['재고', r => r.stock, 'r'], ['PV', r => pvCell(r), 'r'], ['포인트 결제', r => isMarket(prodMode(r)) ? badge('불가') : badge('가능')], ['상태', r => badge(r.status)],
           ['관리', r => `<button class="sm ghost" onclick="editStock(${r.no})">재고</button> <button class="sm ghost" onclick="toggleHide(${r.no})">${r.status === '숨김' ? '보이기' : '숨기기'}</button>`]], myProducts(), '등록한 상품이 없습니다'))],
       add: ['상품 개별 등록', () => card('기본 정보', `<div class="form2">
           <div class="field"><label>상품명 <i>*</i></label><input id="p_name" maxlength="60"></div>
           <div class="field"><label>카테고리 <i>*</i></label><select id="p_cat">${DB.categories.map(c => `<option>${c}</option>`).join('')}</select></div>
-          <div class="field"><label>판매가(원) <i>*</i></label><input id="p_price" type="number"></div>
+          <div class="field"><label>판매가(원) <i>*</i></label><input id="p_price" type="number" oninput="document.getElementById('p_pv').value = isMarket(sellerMode(ME())) ? '중개 상품은 PV가 없습니다 (0)' : calcPV(this.value, sellerMode(ME())).toLocaleString() + ' PV'"></div>
           <div class="field"><label>정가(원)</label><input id="p_list" type="number" placeholder="할인 전 가격"></div>
           <div class="field"><label>재고 <i>*</i></label><input id="p_stock" type="number"></div>
-          <div class="field"><label>PV (자동 계산)</label><input disabled value="판매가 ÷ 1.1 × 70% (판매자 입력 불가)"></div>
+          <div class="field"><label>PV (자동 계산)</label><input id="p_pv" disabled value="${isMarket(sellerMode(ME())) ? '중개 상품은 PV가 없습니다 (0)' : '판매가 ÷ 1.1 × 70% (판매자 입력 불가)'}"></div>
+          <div class="field"><label>판매 방식 (읽기 전용)</label><input id="p_mode" disabled value="${modeLine()}"></div>
           <div class="field"><label>배송비(원)</label><input id="p_ship" type="number" value="3000"></div>
-          <div class="field"><label>판매 상태</label><select id="p_status"><option>판매중</option><option>숨김</option></select></div></div>`)
+          <div class="field"><label>판매 상태</label><select id="p_status"><option>판매중</option><option>숨김</option></select></div></div>
+          <p class="help">${PV_HELP} 판매 방식·수수료는 관리자가 판매자 단위로 정합니다.</p>`)
         + card('옵션', `<div class="field"><label>옵션 (예: 색상:빨강/파랑, 크기:S/M/L)</label><input placeholder="없으면 비워 두세요"></div>`)
         + card('이미지 · 상세설명', `<div class="form2"><div class="field"><label>대표 이미지</label><input type="file" accept="image/*"></div><div class="field"><label>추가 이미지 (최대 9장)</label><input type="file" accept="image/*" multiple></div></div>
           <div class="field"><label>상세 설명</label><textarea rows="6" placeholder="실제 서비스에서는 이미지·글 편집기를 씁니다"></textarea></div>
@@ -210,7 +254,7 @@ sideApp({
       bulk: ['상품 일괄 등록', bulkView],
     }],
     ['주문 · 정산', {
-      orders: ['주문 · 배송 관리', () => card('주문 목록', periodBar('<select><option>전체 상태</option><option>결제완료</option><option>배송준비</option><option>배송중</option><option>배송완료</option></select>')
+      orders: ['주문 · 배송 관리', () => (isSuspended() ? `<div class="notice-box bad">판매 정지 중입니다. 새 주문은 받지 않으며, 이미 결제된 주문의 발주 확인·송장 입력만 처리할 수 있습니다. <a href="#suspended">정지 안내 · 소명</a></div>` : '') + card('주문 목록', periodBar('<select><option>전체 상태</option><option>결제완료</option><option>배송준비</option><option>배송중</option><option>배송완료</option></select>')
         + table([['주문번호', r => r.no], ['주문일', r => r.date], ['구매자', r => r.buyer], ['상품', r => esc(orderTitle(r))], ['내 판매액', r => won(mySales(r)), 'r'], ['상태', r => badge(r.st)], ['송장', r => r.track || '-'],
           ['처리', r => r.st === '결제완료' ? `<button class="sm" onclick="ship('${r.no}','배송준비')">발주 확인</button>` : r.st === '배송준비' ? `<button class="sm" onclick="track('${r.no}')">송장 입력</button>` : '-']], myOrders()))],
       settle: ['정산 내역', () => card('정산 내역 (판매 수수료 12%, 월 2회)', table([['정산 기간', r => r.period], ['판매액', r => won(r.gross), 'r'], ['수수료', r => won(r.gross * r.rate / 100), 'r'], ['정산액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]],
@@ -220,10 +264,34 @@ sideApp({
       qna: ['상품 문의', () => card('상품 문의', table([['제목', r => esc(r.t)], ['회원', r => r.who], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || `<button class="sm" onclick="answer(${DB.inquiries.indexOf(r)})">답변하기</button>`]], DB.inquiries.filter(q => q.to === DB.currentSeller)))],
       info: ['판매자 정보', () => { const s = ME(); return card('판매자 정보', table([['항목', r => r[0]], ['내용', r => esc(r[1])]], [['판매자 번호', s.id], ['상호', s.company], ['대표자', s.ceo], ['사업자번호', s.bizNo], ['연락처', s.phone], ['이메일', s.email], ['주력 카테고리', s.cat], ['승인일', s.decided], ['상태', s.status]]))
         + `<p class="help">상호·사업자번호 변경은 관리자 재심사가 필요합니다.</p>`; }],
-      notice: ['판매자 공지', () => card('공지', DB.notices.filter(n => n.to !== '회원').map(n => `<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary><b>${esc(n.t)}</b> <span class="help">${n.d}</span></summary><p>${esc(n.body)}</p></details>`).join(''))],
+      notice: ['판매자 공지', () => card('공지', DB.notices.filter(n => n.to === '전체' || n.to === '판매자').map(n => `<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary><b>${esc(n.t)}</b> <span class="help">${n.d}</span></summary><p>${esc(n.body)}</p></details>`).join(''))],
     }],
   ],
 });
+/* 정지 처리: '정지 안내 · 소명' 메뉴 추가, 정지 중에는 주문·배송 관리와 정지 안내만 열림. 정지 예고 중에는 모든 화면 위에 예고 안내 */
+SELLER_APP.menus.push(['계정', {suspended: ['정지 안내 · 소명', () => ME() && (ME().status === '정지' || ME().status === '정지 예고') ? (ME().status === '정지' ? suspendedView() : suspBanner()) : card('', '<div class="empty">정지 처분이 없습니다</div>')]}]);
+SELLER_APP.menus.forEach(([, m]) => Object.keys(m).forEach(k => {
+  const [t, fn] = m[k];
+  m[k] = [t, () => isSuspended() && !SUSP_OK.includes(k) ? suspendedView() : (k === 'suspended' ? '' : suspBanner()) + fn()];
+}));
+function sellerPostRender(){
+  const s = ME(), sus = isSuspended(), warn = s && s.status === '정지 예고';
+  document.querySelectorAll('#side a[href^="#"]').forEach(a => {
+    const k = a.getAttribute('href').slice(1);
+    if (k === 'suspended') { a.style.display = sus || warn ? '' : 'none'; return; }
+    const closed = sus && !SUSP_OK.includes(k);
+    a.style.opacity = closed ? '.4' : ''; a.title = closed ? '판매 정지 중에는 사용할 수 없습니다' : '';
+    if (closed && !a.textContent.includes('🔒')) a.textContent = '🔒 ' + a.textContent;
+  });
+  const grp = [...document.querySelectorAll('#side .grp')].find(g => g.textContent === '계정');
+  if (grp) grp.style.display = sus || warn ? '' : 'none';
+  const page = location.hash.slice(1).split('/')[0];
+  if (sus && !SUSP_OK.includes(page) && !document.querySelector('.modal-bg')) document.getElementById('title').textContent = '판매 정지';
+}
+sideApp(SELLER_APP);
+{ const _render = window.rerender; window.rerender = () => { _render(); sellerPostRender(); }; }
+window.addEventListener('hashchange', sellerPostRender);
+sellerPostRender();
 
 /* 업로드 영역 끌어다 놓기 */
 document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#drop'); if (d){ e.preventDefault(); d.classList.add('over'); } });
