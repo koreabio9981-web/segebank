@@ -119,99 +119,6 @@ function sellerDetail(id){
 }
 const sellerName = id => esc(sellerBy(id)?.company || id);
 
-sideApp({
-  brand: '관리자',
-  role: adminRole,
-  menus: [
-    ['운영', {
-      dash: ['관리자 대시보드', () => kpis([['오늘 가입', '3명'], ['오늘 매출', won(1320000)], ['판매자 승인 대기', `<a href="#sellerApprove" style="color:var(--bad)">${pending().length}건</a>`],
-          ['출금 신청(오늘)', DB.withdrawals.filter(w => w.st === '신청').length + '건'], ['신규 주문', DB.orders.filter(o => o.st === '결제완료').length + '건'], ['답변 대기 문의', DB.inquiries.filter(q => q.to === '관리자' && q.st === '답변대기').length + '건']])
-        + card('월별 매출 (백만 원)', `<div style="display:flex;align-items:flex-end;gap:10px;height:150px;margin-bottom:24px">${[['6월', 32], ['7월', 41], ['8월', 38], ['9월', 52], ['10월', 61], ['11월', 58]].map(([m, v]) => `<div style="flex:1;height:${v / 61 * 100}%;background:var(--pri);border-radius:4px 4px 0 0;position:relative" title="${v}"><span style="position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--sub)">${m}</span></div>`).join('')}</div>`)
-        + card('판매자 승인 대기', table([['신청일', r => r.applied], ['상호', r => esc(r.company)], ['카테고리', r => r.cat], ['처리', r => `<a class="btn sm" href="#sellerApprove">심사하기</a>`]], pending(), '대기 중인 신청이 없습니다'))],
-    }],
-    ['판매자', {
-      sellerApprove: ['판매자 입점 승인', () => `<div class="steps"><div class="done">1. 판매자 신청</div><div class="on">2. 관리자 심사 (여기)</div><div>3. 승인 → 상품 등록 가능</div></div>`
-        + card(`승인 대기 (${pending().length}건)`, `<p class="help">확인할 것: 사업자등록번호 진위(국세청 조회), 통신판매업 신고, 정산 계좌 예금주 = 상호, 취급 상품의 판매 가능 여부</p>`
-          + table([['신청번호', r => r.id], ['신청일', r => r.applied], ['상호', r => esc(r.company)], ['대표자', r => esc(r.ceo)], ['사업자번호', r => r.bizNo], ['카테고리', r => r.cat],
-            ['처리', r => `<button class="sm ghost" onclick="sellerDetail('${r.id}')">상세·서류</button> <button class="sm" onclick="decide('${r.id}',true)">승인</button> <button class="sm bad" onclick="decide('${r.id}',false)">반려</button>`]], pending(), '대기 중인 신청이 없습니다'))
-        + card('최근 처리 내역', table([['신청번호', r => r.id], ['상호', r => esc(r.company)], ['처리일', r => r.decided], ['결과', r => badge(r.status)], ['사유', r => esc(r.reason) || '-']], DB.sellers.filter(s => s.decided).slice().reverse()))],
-      sellers: ['판매자 목록', () => card(`전체 판매자 (${DB.sellers.length})`, `<div class="bar"><input placeholder="상호·사업자번호 검색"><select><option>전체 상태</option><option>승인</option><option>승인대기</option><option>반려</option><option>정지 예고</option><option>정지</option></select><button>검색</button></div>
-          <p class="help">판매 정지: 사유 입력 → <b>정지 예고</b>(소명 기간 기본 7일, 판매자 약관 제8조②) → 기간 경과 후 <b>정지</b>(판매중 상품 판매중지). 정지 해제 시 판매중지했던 상품은 이전 상태로 돌아갑니다. 정지 중에도 판매자는 이미 결제된 주문의 배송 처리를 할 수 있습니다.</p>`
-        + table([['번호', r => r.id], ['상호', r => esc(r.company)], ['대표자', r => esc(r.ceo)], ['상품 수', r => DB.products.filter(p => p.seller === r.id).length, 'r'], ['수수료', () => DB.settings.commission + '%', 'r'], ['상태', r => xbadge(r.status)],
-          ['정지 사유 · 소명', r => r.status === '정지 예고' || r.status === '정지' ? `<span style="font-size:12px">${esc(r.suspend?.reason || r.reason || '-')}<br>소명 마감 ${r.suspend?.deadline || '-'} · ${r.suspend?.appeal ? `<a href="javascript:viewAppeal('${r.id}')" style="color:var(--pri)">소명서 접수</a>` : '소명 없음'}</span>` : '-'],
-          ['관리', r => `<button class="sm ghost" onclick="sellerDetail('${r.id}')">상세</button> ${
-            r.status === '승인' ? `<button class="sm bad" onclick="suspend('${r.id}')">판매 정지</button>`
-            : r.status === '정지 예고' ? `<button class="sm bad" onclick="advanceSuspend('${r.id}')">기간 경과 → 정지 (데모)</button> <button class="sm ghost" onclick="suspend('${r.id}')">예고 철회</button>`
-            : r.status === '정지' ? `<button class="sm" onclick="suspend('${r.id}')">정지 해제</button>` : ''}`]], DB.sellers))],
-      settle: ['판매자 정산', () => card('정산 (월 2회: 1~15일분 → 20일 지급, 16~말일분 → 다음 달 5일 지급, 시안)', `<div class="bar"><select style="max-width:280px"><option>2026-11 2차 (11/16~11/30)</option><option>2026-11 1차 (11/01~11/15)</option></select><button class="ghost" onclick="toast('구매확정 주문 기준으로 계산했습니다 (시안)')">정산 계산</button><button onclick="toast('정산 확정 · 지급 요청 (시안)')">정산 확정</button></div>`
-        + table([['기간', r => r.period], ['판매자', r => sellerName(r.seller)], ['판매액', r => won(r.gross), 'r'], ['수수료', r => `${won(r.gross * r.rate / 100)} (${r.rate}%)`, 'r'], ['지급액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]], DB.settlements))],
-    }],
-    ['상품 · 주문', {
-      products: ['전체 상품', () => card(`전체 상품 (${DB.products.length})`, `<div class="bar"><input placeholder="상품명 검색"><select><option>전체 판매자</option>${DB.sellers.filter(s => s.status === '승인').map(s => `<option>${esc(s.company)}</option>`).join('')}</select><select><option>전체 상태</option><option>판매중</option><option>품절</option><option>숨김</option><option>판매중지</option></select><button>검색</button></div>`
-        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['카테고리', r => r.cat], ['판매가', r => won(r.price), 'r'], ['PV', r => r.pv, 'r'], ['상태', r => badge(r.status)],
-          ['관리', r => `<button class="sm ${r.status === '판매중지' ? '' : 'bad'}" onclick="blockP(${r.no})">${r.status === '판매중지' ? '판매 재개' : '판매 중지'}</button>`]], DB.products))],
-      categories: ['카테고리', () => card('카테고리 관리', `<div class="bar"><input id="newcat" placeholder="새 카테고리 이름"><button onclick="addCat()">추가</button></div>`
-        + table([['순서', (r, i) => i + 1], ['이름', r => r], ['상품 수', r => DB.products.filter(p => p.cat === r).length, 'r']], DB.categories))],
-      orders: ['전체 주문', () => card('주문 목록', periodBar('<select><option>전체 상태</option><option>결제완료</option><option>배송준비</option><option>배송중</option><option>배송완료</option><option>구매확정</option></select>')
-        + table([['주문번호', r => r.no], ['주문일', r => r.date], ['구매자', r => r.buyer], ['상품', r => esc(orderTitle(r))], ['판매자', r => [...new Set(r.items.map(([no]) => sellerName(productBy(no)?.seller)))].join(', ')], ['금액', r => won(orderTotal(r)), 'r'], ['상태', r => badge(r.st)], ['송장', r => r.track || '-']], DB.orders))],
-    }],
-    ['회원 · 수당', {
-      members: ['회원 관리', () => card('회원 목록', `<div class="bar"><input placeholder="아이디 또는 이름"><select><option>전체 직급</option><option>다이아몬드</option><option>플래티넘</option><option>골드</option><option>실버</option><option>판매원</option></select><button>검색</button><button class="ghost">엑셀 내려받기</button></div>`
-        + table([['아이디', r => r.id], ['이름', r => r.name], ['직급', r => r.grade], ['추천인', r => r.sponsor], ['누적 매출', r => won(r.sales), 'r'], ['PV', r => r.pv.toLocaleString(), 'r'], ['가입일', r => r.joined], ['상태', r => badge(r.status)],
-          ['관리', r => `<button class="sm ghost" onclick="toast('직급은 매월 1일 누적 소실적 PV로 자동 판정됩니다. 예외 조정은 사유·감사 기록 필수 (시안)')">직급 이력</button> <button class="sm ghost" onclick="toast('${r.status === '정상' ? '정지' : '해제'} (시안)')">${r.status === '정상' ? '정지' : '해제'}</button>`]], DB.members))],
-      tree: ['추천 계보도', () => card('기준 회원 선택', `<div class="bar"><select style="max-width:260px" onchange="treeOut.innerHTML=renderTree(this.value);centerTrees()">${DB.members.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join('')}</select></div><div class="tree" id="treeOut">${renderTree('kim01')}</div>`)],
-      bonus: ['수당 정산', () => kpis([['오늘 새벽 정산(11/26분)', won(2184600)], ['11월 누적 지급률', '23.7%'], ['정산 대기(유보 10%) 합계', won(1352800)], ['연간 누적 지급률', '22.9% / 한도 35%']])
-        + card('일간 정산 (매일 00:30 자동, 기준서 v1.0)', `<div class="notice-box ok">전날 구매 확정분을 자동 정산해 90%는 출금 가능, 10%는 정산 대기로 적립했습니다. 이상치 없음.</div>
-          <div class="bar"><select style="max-width:240px"><option>2026-11-26 정산분</option><option>2026-11-25 정산분</option></select><button class="ghost" onclick="toast('정산 결과를 다시 계산해 비교했습니다 (시안)')">재계산 비교</button></div>`)
-        + trueupCard()
-        + card('판매원별 계산 결과 (예시)', table([['판매원', r => r[0]], ['직급', r => r[1]], ['직추천 10%', r => won(r[2]), 'r'], ['매칭 5%', r => won(r[3]), 'r'], ['롤업', r => won(r[4]), 'r'], ['직급 보너스', r => won(r[5]), 'r'], ['합계', r => `<b>${won(r[2] + r[3] + r[4] + r[5])}</b>`, 'r'], ['자격', r => badge(r[6])]],
-          [['kim01', '골드', 61000, 44000, 0, 0, '정상'], ['lee22', '실버', 21000, 18500, 0, 0, '정상'], ['yoon4', '실버', 23100, 9800, 0, 0, '정상'], ['park7', '판매원', 7400, 0, 0, 0, '정상'], ['jung5', '판매원', 0, 0, 0, 0, '정지']]))],
-      withdraw: ['출금 승인 · 배치', () => withdrawView()],
-    }],
-    ['정책', {
-      salesmode: ['판매 방식 설정', () => card('판매자별 기본 판매 방식', table([['판매자', r => esc(r.company)], ['상태', r => badge(r.status)], ['기본 방식', r => `<select style="width:auto" onchange="setSellerMode('${r.id}', this.value)">${Object.entries(MODE).map(([k, v]) => `<option value="${k}" ${k === sellerMode(r) ? 'selected' : ''}>${v}</option>`).join('')}</select>`], ['수수료', () => DB.settings.commission + '%', 'r']], DB.sellers.filter(x => x.status === '승인')))
-        + card('상품별 판매 방식 · PV · 포인트', table([['상품', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['판매 방식', r => MODE[r.mode || 'CONSIGN']], ['PV', r => r.mode === 'MARKETPLACE' ? '<span class="help">없음</span>' : (r.pv || 0).toLocaleString(), 'r'], ['포인트 결제', r => r.mode === 'MARKETPLACE' ? badge('불가') : badge('가능')]], DB.products))
-        + card('잠금 (위험한 설정)', table([['설정', r => r[0]], ['잠금 해제 조건', r => r[1]], ['상태', r => r[2]]], [
-            ['중개 상품에 PV·수당 부여', '변호사 의견서 + 대표 2단계 인증 + 수당 기준 3개월 예약', '🔒 잠김'],
-            ['중개 상품에 포인트 결제 허용', '선불전자지급수단 등록번호 + 대표 2단계 인증', '🔒 잠김'],
-            ['유료회원 운영 모드 2(유료회원만 판매원)', '변호사 의견서 + 대표 2단계 인증 + 3개월 예약', '🔒 잠김']]))],
-      bonusplan: ['수당 규정 버전', () => bonusPlanView()],
-      membership: ['유료회원 설정', () => `<div class="notice-box">금액·보너스·할인은 <b>새 결제부터</b> 적용하고 이미 결제한 회원에게 소급하지 않습니다. 직급·수당 자격에 영향을 주는 항목은 <b>적용일 3개월 이후</b>로만 저장됩니다.</div>`
-        + card('유료회원 (포인트 충전) 설정', table([['항목', r => r[0]], ['현재 값', r => `<b>${r[1]}</b>`], ['바꿀 값', r => r[2] ? `<input value="${r[1]}" style="width:160px">` : '<span class="help">잠금</span>'], ['적용', r => r[3]]],
-            [['유료회원 금액', '1,500,000원', true, '새 결제부터 즉시'], ['지급 포인트', '금액과 같음 (1:1)', true, '새 결제부터'], ['보너스 비율', '5%', true, '새 결제부터 · 10% 초과 시 경고'], ['유료회원 할인율', '10%', true, '즉시'],
-             ['포인트 결제 가능 상품', '소개뱅크 판매·위탁 상품 (중개 제외)', true, '즉시'], ['충전 포인트 유효기간', '5년', true, '새 결제부터'], ['1인 충전 한도', '연 1회 · 최대 1,500,000원', true, '즉시'], ['부여 직급 (모드 2)', '없음', false, '3개월 뒤 · 모드 2 전용'], ['운영 모드', '모드 1 (판매원 무료)', false, '모드 2는 판매 방식 설정 화면의 잠금 해제 절차']])
-          + '<div class="bar"><button onclick="toast(\'저장 · 변경 전후 값이 감사 기록에 남습니다 (시안)\')">변경 저장</button></div>')
-        + card('변경 이력', table([['일시', r => r[0]], ['항목', r => r[1]], ['변경 전 → 후', r => r[2]], ['처리자', r => r[3]]], [['2026-11-27 14:02', '보너스 비율', '0% → 5%', '대표 (2단계 인증)'], ['2026-11-20 10:15', '유료회원 금액', '1,000,000원 → 1,500,000원', '대표 (2단계 인증)']]))],
-      points: ['포인트 관리', () => kpis([['충전 포인트 발행잔액', won(1284500000)], ['보너스·적립금 잔액', won(46200000)], ['이번 달 말일 소멸 예정(무료)', won(31800000)], ['수당 포인트(출금 가능+대기)', won(512300000)]])
-        + card('선불전자지급수단 등록 면제 기준 대비 (충전 포인트)', `${table([['기준', r => r[0]], ['현재', r => r[1], 'r'], ['비율', r => r[2], 'r']], [['분기말 발행잔액 30억 원 미만', won(1284500000), '42.8%'], ['연간 총발행액 500억 원 미만', won(6410000000), '12.8%'], ['가맹점(포인트 사용처) 1개', '소개뱅크 판매 상품만', '충족']])}
-          <p class="help">80%에 도달하면 경고합니다. 중개 상품 포인트 결제는 잠겨 있습니다.</p>`)
-        + card('충전 포인트 환불 요청', table([['요청일', r => r[0]], ['회원', r => r[1]], ['남은 충전 포인트', r => won(r[2]), 'r'], ['처리', r => DB.refundDone ? badge('지급완료') : `<button class="sm" onclick="refundPoint('${r[1]}', ${r[2]})">환불</button>`]], [['2026-11-26', 'park7', 420000]]))],
-      shops: ['분양몰 관리', () => kpis([['운영 중 개인몰', '312개'], ['이번 달 개인몰 매출', won(186400000)], ['신고 접수', '2건'], ['독립몰 신청', '1건']])
-        + card('회원 개인몰 (자동 개설)', table([['주소', r => r[0] + '.sogaebank.com'], ['주인', r => r[1]], ['개설일', r => r[2]], ['이번 달 매출', r => won(r[3]), 'r'], ['신고', r => r[4], 'r'], ['상태', r => badge(r[5])], ['사유', r => esc(r[6] || '-')], ['관리', r => `<button class="sm ${r[5] === '정지' ? '' : 'bad'}" onclick="shopStop('${r[0]}')">${r[5] === '정지' ? '해제' : '정지'}</button>`]], shopRows()))
-        + card('주소 금칙어', `<p>admin, www, mail, api, seller, office, segebank, sogaebank, smart79, coupang, naver … <button class="sm ghost" onclick="toast('금칙어 추가 (시안)')">추가</button></p><p class="help">소개글 금지 문구: 수익 보장, 원금 보장, 월 수익, 확정 수익, 고수익, 무조건, 투자</p>`)
-        + card('판매자 독립몰 신청 (분양 B)', table([['판매자', r => r[0]], ['희망 주소', r => r[1]], ['신청일', r => r[2]], ['처리', () => DB.indepShop ? `${xbadge(DB.indepShop.st)} ${DB.indepShop.reason ? `<span class="help">${esc(DB.indepShop.reason)}</span>` : ''}` : `<button class="sm" onclick="indepDecide(true)">승인</button> <button class="sm bad" onclick="indepDecide(false)">반려</button>`]], [['그린푸드', 'greenfood.sogaebank.com', '2026-11-25']]))],
-    }],
-    ['게시판 · 설정', {
-      notice: ['공지 관리', () => card('공지 작성', `<div class="form2"><div class="field"><label>제목</label><input id="nt"></div><div class="field"><label>대상</label><select id="nto"><option>전체</option><option>회원</option><option>판매원</option><option>판매자</option></select></div></div><div class="field"><label>내용</label><textarea id="nb" rows="3"></textarea></div><button onclick="addNotice()">등록</button>`)
-        + card('공지 목록', table([['제목', r => esc(r.t)], ['대상', r => r.to], ['날짜', r => r.d]], DB.notices))],
-      qna: ['문의 관리', () => card('회원 → 관리자 문의', table([['제목', r => esc(r.t)], ['회원', r => r.who], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || `<button class="sm" onclick="answer(${DB.inquiries.indexOf(r)})">답변</button>`]], DB.inquiries.filter(q => q.to === '관리자')))
-        + card('판매자 상품 문의 (모니터링)', table([['제목', r => esc(r.t)], ['판매자', r => sellerName(r.to)], ['날짜', r => r.d], ['상태', r => badge(r.st)]], DB.inquiries.filter(q => q.to !== '관리자')))],
-      settings: ['운영 설정', () => { const s = DB.settings; return card('판매자 정책', `<div class="form2">
-          <div class="field"><label>판매 수수료(%)</label><input id="s1" type="number" value="${s.commission}"></div>
-          <div class="field"><label>입점 승인 방식</label><select id="s2"><option ${s.approve === '수동 승인' ? 'selected' : ''}>수동 승인</option><option ${s.approve === '자동 승인' ? 'selected' : ''}>자동 승인</option></select></div>
-          <div class="field"><label>상품 등록 시</label><select id="s5"><option ${s.productReview === '바로 판매' ? 'selected' : ''}>바로 판매</option><option ${s.productReview === '관리자 검수 후 판매' ? 'selected' : ''}>관리자 검수 후 판매</option></select></div></div>`)
-        + card('수당 정산·출금 정책 (읽기 전용)', `<div class="notice-box">아래 값은 <b>수당 기준서 제12조 고정값</b>입니다. 운영 설정에서 바꿀 수 없고, 변경은 <a href="#bonusplan" style="color:var(--pri)">[수당 규정 버전]</a>에서 새 버전으로만 합니다(통지일로부터 3개월 예고, 기준서 제17조).</div>
-          ${table([['항목', r => r[0]], ['값', r => `<b>${r[1]}</b>`], ['근거', r => r[2]]], [
-            ['원천징수율', '3.3% (소득세 3% + 지방소득세 0.3%)', '기준서 제12조② · 지급(출금 이체) 시점 차감'],
-            ['최소 출금액', won(10000), '기준서 제12조①'],
-            ['출금 단위', won(1000) + ' 단위', '기준서 제12조①'],
-            ['유보율 · 일간 정산', '10% 정산 대기 · 매일 00:30', '기준서 제11조']])}
-          <p class="help">수당 기준서 제12조 고정값 · 변경은 <a href="#bonusplan" style="color:var(--pri)">[수당 규정 버전]</a>에서 (3개월 예고)</p>`)
-        + `<button onclick="saveSettings()">설정 저장</button>`; }],
-    }],
-  ],
-});
-
 /* 상품 판매 중지(사유 필수) / 재개(확인 창) — B4 */
 function blockP(no){
   const p = productBy(no);
@@ -255,7 +162,7 @@ function trueupCard(){
   const st = t.conf ? '확정 예약' : t.rev ? '검토 완료' : '계산 완료';
   return card(`월말 확정 (매월 1일 계산 → 3일 반영) ${xbadge(st)}`, `<div class="steps"><div class="done">1. 그달 지급률 계산</div><div class="${t.rev ? 'done' : 'on'}">2. 검토 (1차)</div><div class="${t.conf ? 'done' : t.rev ? 'on' : ''}">3. 확정 (2차) → 정산 대기 해제/조정</div></div>
     <p class="help">33% 이하 → 정산 대기 전액 해제 · 33% 초과 → (33% ÷ 지급률)로 조정, 정산 대기분에서 차감. 11월 예상 지급률 23.7% → 전액 해제 예정.</p>
-    ${approverSlots('1차 승인 · 검토 (관리자)', t.rev, t.revAt + (t.memo ? ` · ${esc(t.memo)}` : ''), '2차 승인 · 확정 (최고관리자)', t.conf, t.confAt)}
+    ${approverSlots('1차 승인 · 검토 (관리자)', t.rev, (t.revAt || '') + (t.memo ? ` · ${esc(t.memo)}` : ''), '2차 승인 · 확정 (최고관리자)', t.conf, t.confAt)}
     ${errBox('tuErr')}
     <div class="bar">${t.conf ? '<span class="help">11월 월말 확정 → 12/3 해제 예약됨</span>' : `<button class="ghost" onclick="trueupReview()" ${t.rev ? 'disabled' : ''}>검토 완료 (1차)</button><button onclick="trueupConfirm()">11월 확정 예약 (2차)</button>`}</div>
     <p class="help">항상 2인 승인: 검토한 관리자는 확정할 수 없습니다(최고관리자 포함). 데모: 왼쪽 위에서 관리자 계정을 바꿔 보세요.</p>`);
@@ -381,6 +288,99 @@ function bonusPlanView(){
     + card('새 버전 작성 · 승인', body)
     + card('통지 기록', table([['일시', r => r[0]], ['대상', r => r[1]], ['방법', r => r[2]], ['결과', r => r[3]]], planLog()));
 }
+sideApp({
+  brand: '관리자',
+  role: adminRole,
+  menus: [
+    ['운영', {
+      dash: ['관리자 대시보드', () => kpis([['오늘 가입', '3명'], ['오늘 매출', won(1320000)], ['판매자 승인 대기', `<a href="#sellerApprove" style="color:var(--bad)">${pending().length}건</a>`],
+          ['출금 신청(오늘)', DB.withdrawals.filter(w => w.st === '신청').length + '건'], ['신규 주문', DB.orders.filter(o => o.st === '결제완료').length + '건'], ['답변 대기 문의', DB.inquiries.filter(q => q.to === '관리자' && q.st === '답변대기').length + '건']])
+        + card('월별 매출 (백만 원)', `<div style="display:flex;align-items:flex-end;gap:10px;height:150px;margin-bottom:24px">${[['6월', 32], ['7월', 41], ['8월', 38], ['9월', 52], ['10월', 61], ['11월', 58]].map(([m, v]) => `<div style="flex:1;height:${v / 61 * 100}%;background:var(--pri);border-radius:4px 4px 0 0;position:relative" title="${v}"><span style="position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--sub)">${m}</span></div>`).join('')}</div>`)
+        + card('판매자 승인 대기', table([['신청일', r => r.applied], ['상호', r => esc(r.company)], ['카테고리', r => r.cat], ['처리', r => `<a class="btn sm" href="#sellerApprove">심사하기</a>`]], pending(), '대기 중인 신청이 없습니다'))],
+    }],
+    ['판매자', {
+      sellerApprove: ['판매자 입점 승인', () => `<div class="steps"><div class="done">1. 판매자 신청</div><div class="on">2. 관리자 심사 (여기)</div><div>3. 승인 → 상품 등록 가능</div></div>`
+        + card(`승인 대기 (${pending().length}건)`, `<p class="help">확인할 것: 사업자등록번호 진위(국세청 조회), 통신판매업 신고, 정산 계좌 예금주 = 상호, 취급 상품의 판매 가능 여부</p>`
+          + table([['신청번호', r => r.id], ['신청일', r => r.applied], ['상호', r => esc(r.company)], ['대표자', r => esc(r.ceo)], ['사업자번호', r => r.bizNo], ['카테고리', r => r.cat],
+            ['처리', r => `<button class="sm ghost" onclick="sellerDetail('${r.id}')">상세·서류</button> <button class="sm" onclick="decide('${r.id}',true)">승인</button> <button class="sm bad" onclick="decide('${r.id}',false)">반려</button>`]], pending(), '대기 중인 신청이 없습니다'))
+        + card('최근 처리 내역', table([['신청번호', r => r.id], ['상호', r => esc(r.company)], ['처리일', r => r.decided], ['결과', r => badge(r.status)], ['사유', r => esc(r.reason) || '-']], DB.sellers.filter(s => s.decided).slice().reverse()))],
+      sellers: ['판매자 목록', () => card(`전체 판매자 (${DB.sellers.length})`, `<div class="bar"><input placeholder="상호·사업자번호 검색"><select><option>전체 상태</option><option>승인</option><option>승인대기</option><option>반려</option><option>정지 예고</option><option>정지</option></select><button>검색</button></div>
+          <p class="help">판매 정지: 사유 입력 → <b>정지 예고</b>(소명 기간 기본 7일, 판매자 약관 제8조②) → 기간 경과 후 <b>정지</b>(판매중 상품 판매중지). 정지 해제 시 판매중지했던 상품은 이전 상태로 돌아갑니다. 정지 중에도 판매자는 이미 결제된 주문의 배송 처리를 할 수 있습니다.</p>`
+        + table([['번호', r => r.id], ['상호', r => esc(r.company)], ['대표자', r => esc(r.ceo)], ['상품 수', r => DB.products.filter(p => p.seller === r.id).length, 'r'], ['수수료', () => DB.settings.commission + '%', 'r'], ['상태', r => xbadge(r.status)],
+          ['정지 사유 · 소명', r => r.status === '정지 예고' || r.status === '정지' ? `<span style="font-size:12px">${esc(r.suspend?.reason || r.reason || '-')}<br>소명 마감 ${r.suspend?.deadline || '-'} · ${r.suspend?.appeal ? `<a href="javascript:viewAppeal('${r.id}')" style="color:var(--pri)">소명서 접수</a>` : '소명 없음'}</span>` : '-'],
+          ['관리', r => `<button class="sm ghost" onclick="sellerDetail('${r.id}')">상세</button> ${
+            r.status === '승인' ? `<button class="sm bad" onclick="suspend('${r.id}')">판매 정지</button>`
+            : r.status === '정지 예고' ? `<button class="sm bad" onclick="advanceSuspend('${r.id}')">기간 경과 → 정지 (데모)</button> <button class="sm ghost" onclick="suspend('${r.id}')">예고 철회</button>`
+            : r.status === '정지' ? `<button class="sm" onclick="suspend('${r.id}')">정지 해제</button>` : ''}`]], DB.sellers))],
+      settle: ['판매자 정산', () => card('정산 (월 2회: 1~15일분 → 20일 지급, 16~말일분 → 다음 달 5일 지급, 시안)', `<div class="bar"><select style="max-width:280px"><option>2026-11 2차 (11/16~11/30)</option><option>2026-11 1차 (11/01~11/15)</option></select><button class="ghost" onclick="toast('구매확정 주문 기준으로 계산했습니다 (시안)')">정산 계산</button><button onclick="toast('정산 확정 · 지급 요청 (시안)')">정산 확정</button></div>`
+        + table([['기간', r => r.period], ['판매자', r => sellerName(r.seller)], ['판매액', r => won(r.gross), 'r'], ['수수료', r => `${won(r.gross * r.rate / 100)} (${r.rate}%)`, 'r'], ['지급액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]], DB.settlements))],
+    }],
+    ['상품 · 주문', {
+      products: ['전체 상품', () => card(`전체 상품 (${DB.products.length})`, `<div class="bar"><input placeholder="상품명 검색"><select><option>전체 판매자</option>${DB.sellers.filter(s => s.status === '승인').map(s => `<option>${esc(s.company)}</option>`).join('')}</select><select><option>전체 상태</option><option>판매중</option><option>품절</option><option>숨김</option><option>판매중지</option></select><button>검색</button></div>`
+        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['카테고리', r => r.cat], ['판매가', r => won(r.price), 'r'], ['PV', r => r.pv, 'r'], ['상태', r => badge(r.status)],
+          ['관리', r => `<button class="sm ${r.status === '판매중지' ? '' : 'bad'}" onclick="blockP(${r.no})">${r.status === '판매중지' ? '판매 재개' : '판매 중지'}</button>`]], DB.products))],
+      categories: ['카테고리', () => card('카테고리 관리', `<div class="bar"><input id="newcat" placeholder="새 카테고리 이름"><button onclick="addCat()">추가</button></div>`
+        + table([['순서', (r, i) => i + 1], ['이름', r => r], ['상품 수', r => DB.products.filter(p => p.cat === r).length, 'r']], DB.categories))],
+      orders: ['전체 주문', () => card('주문 목록', periodBar('<select><option>전체 상태</option><option>결제완료</option><option>배송준비</option><option>배송중</option><option>배송완료</option><option>구매확정</option></select>')
+        + table([['주문번호', r => r.no], ['주문일', r => r.date], ['구매자', r => r.buyer], ['상품', r => esc(orderTitle(r))], ['판매자', r => [...new Set(r.items.map(([no]) => sellerName(productBy(no)?.seller)))].join(', ')], ['금액', r => won(orderTotal(r)), 'r'], ['상태', r => badge(r.st)], ['송장', r => r.track || '-']], DB.orders))],
+    }],
+    ['회원 · 수당', {
+      members: ['회원 관리', () => card('회원 목록', `<div class="bar"><input placeholder="아이디 또는 이름"><select><option>전체 직급</option><option>다이아몬드</option><option>플래티넘</option><option>골드</option><option>실버</option><option>판매원</option></select><button>검색</button><button class="ghost">엑셀 내려받기</button></div>`
+        + table([['아이디', r => r.id], ['이름', r => r.name], ['직급', r => r.grade], ['추천인', r => r.sponsor], ['누적 매출', r => won(r.sales), 'r'], ['PV', r => r.pv.toLocaleString(), 'r'], ['가입일', r => r.joined], ['상태', r => badge(r.status)],
+          ['관리', r => `<button class="sm ghost" onclick="toast('직급은 매월 1일 누적 소실적 PV로 자동 판정됩니다. 예외 조정은 사유·감사 기록 필수 (시안)')">직급 이력</button> <button class="sm ghost" onclick="toast('${r.status === '정상' ? '정지' : '해제'} (시안)')">${r.status === '정상' ? '정지' : '해제'}</button>`]], DB.members))],
+      tree: ['추천 계보도', () => card('기준 회원 선택', `<div class="bar"><select style="max-width:260px" onchange="treeOut.innerHTML=renderTree(this.value);centerTrees()">${DB.members.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join('')}</select></div><div class="tree" id="treeOut">${renderTree('kim01')}</div>`)],
+      bonus: ['수당 정산', () => kpis([['오늘 새벽 정산(11/26분)', won(2184600)], ['11월 누적 지급률', '23.7%'], ['정산 대기(유보 10%) 합계', won(1352800)], ['연간 누적 지급률', '22.9% / 한도 35%']])
+        + card('일간 정산 (매일 00:30 자동, 기준서 v1.0)', `<div class="notice-box ok">전날 구매 확정분을 자동 정산해 90%는 출금 가능, 10%는 정산 대기로 적립했습니다. 이상치 없음.</div>
+          <div class="bar"><select style="max-width:240px"><option>2026-11-26 정산분</option><option>2026-11-25 정산분</option></select><button class="ghost" onclick="toast('정산 결과를 다시 계산해 비교했습니다 (시안)')">재계산 비교</button></div>`)
+        + trueupCard()
+        + card('판매원별 계산 결과 (예시)', table([['판매원', r => r[0]], ['직급', r => r[1]], ['직추천 10%', r => won(r[2]), 'r'], ['매칭 5%', r => won(r[3]), 'r'], ['롤업', r => won(r[4]), 'r'], ['직급 보너스', r => won(r[5]), 'r'], ['합계', r => `<b>${won(r[2] + r[3] + r[4] + r[5])}</b>`, 'r'], ['자격', r => badge(r[6])]],
+          [['kim01', '골드', 61000, 44000, 0, 0, '정상'], ['lee22', '실버', 21000, 18500, 0, 0, '정상'], ['yoon4', '실버', 23100, 9800, 0, 0, '정상'], ['park7', '판매원', 7400, 0, 0, 0, '정상'], ['jung5', '판매원', 0, 0, 0, 0, '정지']]))],
+      withdraw: ['출금 승인 · 배치', () => withdrawView()],
+    }],
+    ['정책', {
+      salesmode: ['판매 방식 설정', () => card('판매자별 기본 판매 방식', table([['판매자', r => esc(r.company)], ['상태', r => badge(r.status)], ['기본 방식', r => `<select style="width:auto" onchange="setSellerMode('${r.id}', this.value)">${Object.entries(MODE).map(([k, v]) => `<option value="${k}" ${k === sellerMode(r) ? 'selected' : ''}>${v}</option>`).join('')}</select>`], ['수수료', () => DB.settings.commission + '%', 'r']], DB.sellers.filter(x => x.status === '승인')))
+        + card('상품별 판매 방식 · PV · 포인트', table([['상품', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['판매 방식', r => MODE[r.mode || 'CONSIGN']], ['PV', r => r.mode === 'MARKETPLACE' ? '<span class="help">없음</span>' : (r.pv || 0).toLocaleString(), 'r'], ['포인트 결제', r => r.mode === 'MARKETPLACE' ? badge('불가') : badge('가능')]], DB.products))
+        + card('잠금 (위험한 설정)', table([['설정', r => r[0]], ['잠금 해제 조건', r => r[1]], ['상태', r => r[2]]], [
+            ['중개 상품에 PV·수당 부여', '변호사 의견서 + 대표 2단계 인증 + 수당 기준 3개월 예약', '🔒 잠김'],
+            ['중개 상품에 포인트 결제 허용', '선불전자지급수단 등록번호 + 대표 2단계 인증', '🔒 잠김'],
+            ['유료회원 운영 모드 2(유료회원만 판매원)', '변호사 의견서 + 대표 2단계 인증 + 3개월 예약', '🔒 잠김']]))],
+      bonusplan: ['수당 규정 버전', () => bonusPlanView()],
+      membership: ['유료회원 설정', () => `<div class="notice-box">금액·보너스·할인은 <b>새 결제부터</b> 적용하고 이미 결제한 회원에게 소급하지 않습니다. 직급·수당 자격에 영향을 주는 항목은 <b>적용일 3개월 이후</b>로만 저장됩니다.</div>`
+        + card('유료회원 (포인트 충전) 설정', table([['항목', r => r[0]], ['현재 값', r => `<b>${r[1]}</b>`], ['바꿀 값', r => r[2] ? `<input value="${r[1]}" style="width:160px">` : '<span class="help">잠금</span>'], ['적용', r => r[3]]],
+            [['유료회원 금액', '1,500,000원', true, '새 결제부터 즉시'], ['지급 포인트', '금액과 같음 (1:1)', true, '새 결제부터'], ['보너스 비율', '5%', true, '새 결제부터 · 10% 초과 시 경고'], ['유료회원 할인율', '10%', true, '즉시'],
+             ['포인트 결제 가능 상품', '소개뱅크 판매·위탁 상품 (중개 제외)', true, '즉시'], ['충전 포인트 유효기간', '5년', true, '새 결제부터'], ['1인 충전 한도', '연 1회 · 최대 1,500,000원', true, '즉시'], ['부여 직급 (모드 2)', '없음', false, '3개월 뒤 · 모드 2 전용'], ['운영 모드', '모드 1 (판매원 무료)', false, '모드 2는 판매 방식 설정 화면의 잠금 해제 절차']])
+          + '<div class="bar"><button onclick="toast(\'저장 · 변경 전후 값이 감사 기록에 남습니다 (시안)\')">변경 저장</button></div>')
+        + card('변경 이력', table([['일시', r => r[0]], ['항목', r => r[1]], ['변경 전 → 후', r => r[2]], ['처리자', r => r[3]]], [['2026-11-27 14:02', '보너스 비율', '0% → 5%', '대표 (2단계 인증)'], ['2026-11-20 10:15', '유료회원 금액', '1,000,000원 → 1,500,000원', '대표 (2단계 인증)']]))],
+      points: ['포인트 관리', () => kpis([['충전 포인트 발행잔액', won(1284500000)], ['보너스·적립금 잔액', won(46200000)], ['이번 달 말일 소멸 예정(무료)', won(31800000)], ['수당 포인트(출금 가능+대기)', won(512300000)]])
+        + card('선불전자지급수단 등록 면제 기준 대비 (충전 포인트)', `${table([['기준', r => r[0]], ['현재', r => r[1], 'r'], ['비율', r => r[2], 'r']], [['분기말 발행잔액 30억 원 미만', won(1284500000), '42.8%'], ['연간 총발행액 500억 원 미만', won(6410000000), '12.8%'], ['가맹점(포인트 사용처) 1개', '소개뱅크 판매 상품만', '충족']])}
+          <p class="help">80%에 도달하면 경고합니다. 중개 상품 포인트 결제는 잠겨 있습니다.</p>`)
+        + card('충전 포인트 환불 요청', table([['요청일', r => r[0]], ['회원', r => r[1]], ['남은 충전 포인트', r => won(r[2]), 'r'], ['처리', r => DB.refundDone ? badge('지급완료') : `<button class="sm" onclick="refundPoint('${r[1]}', ${r[2]})">환불</button>`]], [['2026-11-26', 'park7', 420000]]))],
+      shops: ['분양몰 관리', () => kpis([['운영 중 개인몰', '312개'], ['이번 달 개인몰 매출', won(186400000)], ['신고 접수', '2건'], ['독립몰 신청', '1건']])
+        + card('회원 개인몰 (자동 개설)', table([['주소', r => r[0] + '.sogaebank.com'], ['주인', r => r[1]], ['개설일', r => r[2]], ['이번 달 매출', r => won(r[3]), 'r'], ['신고', r => r[4], 'r'], ['상태', r => badge(r[5])], ['사유', r => esc(r[6] || '-')], ['관리', r => `<button class="sm ${r[5] === '정지' ? '' : 'bad'}" onclick="shopStop('${r[0]}')">${r[5] === '정지' ? '해제' : '정지'}</button>`]], shopRows()))
+        + card('주소 금칙어', `<p>admin, www, mail, api, seller, office, segebank, sogaebank, smart79, coupang, naver … <button class="sm ghost" onclick="toast('금칙어 추가 (시안)')">추가</button></p><p class="help">소개글 금지 문구: 수익 보장, 원금 보장, 월 수익, 확정 수익, 고수익, 무조건, 투자</p>`)
+        + card('판매자 독립몰 신청 (분양 B)', table([['판매자', r => r[0]], ['희망 주소', r => r[1]], ['신청일', r => r[2]], ['처리', () => DB.indepShop ? `${xbadge(DB.indepShop.st)} ${DB.indepShop.reason ? `<span class="help">${esc(DB.indepShop.reason)}</span>` : ''}` : `<button class="sm" onclick="indepDecide(true)">승인</button> <button class="sm bad" onclick="indepDecide(false)">반려</button>`]], [['그린푸드', 'greenfood.sogaebank.com', '2026-11-25']]))],
+    }],
+    ['게시판 · 설정', {
+      notice: ['공지 관리', () => card('공지 작성', `<div class="form2"><div class="field"><label>제목</label><input id="nt"></div><div class="field"><label>대상</label><select id="nto"><option>전체</option><option>회원</option><option>판매원</option><option>판매자</option></select></div></div><div class="field"><label>내용</label><textarea id="nb" rows="3"></textarea></div><button onclick="addNotice()">등록</button>`)
+        + card('공지 목록', table([['제목', r => esc(r.t)], ['대상', r => r.to], ['날짜', r => r.d]], DB.notices))],
+      qna: ['문의 관리', () => card('회원 → 관리자 문의', table([['제목', r => esc(r.t)], ['회원', r => r.who], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || `<button class="sm" onclick="answer(${DB.inquiries.indexOf(r)})">답변</button>`]], DB.inquiries.filter(q => q.to === '관리자')))
+        + card('판매자 상품 문의 (모니터링)', table([['제목', r => esc(r.t)], ['판매자', r => sellerName(r.to)], ['날짜', r => r.d], ['상태', r => badge(r.st)]], DB.inquiries.filter(q => q.to !== '관리자')))],
+      settings: ['운영 설정', () => { const s = DB.settings; return card('판매자 정책', `<div class="form2">
+          <div class="field"><label>판매 수수료(%)</label><input id="s1" type="number" value="${s.commission}"></div>
+          <div class="field"><label>입점 승인 방식</label><select id="s2"><option ${s.approve === '수동 승인' ? 'selected' : ''}>수동 승인</option><option ${s.approve === '자동 승인' ? 'selected' : ''}>자동 승인</option></select></div>
+          <div class="field"><label>상품 등록 시</label><select id="s5"><option ${s.productReview === '바로 판매' ? 'selected' : ''}>바로 판매</option><option ${s.productReview === '관리자 검수 후 판매' ? 'selected' : ''}>관리자 검수 후 판매</option></select></div></div>`)
+        + card('수당 정산·출금 정책 (읽기 전용)', `<div class="notice-box">아래 값은 <b>수당 기준서 제12조 고정값</b>입니다. 운영 설정에서 바꿀 수 없고, 변경은 <a href="#bonusplan" style="color:var(--pri)">[수당 규정 버전]</a>에서 새 버전으로만 합니다(통지일로부터 3개월 예고, 기준서 제17조).</div>
+          ${table([['항목', r => r[0]], ['값', r => `<b>${r[1]}</b>`], ['근거', r => r[2]]], [
+            ['원천징수율', '3.3% (소득세 3% + 지방소득세 0.3%)', '기준서 제12조② · 지급(출금 이체) 시점 차감'],
+            ['최소 출금액', won(10000), '기준서 제12조①'],
+            ['출금 단위', won(1000) + ' 단위', '기준서 제12조①'],
+            ['유보율 · 일간 정산', '10% 정산 대기 · 매일 00:30', '기준서 제11조']])}
+          <p class="help">수당 기준서 제12조 고정값 · 변경은 <a href="#bonusplan" style="color:var(--pri)">[수당 규정 버전]</a>에서 (3개월 예고)</p>`)
+        + `<button onclick="saveSettings()">설정 저장</button>`; }],
+    }],
+  ],
+});
+
 function addCat(){ const v = document.getElementById('newcat').value.trim(); if (!v) return; if (DB.categories.includes(v)) return toast('이미 있습니다'); DB.categories.push(v); save(); rerender(); }
 function wd(no, st){ DB.withdrawals.find(w => w.no === no).st = st; save(); toast(st === '지급완료' ? '지급 처리했습니다' : '반려했습니다'); rerender(); }
 function addNotice(){ const t = document.getElementById('nt').value.trim(); if (!t) return toast('제목을 입력하세요'); DB.notices.unshift({t, to:document.getElementById('nto').value, d:today(), body:document.getElementById('nb').value}); save(); rerender(); }
