@@ -14,6 +14,7 @@
 | [05_ACCOUNT.md](05_ACCOUNT.md) | 가입·유료회원·포인트 (휴대폰) | ACC-01~17 | 17 | `account.html` |
 | [06_MYSHOP.md](06_MYSHOP.md) | 회원 개인몰 (분양 A, 휴대폰) | SHOP-01~10 | 10 | `myshop.html` |
 | [07_FRANCHISE.md](07_FRANCHISE.md) | 분양 B · C | SEL-20·21, SF-03, PLT-01~04, C-01~03 | 10 | `franchise.html` |
+| [ISSUES.md](ISSUES.md) | 시안·문서 불일치 목록 (A 법·돈 15건, B 기능 11건, C 문구 12건) | — | — | — |
 
 > 이 문서의 화면 ID가 **기준**입니다. `SEGEBANK_DESIGN.md` 3장의 예전 ID(OFF-05 출금 신청 등)는 이 문서로 대체합니다.
 
