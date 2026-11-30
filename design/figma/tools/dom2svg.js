@@ -9,7 +9,7 @@ window.__dom2svg = function(screenName){
   const fillAttr = (c, k='fill') => `${k}="${c.hex}"${c.a < 1 ? ` ${k}-opacity="${+c.a.toFixed(3)}"` : ''}`;
   const sy = window.scrollY, sx = window.scrollX;
   const R = r => ({x: +(r.left+sx).toFixed(1), y: +(r.top+sy).toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1)});
-  const FONT = `'Noto Sans KR', sans-serif`;
+  const FONT = `Noto Sans KR`;
   function textRuns(node, cs){
     const out = []; const t = node.textContent; if (!t.trim()) return out;
     const rng = document.createRange(); let line = null;
@@ -108,5 +108,5 @@ window.__dom2svg = function(screenName){
   }
   const bodyBg = col(getComputedStyle(document.body).backgroundColor) || col(getComputedStyle(document.documentElement).backgroundColor) || {hex:'#ffffff',a:1};
   const inner = [...document.body.children].map(walk).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g id="${esc(screenName)}"><rect id="background" x="0" y="0" width="${W}" height="${H}" ${fillAttr(bodyBg)}/>${inner}</g></svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g id="${esc(screenName)}"><rect id="background" x="0" y="0" width="${W}" height="${H}" ${fillAttr(bodyBg)}/>${inner}</g></svg>`;
 };
