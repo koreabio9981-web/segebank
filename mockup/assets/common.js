@@ -83,13 +83,25 @@ const MODE = {DIRECT_BUY:'직매입', CONSIGN:'위탁 판매', MARKETPLACE:'중�
    판매자 신청 → 관리자 승인 흐름을 화면끼리 이어서 보여 주려고 브라우저 저장소(localStorage)를 씁니다.
    실제 서비스에서는 서버 DB가 이 역할을 합니다. */
 const KEY = 'segebank-mock-v5';
+const WN = 'SGB5:';
 const DB = (() => {
   let data;
   try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
+  /* 브라우저 저장소가 막힌 화면(일부 미리보기·보안 설정)에서도 화면을 옮겨 다닐 때 데이터가 유지되도록 창 이름(window.name)에 함께 보관 */
+  if (!data) { try { if ((window.name || '').startsWith(WN)) data = JSON.parse(window.name.slice(WN.length)); } catch (e) { data = null; } }
   if (!data) data = JSON.parse(JSON.stringify(SEED));
   return data;
 })();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; } catch (e) { if (typeof toast === 'function') toast('저장 공간이 가득 찼습니다. 사진을 줄이거나 [데모 초기화]를 눌러 주세요'); return false; } }
+function save(){
+  const json = JSON.stringify(DB);
+  try { window.name = WN + json; } catch (e) {}
+  try { localStorage.setItem(KEY, json); return true; }
+  catch (e) {
+    const full = e && (e.name === 'QuotaExceededError' || e.code === 22);
+    if (full && typeof toast === 'function') toast('저장 공간이 가득 찼습니다. 사진 수를 줄이거나 [데모 초기화]를 눌러 주세요');
+    return !full; /* 저장소가 막힌 경우엔 창 이름에 보관했으므로 계속 진행 */
+  }
+}
 
 /* ===== 사진 올리기: 고른 사진을 줄여서(가로·세로 최대 max px, JPEG) 데이터 주소로 돌려줌 ===== */
 function readImage(file, max = 800){
@@ -111,7 +123,7 @@ function readImage(file, max = 800){
 const readImages = (files, max, limit = 9) => Promise.all([...files].slice(0, limit).map(f => readImage(f, max)));
 /* 사진 미리보기 묶음 */
 const imgStrip = (arr, size = 72) => (arr || []).map(src => `<img src="${src}" alt="올린 사진" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">`).join('');
-function resetDemo(){ try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+function resetDemo(){ try { localStorage.removeItem(KEY); } catch (e) {} try { window.name = ''; } catch (e) {} location.reload(); }
 
 /* ===== 도우미 ===== */
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
