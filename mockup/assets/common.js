@@ -89,7 +89,28 @@ const DB = (() => {
   if (!data) data = JSON.parse(JSON.stringify(SEED));
   return data;
 })();
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; } catch (e) { if (typeof toast === 'function') toast('저장 공간이 가득 찼습니다. 사진을 줄이거나 [데모 초기화]를 눌러 주세요'); return false; } }
+
+/* ===== 사진 올리기: 고른 사진을 줄여서(가로·세로 최대 max px, JPEG) 데이터 주소로 돌려줌 ===== */
+function readImage(file, max = 800){
+  return new Promise((ok, fail) => {
+    if (!file) return fail(new Error('파일 없음'));
+    if (!/^image\//.test(file.type)) return fail(new Error('사진 파일(JPG·PNG·GIF·WEBP)만 올릴 수 있습니다'));
+    if (file.size > 20 * 1024 * 1024) return fail(new Error('사진은 20MB 이하만 올릴 수 있습니다'));
+    const r = new FileReader();
+    r.onerror = () => fail(new Error('사진을 읽지 못했습니다'));
+    r.onload = () => { const im = new Image(); im.onerror = () => fail(new Error('열 수 없는 사진입니다'));
+      im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', 0.82)); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+/* 여러 장 */
+const readImages = (files, max, limit = 9) => Promise.all([...files].slice(0, limit).map(f => readImage(f, max)));
+/* 사진 미리보기 묶음 */
+const imgStrip = (arr, size = 72) => (arr || []).map(src => `<img src="${src}" alt="올린 사진" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">`).join('');
 function resetDemo(){ try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); }
 
 /* ===== 도우미 ===== */
@@ -114,7 +135,7 @@ const table = (cols, rows, emptyMsg = '내역이 없습니다') => !rows.length 
   <tbody>${rows.map((r, i) => `<tr class="${r._err ? 'err' : ''}">${cols.map(c => `<td class="${c[2] || ''}">${c[1](r, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const kpis = arr => `<div class="grid">${arr.map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const card = (h, body) => `<div class="card">${h ? `<h3>${h}</h3>` : ''}${body}</div>`;
-const thumb = (p, cls = '') => `<div class="thumb ${cls}" style="background:${p.color || '#8a96a8'}">${esc(p.name[0])}</div>`;
+const thumb = (p, cls = '') => p.img ? `<div class="thumb ${cls}" style="background:#eef0f4"><img src="${p.img}" alt="${esc(p.name)}"></div>` : `<div class="thumb ${cls}" style="background:${p.color || '#8a96a8'}">${esc(p.name[0])}</div>`;
 const periodBar = (extra = '') => `<div class="bar"><input type="date" value="2026-11-01"><input type="date" value="${today()}">${extra}<button>조회</button></div>`;
 
 function toast(msg){

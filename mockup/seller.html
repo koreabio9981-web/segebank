@@ -78,8 +78,8 @@ function guard(){
       <div class="field"><label>이메일 <i>*</i></label><input id="a_email" type="email"></div>
       <div class="field"><label>주력 카테고리</label><select id="a_cat">${DB.categories.map(c => `<option>${c}</option>`).join('')}</select></div>
       <div class="field"><label>정산 계좌 (은행 / 계좌번호 / 예금주)</label><input id="a_bank" placeholder="국민 / 123-456-789 / 그린푸드"></div>
-      <div class="field"><label>사업자등록증 사본 <i>*</i></label><input type="file" accept=".pdf,.jpg,.png"></div>
-      <div class="field"><label>통신판매업 신고증 사본 <i>*</i></label><input type="file" accept=".pdf,.jpg,.png"></div>
+      <div class="field"><label>사업자등록증 사본 <i>*</i></label><input type="file" accept=".pdf,.jpg,.png" onchange="docPrev(this)"><div class="imgs"></div></div>
+      <div class="field"><label>통신판매업 신고증 사본 <i>*</i></label><input type="file" accept=".pdf,.jpg,.png" onchange="docPrev(this)"><div class="imgs"></div></div>
     </div>
     <label style="display:flex;gap:6px;align-items:center;margin:6px 0 14px"><input type="checkbox" id="a_agree" style="width:auto"> 판매자 이용약관 및 수수료 정책(판매 금액의 12%, 시안 기준)에 동의합니다</label>
     <button onclick="apply()">입점 신청하기</button>`)};
@@ -106,13 +106,23 @@ function apply(){
 function reapply(){ const s = ME(); s.status = '승인대기'; s.applied = today(); s.reason = ''; save(); toast('다시 신청했습니다'); rerender(); }
 
 /* ===== 상품 개별 등록 ===== */
+const NEW_IMG = {main:'', more:[]};
+async function docPrev(inp){ const box = inp.nextElementSibling, f = inp.files[0]; if (!f) return box.innerHTML = '';
+  if (/^image\//.test(f.type)) { try { box.innerHTML = imgStrip([await readImage(f, 600)], 110); } catch (e) { toast(e.message); } }
+  else box.innerHTML = `<span class="b n">📄 ${esc(f.name)} (${Math.round(f.size / 1024).toLocaleString()}KB)</span>`; }
+async function pickMain(inp){ try { NEW_IMG.main = await readImage(inp.files[0]); document.getElementById('p_imgPrev').innerHTML = imgStrip([NEW_IMG.main], 120); } catch (e) { toast(e.message); inp.value = ''; } }
+async function pickMore(inp){ try { if (inp.files.length > 9) toast('추가 이미지는 9장까지입니다. 앞의 9장만 올립니다'); NEW_IMG.more = await readImages(inp.files, 800, 9); document.getElementById('p_imgsPrev').innerHTML = imgStrip(NEW_IMG.more); } catch (e) { toast(e.message); inp.value = ''; } }
+/* 등록된 상품의 대표 사진 바꾸기 */
+function changePhoto(no){ const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+  f.onchange = async () => { try { const p = DB.products.find(x => x.no === no); p.img = await readImage(f.files[0]); if (save()) toast('사진을 바꿨습니다. 몰에도 바로 보입니다'); rerender(); } catch (e) { toast(e.message); } };
+  f.click(); }
 function addProduct(){
   const g = id => document.getElementById(id).value.trim();
   const row = {상품명:g('p_name'), 카테고리:g('p_cat'), 판매가:g('p_price'), 정가:g('p_list'), 재고:g('p_stock'), 배송비:g('p_ship')};
   const errs = validateRow(row);
   if (errs.length) return toast(errs[0]);
-  DB.products.unshift(toProduct(row, g('p_status')));
-  save(); toast('상품을 등록했습니다'); location.hash = 'products';
+  const np = toProduct(row, g('p_status')); if (NEW_IMG.main) np.img = NEW_IMG.main; if (NEW_IMG.more.length) np.imgs = NEW_IMG.more; DB.products.unshift(np); NEW_IMG.main = ''; NEW_IMG.more = [];
+  if (save()) toast('상품을 등록했습니다'); location.hash = 'products';
 }
 
 /* ===== 상품 일괄 등록 =====
@@ -233,7 +243,7 @@ const SELLER_APP = ({
     ['상품', {
       products: ['상품 목록', () => card(`내 상품 (${myProducts().length}개)`, `<div class="bar"><input placeholder="상품명 검색"><select><option>전체 상태</option><option>판매중</option><option>품절</option><option>숨김</option></select><button>검색</button><a class="btn ghost" href="#add">+ 개별 등록</a><a class="btn ghost" href="#bulk">⬆ 일괄 등록</a></div>`
         + `<p class="help">${PV_HELP} 판매 방식은 관리자가 정하며 보기만 할 수 있습니다.</p>`
-        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['카테고리', r => r.cat], ['판매 방식', r => `<span class="help">${MODE[prodMode(r)]}</span>`], ['판매가', r => won(r.price), 'r'], ['재고', r => r.stock, 'r'], ['PV', r => pvCell(r), 'r'], ['포인트 결제', r => isMarket(prodMode(r)) ? badge('불가') : badge('가능')], ['상태', r => badge(r.status)],
+        + table([['사진', r => `<div style="display:flex;gap:6px;align-items:center">${thumb(r, 'sm')}<button class="sm ghost" onclick="changePhoto(${r.no})">${r.img ? '바꾸기' : '올리기'}</button></div>`], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['카테고리', r => r.cat], ['판매 방식', r => `<span class="help">${MODE[prodMode(r)]}</span>`], ['판매가', r => won(r.price), 'r'], ['재고', r => r.stock, 'r'], ['PV', r => pvCell(r), 'r'], ['포인트 결제', r => isMarket(prodMode(r)) ? badge('불가') : badge('가능')], ['상태', r => badge(r.status)],
           ['관리', r => `<button class="sm ghost" onclick="editStock(${r.no})">재고</button> <button class="sm ghost" onclick="toggleHide(${r.no})">${r.status === '숨김' ? '보이기' : '숨기기'}</button>`]], myProducts(), '등록한 상품이 없습니다'))],
       add: ['상품 개별 등록', () => card('기본 정보', `<div class="form2">
           <div class="field"><label>상품명 <i>*</i></label><input id="p_name" maxlength="60"></div>
@@ -247,7 +257,7 @@ const SELLER_APP = ({
           <div class="field"><label>판매 상태</label><select id="p_status"><option>판매중</option><option>숨김</option></select></div></div>
           <p class="help">${PV_HELP} 판매 방식·수수료는 관리자가 판매자 단위로 정합니다.</p>`)
         + card('옵션', `<div class="field"><label>옵션 (예: 색상:빨강/파랑, 크기:S/M/L)</label><input placeholder="없으면 비워 두세요"></div>`)
-        + card('이미지 · 상세설명', `<div class="form2"><div class="field"><label>대표 이미지</label><input type="file" accept="image/*"></div><div class="field"><label>추가 이미지 (최대 9장)</label><input type="file" accept="image/*" multiple></div></div>
+        + card('이미지 · 상세설명', `<div class="form2"><div class="field"><label>대표 이미지</label><input id="p_img" type="file" accept="image/*" onchange="pickMain(this)"><div class="imgs" id="p_imgPrev">${imgStrip(NEW_IMG.main ? [NEW_IMG.main] : [], 120)}</div></div><div class="field"><label>추가 이미지 (최대 9장)</label><input id="p_imgs" type="file" accept="image/*" multiple onchange="pickMore(this)"><div class="imgs" id="p_imgsPrev">${imgStrip(NEW_IMG.more)}</div></div></div><p class="help">올린 사진은 바로 아래에 보이고, 등록하면 몰·상품 목록·상품 상세에 그대로 보입니다. (데모: 사진은 가로·세로 800px로 줄여 이 브라우저에만 저장)</p>
           <div class="field"><label>상세 설명</label><textarea rows="6" placeholder="실제 서비스에서는 이미지·글 편집기를 씁니다"></textarea></div>
           <div class="field"><label>상품 고시 정보 (전자상거래법)</label><input placeholder="품명/제조사/원산지/유통기한 등 카테고리별 항목"></div>`)
         + `<button onclick="addProduct()">상품 등록</button> <a class="btn ghost" href="#products">취소</a>`],

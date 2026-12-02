@@ -89,6 +89,7 @@ const BANNED_TEXT = ['수익 보장', '원금 보장', '월 수익', '확정 수
 const TPL = {basic:['기본', '#2457d6', '#e8eefc'], warm:['따뜻한', '#d9622b', '#fdeee4'], clean:['깔끔한', '#1d2433', '#f1f3f6']};
 const products = () => DB.products.filter(p => ['판매중', '품절'].includes(p.status));
 const shown = () => products().filter(p => S.mode === 'ALL' || !S.hidden.includes(p.no));
+async function pickPhoto(inp){ try { const t = document.getElementById('title').value, i = document.getElementById('intro').value; S.photo = await readImage(inp.files[0], 400); S.title = t; S.intro = i; if (save()) toast('프로필 사진을 올렸습니다'); draw(); } catch (e) { toast(e.message); } }
 function resetShop(){ delete DB.myshop; save(); location.hash = ''; location.reload(); }
 
 function checkSlug(v){
@@ -124,7 +125,7 @@ const V = {
     () => `<button onclick="goS2()">다음</button>`],
 
   s2: ['개설 ② 몰 소개', '쇼핑몰 만들기 (2/4)', () => `${prog(2)}
-    <div style="text-align:center;margin-bottom:14px"><div class="avatar" style="margin:0 auto;width:72px;height:72px">📷</div><span class="help">프로필 사진 (선택)</span></div>
+    <label style="display:block;text-align:center;margin-bottom:14px;cursor:pointer"><div class="avatar" style="margin:0 auto;width:72px;height:72px;overflow:hidden">${S.photo ? `<img src="${S.photo}" alt="프로필 사진" style="width:100%;height:100%;object-fit:cover">` : '📷'}</div><span class="help">${S.photo ? '프로필 사진 (눌러서 바꾸기)' : '프로필 사진 올리기 (선택)'}</span><input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>
     <div class="field"><label>쇼핑몰 이름 <i>*</i> (20자)</label><input id="title" maxlength="20" value="${esc(S.title || ME.name + '의 건강한 장바구니')}"></div>
     <div class="field"><label>소개글 (100자)</label><textarea id="intro" rows="4" maxlength="100" oninput="introMsg()">${esc(S.intro || '안녕하세요, 김민수입니다. 직접 써 보고 좋았던 상품만 골랐어요.')}</textarea>
       <div class="msg" id="introMsg"></div></div>
@@ -156,7 +157,7 @@ const V = {
   shop: ['개인몰 홈 (손님 화면)', null, () => { const [n, c, bg] = TPL[S.tpl]; const feat = shown().filter(p => S.featured.includes(p.no)), rest = shown().filter(p => !S.featured.includes(p.no));
     const pg = ps => `<div class="pg">${ps.map(p => `<a href="javascript:toast('상품 상세 → 주문 (본사 결제 화면, 시안)')">${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${won(p.price)}</div>${p.status === '품절' ? '<div class="help"><span style="color:var(--bad)">품절</span></div>' : ''}</a>`).join('')}</div>`;
     return `<div style="margin:-16px -16px 14px;background:${c};color:#fff;padding:18px 16px"><div style="font-size:12px;opacity:.8">${esc(S.slug)}.sogaebank.com</div><div style="font-size:19px;font-weight:800">${esc(S.title)}</div></div>
-      <div class="owner" style="background:${bg}"><div class="avatar">🙂</div><div><b>${ME.name}</b><div class="help" style="color:var(--ink)">${esc(S.intro)}</div></div></div>
+      <div class="owner" style="background:${bg}"><div class="avatar" style="overflow:hidden">${S.photo ? `<img src="${S.photo}" alt="" style="width:100%;height:100%;object-fit:cover">` : '🙂'}</div><div><b>${ME.name}</b><div class="help" style="color:var(--ink)">${esc(S.intro)}</div></div></div>
       ${feat.length ? `<h3 style="font-size:15px;margin:0 0 10px"><span class="star">★</span> ${ME.name}님이 추천하는 상품</h3>${pg(feat)}<br>` : ''}
       <h3 style="font-size:15px;margin:0 0 10px">전체 상품</h3>${pg(rest)}
       <div class="card" style="margin-top:16px;text-align:center"><b>처음이세요?</b><p class="help" style="margin:4px 0 10px">가입하면 추천인 <b>${ME.name}(${ME.id})</b>이 자동으로 연결돼요.</p><button class="ghost" onclick="toast('회원가입 (추천인 자동 입력, 수정 불가) · 시안')">회원가입</button></div>

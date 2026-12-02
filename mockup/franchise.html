@@ -48,8 +48,8 @@ const browser = (url, inner) => `<div class="pv"><div class="pv-bar"><i></i><i><
 
 /* 분양 B: 판매자 독립몰 손님 화면 */
 const storeHome = () => browser(`${F.bSlug}.sogaebank.com`, `
-  <div class="sf-head" style="background:${F.bColor}"><b>그린푸드</b><span style="font-size:12px;opacity:.85">농장에서 바로 온 김치</span><nav><span>전체</span><span>김치</span><span>육류</span><span>공지</span><span>로그인</span><span>🛒</span></nav></div>
-  <div class="sf-banner" style="background:${F.bColor}22;color:${F.bColor}">${esc(F.bNotice)}<p>소개뱅크 계정으로 로그인해서 바로 주문할 수 있어요.</p></div>
+  <div class="sf-head" style="background:${F.bColor}">${F.bLogo ? `<img src="${F.bLogo}" alt="그린푸드" style="height:30px;background:#fff;border-radius:4px;padding:2px">` : '<b>그린푸드</b>'}<span style="font-size:12px;opacity:.85">농장에서 바로 온 김치</span><nav><span>전체</span><span>김치</span><span>육류</span><span>공지</span><span>로그인</span><span>🛒</span></nav></div>
+  <div class="sf-banner" style="${F.bBanner ? `background:linear-gradient(90deg,rgba(255,255,255,.92),rgba(255,255,255,.55)),url(${F.bBanner}) center/cover` : `background:${F.bColor}22`};color:${F.bColor}">${esc(F.bNotice)}<p>소개뱅크 계정으로 로그인해서 바로 주문할 수 있어요.</p></div>
   <div class="sf-grid">${greenProducts().map(p => `<div>${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${won(p.price)}</div>${p.status === '품절' ? '<div class="help" style="color:var(--bad)">품절</div>' : ''}</div>`).join('')}</div>
   <div class="sf-foot">판매자: 그린푸드 (대표 오정민 · 사업자 123-45-67890 · 통신판매업 ○○○) · 주문·결제는 (주)소개뱅크 시스템으로 처리됩니다.<br>고객센터: 그린푸드 02-111-2222 / 소개뱅크 ○○○○-○○○○ · 이 쇼핑몰에서 산 상품도 소개뱅크 몰 마이페이지에서 주문 내역을 볼 수 있습니다.</div>`);
 
@@ -80,7 +80,8 @@ sideApp({
       bDesign:['독립몰 꾸미기', () => `<div class="two">
         ${card('꾸미기 (SEL-21 · PC 권장)', `
           <div class="field"><label>대표 색</label><div class="sw">${['#1a8f5a', '#2457d6', '#d9622b', '#1d2433', '#8e44ad'].map(c => `<label class="${F.bColor === c ? 'on' : ''}" style="background:${c}"><input type="radio" name="c" onchange="F.bColor='${c}';save();rerender()"></label>`).join('')}</div></div>
-          <div class="field"><label>로고</label><div class="drop" style="padding:14px">로고 이미지 올리기 (PNG, 가로 400px 권장)</div></div>
+          <div class="field"><label>로고</label><label class="drop" style="padding:14px;display:block">${F.bLogo ? `<img src="${F.bLogo}" alt="로고" style="max-height:48px;display:block;margin:0 auto 6px">눌러서 로고 바꾸기` : '로고 이미지 올리기 (PNG·JPG, 가로 400px 권장)'}<input type="file" accept="image/*" style="display:none" onchange="pickLogo(this)"></label></div>
+          <div class="field"><label>배너 사진</label><label class="drop" style="padding:14px;display:block">${F.bBanner ? '눌러서 배너 사진 바꾸기' : '배너 사진 올리기 (가로 1200px 권장)'}<input type="file" accept="image/*" style="display:none" onchange="pickBanner(this)"></label></div>
           <div class="field"><label>배너 문구</label><input value="${esc(F.bNotice)}" onchange="F.bNotice=this.value;save();rerender()"></div>
           <div class="field"><label>상단 메뉴</label><input value="전체, 김치, 육류, 공지"></div>
           <div class="field"><label>자기 도메인 연결 (2단계)</label><input placeholder="예: greenfood.co.kr" disabled><div class="help">2단계에서 제공 · 연결하면 보안 인증서(SSL) 자동 발급</div></div>
@@ -125,6 +126,8 @@ sideApp({
     }],
   ],
 });
+async function pickLogo(inp){ try { F.bLogo = await readImage(inp.files[0], 400); if (save()) toast('로고를 올렸습니다. 오른쪽 미리보기에 바로 보입니다'); rerender(); } catch (e) { toast(e.message); } }
+async function pickBanner(inp){ try { F.bBanner = await readImage(inp.files[0], 1200); if (save()) toast('배너 사진을 올렸습니다'); rerender(); } catch (e) { toast(e.message); } }
 function curRole(){ const k = location.hash.slice(1); return k.startsWith('p') ? 'platform' : k.startsWith('t') ? 'tenant' : 'seller'; }
 function toggleTenant(id){ const t = F.tenants.find(t => t.id === id); t.status = t.status === '정지' ? '운영중' : '정지'; save(); toast(`${t.name}: ${t.status}${t.status === '정지' ? ' (사유 기록 · 업체에 통지)' : ''}`); rerender(); }
 </script>
