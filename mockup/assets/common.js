@@ -119,6 +119,43 @@ function readImage(file, max = 800){
     r.readAsDataURL(file);
   });
 }
+/* ===== 공유 사진 (데모 사이트에서만 동작) =====
+   사진 파일은 사이트 공용 저장소(assets)에, "어느 상품의 사진인지"는 공용 데이터(db)의 photos/p{상품번호} 문서에 저장.
+   공용 저장소를 쓸 수 없는 화면(내 컴퓨터에서 연 HTML 등)에서는 지금처럼 이 브라우저에만 저장. */
+const SHARED = {db: null, assets: null, ready: false};
+const ASSET_ID = /^[0-9a-f]{32}$/;
+function dataUrlToBlob(u){ const i = u.indexOf(','); const type = u.slice(5, u.indexOf(';')); const bin = atob(u.slice(i + 1)); const a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return new Blob([a], {type}); }
+/* 사진 한 장을 공유 저장하고 화면에 쓸 주소를 돌려줌 (실패하면 원래 데이터 주소) */
+async function sharePhoto(key, dataUrl){
+  if (!SHARED.assets || !SHARED.db) return dataUrl;
+  try {
+    const r = await SHARED.assets.upload(dataUrlToBlob(dataUrl), {type: 'image/jpeg'});
+    await SHARED.db.collection('photos').doc(key).set({asset: r.id, at: Date.now()});
+    return '/_blob/' + r.id;
+  } catch (e) { toast('공유 저장을 하지 못해 이 브라우저에만 저장했습니다'); return dataUrl; }
+}
+function applySharedPhoto(key, url){
+  const m = /^p(\d{1,9})$/.exec(key); if (!m) return false;
+  const p = DB.products.find(x => x.no === +m[1]);
+  if (!p || p.img === url) return false;
+  p.img = url; return true;
+}
+(async () => {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  const [db, assets] = await Promise.all([window.claude.use('db').catch(() => null), window.claude.use('assets').catch(() => null)]);
+  SHARED.db = db; SHARED.assets = assets; SHARED.ready = true;
+  document.dispatchEvent(new Event('shared-ready'));
+  if (!db) return;
+  db.collection('photos').onSnapshot(snap => {
+    let changed = false;
+    snap.docs.forEach(d => { const v = d.data() || {}; if (typeof v.asset === 'string' && ASSET_ID.test(v.asset) && applySharedPhoto(d.id, '/_blob/' + v.asset)) changed = true; });
+    SHARED.photos = snap.docs.map(d => ({key: d.id, v: d.data() || {}})).filter(x => typeof x.v.asset === 'string' && ASSET_ID.test(x.v.asset));
+    if (changed) save();
+    document.dispatchEvent(new Event('shared-photos'));
+    if (changed && typeof window.rerender === 'function') window.rerender();
+  }, () => {});
+})();
+
 /* 여러 장 */
 const readImages = (files, max, limit = 9) => Promise.all([...files].slice(0, limit).map(f => readImage(f, max)));
 /* 사진 미리보기 묶음 */

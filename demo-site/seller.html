@@ -114,14 +114,14 @@ async function pickMain(inp){ try { NEW_IMG.main = await readImage(inp.files[0])
 async function pickMore(inp){ try { if (inp.files.length > 9) toast('추가 이미지는 9장까지입니다. 앞의 9장만 올립니다'); NEW_IMG.more = await readImages(inp.files, 800, 9); document.getElementById('p_imgsPrev').innerHTML = imgStrip(NEW_IMG.more); } catch (e) { toast(e.message); inp.value = ''; } }
 /* 등록된 상품의 대표 사진 바꾸기 */
 function changePhoto(no){ const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
-  f.onchange = async () => { try { const p = DB.products.find(x => x.no === no); p.img = await readImage(f.files[0]); if (save()) toast('사진을 바꿨습니다. 몰에도 바로 보입니다'); rerender(); } catch (e) { toast(e.message); } };
+  f.onchange = async () => { try { const p = DB.products.find(x => x.no === no); const local = await readImage(f.files[0]); p.img = local; rerender(); p.img = await sharePhoto('p' + no, local); if (save()) toast(SHARED.assets ? '사진을 공유 저장했습니다. 다른 사람 화면에도 보입니다' : '사진을 바꿨습니다. 몰에도 바로 보입니다'); rerender(); } catch (e) { toast(e.message); } };
   f.click(); }
 function addProduct(){
   const g = id => document.getElementById(id).value.trim();
   const row = {상품명:g('p_name'), 카테고리:g('p_cat'), 판매가:g('p_price'), 정가:g('p_list'), 재고:g('p_stock'), 배송비:g('p_ship')};
   const errs = validateRow(row);
   if (errs.length) return toast(errs[0]);
-  const np = toProduct(row, g('p_status')); if (NEW_IMG.main) np.img = NEW_IMG.main; if (NEW_IMG.more.length) np.imgs = NEW_IMG.more; DB.products.unshift(np); NEW_IMG.main = ''; NEW_IMG.more = [];
+  const np = toProduct(row, g('p_status')); if (NEW_IMG.main) { np.img = NEW_IMG.main; const key = 'p' + np.no, src = NEW_IMG.main; sharePhoto(key, src).then(u => { if (u !== src) { np.img = u; save(); } }); } if (NEW_IMG.more.length) np.imgs = NEW_IMG.more; DB.products.unshift(np); NEW_IMG.main = ''; NEW_IMG.more = [];
   if (save()) toast('상품을 등록했습니다'); location.hash = 'products';
 }
 
