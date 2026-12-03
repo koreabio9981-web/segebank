@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
   }
   function wall(){
     const ps = DB.products.filter(p => p.img);
-    $('wall').innerHTML = ps.length ? ps.map(p => `<div class="ph"><img src="${String(p.img).startsWith('/_blob/') || String(p.img).startsWith('data:image/') ? p.img : ''}" alt="${esc(p.name)}" loading="lazy"><div>${esc(p.name)}<small>${String(p.img).startsWith('/_blob/') ? '공유 사진' : '이 브라우저에만 저장'}</small></div></div>`).join('')
+    $('wall').innerHTML = ps.length ? ps.map(p => `<div class="ph"><img src="${/^(\/_blob\/|data:image\/|assets\/products\/)/.test(String(p.img)) ? p.img : ''}" alt="${esc(p.name)}" loading="lazy"><div>${esc(p.name)}<small>${String(p.img).startsWith('/_blob/') ? '공유 사진' : String(p.img).startsWith('assets/') ? '기본 사진' : '이 브라우저에만 저장'}</small></div></div>`).join('')
       : '<div class="empty">아직 올린 사진이 없습니다. 왼쪽에서 상품을 고르고 사진을 올려 보세요.</div>';
   }
   $('upForm').addEventListener('submit', async e => {

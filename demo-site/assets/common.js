@@ -22,14 +22,14 @@ const SEED = {
     {id:'S005',user:'fastmall',company:'패스트몰',ceo:'구태오',bizNo:'567-89-01234',phone:'02-555-6666',email:'fm@example.com',cat:'가전',status:'반려',applied:'2026-11-10',decided:'2026-11-11',reason:'통신판매업 신고증 누락'},
   ],
   products: [
-    {no:101,seller:'S001',name:'유기농 배추김치 2kg',cat:'식품',price:24900,list:29000,stock:120,pv:20,status:'판매중',color:'#d9534f'},
-    {no:102,seller:'S001',name:'유기농 배추김치 5kg',cat:'식품',price:58900,list:65000,stock:80,pv:50,status:'판매중',color:'#c0392b'},
-    {no:103,seller:'S001',name:'국산 양갈비 패밀리 세트',cat:'식품',price:79800,list:89000,stock:0,pv:70,status:'품절',color:'#8e5b3c'},
-    {no:201,seller:'S002',name:'발 마사지기 프리미엄',cat:'건강',price:990000,list:1200000,stock:15,pv:900,status:'판매중',color:'#34495e'},
-    {no:202,seller:'S002',name:'꿀 스틱 30포 2세트',cat:'건강',price:44000,list:52000,stock:200,pv:40,status:'판매중',color:'#e0a800'},
-    {no:203,seller:'S002',name:'천일염 300시간 숙성 60포',cat:'건강',price:147000,list:150000,stock:60,pv:130,status:'판매중',color:'#2e86c1'},
-    {no:204,seller:'S002',name:'수면 안대',cat:'생활',price:19900,list:25000,stock:300,pv:15,status:'숨김',color:'#5d6d7e'},
-    {no:205,seller:'S002',name:'미네랄 워터 500ml 30병',cat:'식품',price:55000,list:85000,stock:40,pv:45,status:'판매중',color:'#48c9b0'},
+    {no:101,seller:'S001',name:'유기농 배추김치 2kg',cat:'식품',price:24900,list:29000,stock:120,pv:20,status:'판매중',color:'#d9534f',img:'assets/products/p101.jpg'},
+    {no:102,seller:'S001',name:'유기농 배추김치 5kg',cat:'식품',price:58900,list:65000,stock:80,pv:50,status:'판매중',color:'#c0392b',img:'assets/products/p102.jpg'},
+    {no:103,seller:'S001',name:'국산 양갈비 패밀리 세트',cat:'식품',price:79800,list:89000,stock:0,pv:70,status:'품절',color:'#8e5b3c',img:'assets/products/p103.jpg'},
+    {no:201,seller:'S002',name:'발 마사지기 프리미엄',cat:'건강',price:990000,list:1200000,stock:15,pv:900,status:'판매중',color:'#34495e',img:'assets/products/p201.jpg'},
+    {no:202,seller:'S002',name:'꿀 스틱 30포 2세트',cat:'건강',price:44000,list:52000,stock:200,pv:40,status:'판매중',color:'#e0a800',img:'assets/products/p202.jpg'},
+    {no:203,seller:'S002',name:'천일염 300시간 숙성 60포',cat:'건강',price:147000,list:150000,stock:60,pv:130,status:'판매중',color:'#2e86c1',img:'assets/products/p203.jpg'},
+    {no:204,seller:'S002',name:'수면 안대',cat:'생활',price:19900,list:25000,stock:300,pv:15,status:'숨김',color:'#5d6d7e',img:'assets/products/p204.jpg'},
+    {no:205,seller:'S002',name:'미네랄 워터 500ml 30병',cat:'식품',price:55000,list:85000,stock:40,pv:45,status:'판매중',color:'#48c9b0',img:'assets/products/p205.jpg'},
   ],
   orders: [
     {no:'O-26112601',buyer:'kim01',items:[[201,1]],date:'2026-11-26',st:'결제완료',track:''},
@@ -90,6 +90,8 @@ const DB = (() => {
   /* 브라우저 저장소가 막힌 화면(일부 미리보기·보안 설정)에서도 화면을 옮겨 다닐 때 데이터가 유지되도록 창 이름(window.name)에 함께 보관 */
   if (!data) { try { if ((window.name || '').startsWith(WN)) data = JSON.parse(window.name.slice(WN.length)); } catch (e) { data = null; } }
   if (!data) data = JSON.parse(JSON.stringify(SEED));
+  /* 예전에 저장된 데모 데이터에도 기본 상품 사진을 채움 (직접 올린 사진은 그대로 둠) */
+  (data.products || []).forEach(p => { const s = SEED.products.find(x => x.no === p.no); if (s && s.img && !p.img) p.img = s.img; });
   return data;
 })();
 function save(){
