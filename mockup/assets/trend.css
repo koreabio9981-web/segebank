@@ -1,0 +1,114 @@
+/* 소개뱅크 시안 — 2026 트렌드 레이어 (ios.css 다음에 불러옴)
+   ① 유리 질감(글래스): 은은한 그라데이션 바탕 위에 반투명 카드  ② 큰 둥근 모서리(20px)와 겹겹 그림자
+   ③ 벤토(bento) 카드 배치  ④ 선 아이콘(Lucide)  ⑤ 그라데이션 강조 버튼·선택 메뉴  ⑥ 작은 움직임(살짝 떠오름) */
+:root{
+  --pri:#2f6bff;--pri-2:#7c4dff;--pri2:rgba(47,107,255,.10);
+  --grad:linear-gradient(135deg,#2f6bff 0%,#7c4dff 100%);
+  --glass:rgba(255,255,255,.66);--glass-line:rgba(255,255,255,.75);
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 16px rgba(16,24,40,.06),0 18px 40px -12px rgba(47,107,255,.12);
+  --shadow-hi:0 2px 4px rgba(16,24,40,.06),0 12px 28px rgba(16,24,40,.10),0 28px 60px -16px rgba(47,107,255,.25);
+  --r:20px;
+}
+body{background:
+  radial-gradient(900px 600px at 0% 0%,rgba(124,77,255,.10),transparent 60%),
+  radial-gradient(800px 600px at 100% 0%,rgba(47,107,255,.12),transparent 55%),
+  radial-gradient(700px 500px at 50% 100%,rgba(0,199,190,.08),transparent 60%),
+  #f5f6fb;background-attachment:fixed}
+
+/* 아이콘 */
+.sgi{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block}
+.emo{width:1.05em;height:1.05em;vertical-align:-.16em;margin:0 .1em;color:var(--pri)}
+.emo-triangle-alert{color:#f59e0b}.emo-circle-check,.emo-check{color:#16a34a}.emo-ban,.emo-lock{color:#ef4444}.emo-heart{color:#ff3b6b}.emo-star{color:#f5b301;fill:#f5b301}
+.emo-party-popper{color:#7c4dff}
+
+/* 카드 = 유리 */
+.card,.box,.row,.owner,.opt,.mini div,.share a,.rules,.pc,.reset,.up,.role,.flow,.ph{
+  background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);
+  border:1px solid var(--glass-line)!important;box-shadow:var(--shadow);border-radius:var(--r)}
+.card{padding:20px 22px}
+.card h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.grid{gap:14px}
+.grid .card{transition:transform .2s ease,box-shadow .2s ease}
+.grid .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
+.kpi .l{font-weight:600;letter-spacing:0}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,#0b1220 30%,#2f3a63);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 벤토: 첫 요약 카드는 강조 색 */
+.grid>.card.kpi:first-child{background:var(--grad);border-color:transparent!important;color:#fff;box-shadow:var(--shadow-hi)}
+.grid>.card.kpi:first-child .l{color:rgba(255,255,255,.8)}
+.grid>.card.kpi:first-child .v{background:none;color:#fff}
+
+/* 버튼 */
+button,.btn{border-radius:12px;font-weight:700;background:var(--grad);box-shadow:0 6px 16px -6px rgba(47,107,255,.55);transition:transform .15s ease,box-shadow .15s ease,opacity .15s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px rgba(47,107,255,.6)}
+button.ghost,.btn.ghost{background:rgba(47,107,255,.10);color:var(--pri);box-shadow:none}
+button.bad{box-shadow:none}
+button.sm{border-radius:9px}
+button:disabled{box-shadow:none;transform:none}
+
+/* 입력 */
+input,select,textarea{border-radius:12px;background:rgba(255,255,255,.85)}
+
+/* 표 */
+.tbl{border-radius:14px}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:rgba(47,107,255,.04)}
+
+/* 사이드 메뉴: 유리 + 아이콘 + 그라데이션 선택 */
+.side{background:rgba(255,255,255,.55);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-right:1px solid rgba(255,255,255,.7)}
+.side .logo{display:flex;align-items:center;gap:8px;font-weight:800}
+.side .logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.side a{display:flex;align-items:center;gap:10px;font-weight:500;color:#1f2433;transition:background .15s,color .15s}
+.side a .mi{width:18px;height:18px;color:#6b7280;stroke-width:1.9}
+.side a:hover{background:rgba(47,107,255,.07)}
+.side a.on{background:var(--grad);color:#fff;box-shadow:0 8px 18px -8px rgba(47,107,255,.7)}
+.side a.on .mi{color:#fff}
+.side .role{background:rgba(255,255,255,.75);box-shadow:var(--shadow)}
+
+/* 상단 막대 */
+.top{background:rgba(245,246,251,.7)}
+.top h1{font-weight:800;letter-spacing:-.03em}
+.menu-btn{background:rgba(47,107,255,.10)!important;box-shadow:none!important;border-radius:10px}
+
+/* 배지·단계 */
+.b{padding:3px 10px}
+.steps{background:rgba(118,118,128,.10)}
+.steps div.on{border-radius:9px!important}
+
+/* 몰 */
+.hd{background:rgba(255,255,255,.7)}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.util{gap:6px}
+.util a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(47,107,255,.08);font-weight:600}
+.util a .li{width:16px;height:16px}
+.search input{background:rgba(118,118,128,.10)}
+.search button{display:inline-flex;align-items:center;gap:6px;box-shadow:none}
+.search button .li{width:16px;height:16px}
+.nav{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nav-in{gap:6px;padding-block:8px}
+.nav a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:600;color:#4b5563}
+.nav a .li{width:16px;height:16px}
+.nav a.on{background:var(--grad);color:#fff;box-shadow:0 6px 14px -6px rgba(47,107,255,.6)}
+.banner{background:var(--grad);border-radius:24px;box-shadow:var(--shadow-hi);position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.14)}
+.pc{padding:10px;transition:transform .2s ease,box-shadow .2s ease}
+.pc:hover{transform:translateY(-3px);box-shadow:var(--shadow-hi)}
+.pc .thumb{border-radius:16px}
+.thumb{border-radius:16px}
+.ft{background:rgba(255,255,255,.5)}
+
+/* 휴대폰 틀 */
+.phone{box-shadow:0 0 0 2px #3a3a3c,0 40px 80px -20px rgba(47,107,255,.35),0 20px 40px rgba(0,0,0,.18)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar a span{font-size:0;line-height:0}
+.tabbar a span .sgi,.tabbar a span .emo{width:22px;height:22px;margin:0;color:inherit}
+.tabbar a.on span .emo{color:var(--pri)}
+.story li a.on{background:var(--grad)}
+.avatar{background:rgba(47,107,255,.10)!important;color:var(--pri)}
+.avatar .emo{width:26px;height:26px;color:var(--pri)}
+.share a b .emo{width:24px;height:24px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.grid .card:hover,.pc:hover,button:hover,.btn:hover{transform:none}}
+.tile .ic{line-height:1}.tile .emo{width:30px;height:30px;margin:0 auto;color:inherit;stroke-width:1.8}
+@media (max-width:800px){.util{flex-wrap:wrap}.util a{padding:6px 10px}}
+.sf-head{flex-wrap:wrap}.sf-head nav{flex-wrap:wrap;gap:10px 16px}
+.pv,.two>*{min-width:0}
