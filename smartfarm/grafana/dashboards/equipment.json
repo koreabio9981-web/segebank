@@ -6,7 +6,7 @@
     "simulation"
   ],
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "10s",
   "timezone": "Asia/Seoul",
   "time": {
@@ -286,12 +286,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "side_open"
+              "options": "side_a_open"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "측창 열림"
+                "value": "북측창 열림"
               },
               {
                 "id": "mappings",
@@ -325,12 +325,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "side_close"
+              "options": "side_a_close"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "측창 닫힘"
+                "value": "북측창 닫힘"
               },
               {
                 "id": "mappings",
@@ -354,6 +354,84 @@
                       "result": {
                         "text": "ON",
                         "color": "#C77700"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "side_b_open"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "남측창 열림"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": -1,
+                      "to": 0.5,
+                      "result": {
+                        "text": "OFF",
+                        "color": "#2c3235"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0.5,
+                      "to": 2,
+                      "result": {
+                        "text": "ON",
+                        "color": "#FF7383"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "side_b_close"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "남측창 닫힘"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": -1,
+                      "to": 0.5,
+                      "result": {
+                        "text": "OFF",
+                        "color": "#2c3235"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0.5,
+                      "to": 2,
+                      "result": {
+                        "text": "ON",
+                        "color": "#C4162A"
                       }
                     }
                   }
@@ -786,7 +864,7 @@
         "x": 0,
         "y": 13,
         "w": 24,
-        "h": 7
+        "h": 8
       },
       "targets": [
         {
@@ -795,7 +873,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"actuator\" and (r._field == \"heater\" or r._field == \"roof_open\" or r._field == \"roof_close\" or r._field == \"side_open\" or r._field == \"side_close\" or r._field == \"fan\" or r._field == \"cooler\" or r._field == \"fog\")) |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"actuator\" and (r._field == \"heater\" or r._field == \"roof_open\" or r._field == \"roof_close\" or r._field == \"side_a_open\" or r._field == \"side_a_close\" or r._field == \"side_b_open\" or r._field == \"side_b_close\" or r._field == \"fan\" or r._field == \"cooler\" or r._field == \"fog\")) |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
         }
       ],
       "fieldConfig": {
@@ -986,12 +1064,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "side_open"
+              "options": "side_a_open"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "측창 열림"
+                "value": "북측창 열림"
               },
               {
                 "id": "mappings",
@@ -1041,12 +1119,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "side_close"
+              "options": "side_a_close"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "측창 닫힘"
+                "value": "북측창 닫힘"
               },
               {
                 "id": "mappings",
@@ -1086,6 +1164,116 @@
                     },
                     {
                       "color": "#C77700",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "side_b_open"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "남측창 열림"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": -1,
+                      "to": 0.5,
+                      "result": {
+                        "text": "OFF",
+                        "color": "#2c3235"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0.5,
+                      "to": 2,
+                      "result": {
+                        "text": "ON",
+                        "color": "#FF7383"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#2c3235",
+                      "value": null
+                    },
+                    {
+                      "color": "#FF7383",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "side_b_close"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "남측창 닫힘"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": -1,
+                      "to": 0.5,
+                      "result": {
+                        "text": "OFF",
+                        "color": "#2c3235"
+                      }
+                    }
+                  },
+                  {
+                    "type": "range",
+                    "options": {
+                      "from": 0.5,
+                      "to": 2,
+                      "result": {
+                        "text": "ON",
+                        "color": "#C4162A"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#2c3235",
+                      "value": null
+                    },
+                    {
+                      "color": "#C4162A",
                       "value": 0.5
                     }
                   ]
@@ -1280,13 +1468,13 @@
     },
     {
       "type": "timeseries",
-      "title": "천창·측창 개도 — 비·강풍이면 닫힘",
+      "title": "천창·측창 개도 — 비·강풍·강설이면 닫힘, 바람 받는 측창만 제한",
       "description": "온도가 '천창 열림 시작'을 넘으면 천창 → 측창 순으로 열림. 파란 막대 = 비, 풍속 10 m/s 이상이면 모두 닫힘",
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 21,
         "w": 24,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
@@ -1295,7 +1483,7 @@
             "type": "influxdb",
             "uid": "influxdb"
           },
-          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"vent\" and (r._field == \"roof\" or r._field == \"side\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"vent\" and (r._field == \"roof\" or r._field == \"side_a\" or r._field == \"side_b\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
         },
         {
           "refId": "B",
@@ -1346,18 +1534,45 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "side"
+              "options": "side_a"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "측창 개도"
+                "value": "북측창 개도"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#FFB357"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "side_b"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "남측창 개도"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7383"
                 }
               },
               {
@@ -1456,11 +1671,396 @@
     },
     {
       "type": "timeseries",
+      "title": "외부 기상대 — 풍속·풍향",
+      "description": "풍향 = 바람이 불어오는 방향. 바람 받는 쪽 측창·천창을 먼저 닫습니다",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"weather\" and (r._field == \"wind\")) |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"weather\" and (r._field == \"wind_dir_avg\")) |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wind"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "풍속"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "unit",
+                "value": "velocityms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wind_dir_avg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "풍향(10분 평균)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "degree"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 360
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 4
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "풍향 ° (0 북·90 동·180 남·270 서)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 5,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "강우·적설",
+      "description": "우량계(누적 카운터)로 강우 강도·오늘 누적 계산. 적설 5 cm 주의, 15 cm 긴급(설정값)",
+      "gridPos": {
+        "x": 8,
+        "y": 28,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"weather\" and (r._field == \"rain_rate\" or r._field == \"rain_day\" or r._field == \"snow_cm\")) |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rain_rate"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "강우 강도"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "mm/h"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 50
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rain_day"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "오늘 누적 우량"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8AB8FF"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "mm"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "snow_cm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "적설"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#E0E0E0"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "cm"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "적설 cm"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 6,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "광량 — 일사·실내 누적광량(DLI)",
+      "description": "DLI = 하루 동안 작물이 받은 빛의 양 (상추 참고 12~17 mol/m²/일, 품종별 확인 필요). 자정에 0",
+      "gridPos": {
+        "x": 16,
+        "y": 28,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"weather\" and (r._field == \"solar\")) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb"
+          },
+          "query": "from(bucket: \"smartfarm\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"weather\" and (r._field == \"dli\")) |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false) |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "lineInterpolation": "smooth"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "solar"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "일사량"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "W/m²"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 15
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dli"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "실내 누적광량 DLI"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73BF69"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "DLI mol/m²/일"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 7,
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
       "title": "습도 제어 — 포차(HD)와 포그·제습 기준",
       "description": "HD(g/m³)가 포그 기준 이상이면 포그, 제습 기준 이하이면 환기(저온이면 난방 제습)",
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 36,
         "w": 12,
         "h": 8
       },
@@ -1593,7 +2193,7 @@
           "sort": "none"
         }
       },
-      "id": 5,
+      "id": 8,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -1605,7 +2205,7 @@
       "description": "",
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 36,
         "w": 12,
         "h": 8
       },
@@ -1726,7 +2326,7 @@
           "sort": "none"
         }
       },
-      "id": 6,
+      "id": 9,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -1738,7 +2338,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 36,
+        "y": 44,
         "w": 24,
         "h": 5
       },
@@ -2006,7 +2606,7 @@
           "mode": "single"
         }
       },
-      "id": 7,
+      "id": 10,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -2018,7 +2618,7 @@
       "description": "수위가 60%에 닿으면 원수 보충 → EC 하락 → 교반 대기 후 A/B 투입",
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -2161,7 +2761,7 @@
           "sort": "none"
         }
       },
-      "id": 8,
+      "id": 11,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -2173,7 +2773,7 @@
       "description": "",
       "gridPos": {
         "x": 12,
-        "y": 41,
+        "y": 49,
         "w": 12,
         "h": 8
       },
@@ -2312,7 +2912,7 @@
           "sort": "none"
         }
       },
-      "id": 9,
+      "id": 12,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -2323,7 +2923,7 @@
       "title": "원액·산 투입 이벤트 (펌프 동작 초)",
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 57,
         "w": 12,
         "h": 7
       },
@@ -2415,7 +3015,7 @@
           "mode": "multi"
         }
       },
-      "id": 10,
+      "id": 13,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -2427,7 +3027,7 @@
       "description": "시뮬레이션은 30시간째에 15분간 배관 막힘(유량 저하)을 일부러 넣습니다",
       "gridPos": {
         "x": 12,
-        "y": 49,
+        "y": 57,
         "w": 12,
         "h": 7
       },
@@ -2527,7 +3127,7 @@
           "sort": "none"
         }
       },
-      "id": 11,
+      "id": 14,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"
@@ -2538,7 +3138,7 @@
       "title": "알람 기록 (긴급 = 즉시 현장 확인)",
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 64,
         "w": 24,
         "h": 9
       },
@@ -2637,7 +3237,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "id": 12,
+      "id": 15,
       "datasource": {
         "type": "influxdb",
         "uid": "influxdb"

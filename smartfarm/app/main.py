@@ -35,7 +35,15 @@ def load_profile(settings: SettingsStore | None, base: dict, zone: str):
     return apply_profile(base, profile), profile
 
 
-ALARM_PREFIXES = ("고온", "저온", "센서", "강풍")   # 경보등을 켜는 환경 경보
+ALARM_PREFIXES = ("고온", "저온", "센서", "강풍", "적설")   # 경보등을 켜는 환경 경보
+CRITICAL_CLIMATE = ("고온", "저온", "강풍", "적설")          # 시뮬레이션 알람 등급 (센서는 실제 장비만)
+
+
+def weather_fields(wx: dict) -> dict:
+    """처리된 기상 값 → InfluxDB 숫자 필드 (faults 목록은 개수로)."""
+    out = {k: float(v) for k, v in wx.items() if isinstance(v, (int, float, bool))}
+    out["faults"] = float(len(wx.get("faults", [])))
+    return out
 
 
 def alarm_lamp_state(nutrient_critical: bool, climate_alarm: bool) -> bool:
@@ -55,7 +63,8 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
     reload_every = max(1, int(cfg.get("settings_reload_sec", 60) / cfg["interval_sec"]))
     driver = SimDriver(cfg) if cfg["driver"] == "sim" else ModbusDriver(cfg)
     clock = getattr(driver, "clock", time.monotonic)
-    climate = ClimateController(cfg["climate"], clock)
+    # 기상 일 누적(우량·광량)은 실제 시각 기준. 시뮬 드라이버는 가상 시각
+    climate = ClimateController(cfg["climate"], clock, getattr(driver, "clock", time.time))
     nutrient = NutrientController(cfg["nutrient"], clock)
     store = Storage()
     interval = cfg["interval_sec"]
@@ -110,8 +119,8 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
             store.write("actuator", {k: int(v) for k, v in decision.outputs.items()}, {"zone": zone})
             if decision.positions:
                 store.write("vent", decision.positions, {"zone": zone})
-            if weather:
-                store.write("weather", {k: float(v) for k, v in weather.items()}, {"zone": zone})
+            if decision.weather:
+                store.write("weather", weather_fields(decision.weather), {"zone": zone})
             for a in decision.alarms:
                 store.write("alarm", {"message": a}, {"zone": zone, "kind": "climate",
                                                       "level": "critical" if a.startswith(ALARM_PREFIXES)

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .weather import angle_diff, dir_name
+
 
 @dataclass
 class Vent:
@@ -100,18 +102,31 @@ def clamp_pct(x: float) -> float:
     return max(0.0, min(100.0, x))
 
 
+def windward(wind_dir: float | None, facing: float) -> bool:
+    """창이 바람을 정면으로 받는지 (바람이 불어오는 방향과 창이 향한 방향 차이 < 90°).
+    풍향을 모르면 바람을 받는 것으로 본다(안전 쪽)."""
+    if wind_dir is None:
+        return True
+    return angle_diff(wind_dir, facing) < 90.0
+
+
 def vent_targets(temp: float, sp: dict, v: dict, *, humid_vent: bool, heating: bool,
-                 weather: dict | None) -> tuple[float, float, list[str], bool]:
+                 weather: dict | None) -> tuple[dict[str, float], list[str], bool]:
     """온도·습도·날씨로 천창·측창 목표 개도를 정한다.
 
-    돌려주는 값: (천창 %, 측창 %, 이유 목록, 날씨 때문에 닫혔는지)
+    돌려주는 값: ({"roof": %, "side_a": %, "side_b": %}, 이유 목록, 날씨 때문에 닫혔는지)
     - 천창이 먼저 열리고(따뜻한 공기는 위로), 측창은 side_offset ℃ 더 높을 때부터 연다.
     - 난방 중에는 닫는다. 단 과습 제습 중이면 천창만 humid_pct 만큼 연다(난방 + 제습 환기).
-    - 과습이면 천창을 humid_pct 만큼 열어 습기를 뺀다.
-    - 비가 오면 천창을 닫고 측창은 rain_side_max % 까지만, 강풍이면 모두 닫는다.
+    - 비: 천창 닫음. 측창은 바람 받는 쪽 닫고, 반대쪽만 rain_side_max % 까지.
+    - 바람 ≥ wind_limit: 바람 받는 천창은 wind_roof_max, 반대 방향이면 wind_roof_max_lee 까지.
+      바람 받는 측창은 wind_side_max 까지 (반대쪽 측창은 온도대로 열어 환기 유지).
+    - 강풍 ≥ wind_close, 강설: 모두 닫음.
+    - 풍속계 고장: 바람이 wind_limit 인 것으로 보고 제한.
     """
     reasons: list[str] = []
     step = v.get("target_step_pct", 10)
+    sides = v.get("sides") or {"side_a": {"label": "측창A", "facing": 0},
+                               "side_b": {"label": "측창B", "facing": 180}}
     roof = clamp_pct((temp - sp["vent_on"]) / v["span_c"] * 100)
     side = clamp_pct((temp - sp["vent_on"] - v["side_offset_c"]) / v["span_c"] * 100)
     if roof > 0:
@@ -123,26 +138,40 @@ def vent_targets(temp: float, sp: dict, v: dict, *, humid_vent: bool, heating: b
     if humid_vent and roof < v["humid_pct"]:
         roof = v["humid_pct"]
         reasons.append(f"천창 {roof:.0f}%: 과습 제습 환기")
+    t = {"roof": roof, **{k: side for k in sides}}
 
     blocked = False
     w = weather or {}
     wind = w.get("wind")
-    if wind is not None and wind >= v["wind_close_ms"]:
-        if roof or side:
-            reasons.append(f"강풍 {wind} m/s → 천창·측창 닫음")
-        roof = side = 0.0
+    wdir = w.get("wind_dir_avg", w.get("wind_dir"))
+    if wind is None and "wind" in w.get("faults", []):
+        wind = v["wind_limit_ms"]
+        reasons.append("풍속계 이상 → 바람 센 것으로 보고 창 제한")
+    if (wind is not None and wind >= v["wind_close_ms"]) or w.get("snowing"):
+        if any(t.values()):
+            reasons.append(f"강풍 {wind} m/s → 창 모두 닫음" if not w.get("snowing") else "강설 → 창 모두 닫음")
+        t = {k: 0.0 for k in t}
         blocked = True
     else:
         if w.get("rain"):
-            if roof:
+            if t["roof"]:
                 reasons.append("강우 → 천창 닫음")
-            roof = 0.0
-            side = min(side, v["rain_side_max"])
+            t["roof"] = 0.0
+            for k, s in sides.items():
+                hit = windward(wdir, s["facing"]) if wind is not None and wind >= 2.0 else False
+                t[k] = 0.0 if hit else min(t[k], v["rain_side_max"])
             blocked = True
         if wind is not None and wind >= v["wind_limit_ms"]:
-            roof = min(roof, v["wind_roof_max"])
-            reasons.append(f"바람 {wind} m/s → 천창 {v['wind_roof_max']}% 이하")
+            hit_roof = windward(wdir, v.get("roof_facing", 180))
+            cap = v["wind_roof_max"] if hit_roof else v.get("wind_roof_max_lee", v["wind_roof_max"])
+            t["roof"] = min(t["roof"], cap)
+            reasons.append(f"바람 {wind} m/s"
+                           + (f" ({dir_name(wdir)}풍)" if wdir is not None else "")
+                           + f" → 천창 {cap}% 이하")
+            for k, s in sides.items():
+                if windward(wdir, s["facing"]):
+                    t[k] = min(t[k], v.get("wind_side_max", 30))
+                    reasons.append(f"{s['label']} 바람 받음 → {v.get('wind_side_max', 30)}% 이하")
     # 잦은 미세 이동을 막도록 목표를 step % 단위로 맞춤 (0·100 은 그대로)
-    roof = round(roof / step) * step
-    side = round(side / step) * step
-    return roof, side, reasons, blocked
+    t = {k: round(x / step) * step for k, x in t.items()}
+    return t, reasons, blocked

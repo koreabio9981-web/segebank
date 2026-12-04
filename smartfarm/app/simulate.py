@@ -17,7 +17,7 @@ import time
 from . import psychro
 from .controller import ClimateController
 from .greenhouse_sim import GreenhouseModel
-from .main import load_config, load_profile
+from .main import CRITICAL_CLIMATE, load_config, load_profile, weather_fields
 from .nutrient import NutrientController
 from .settings_store import SettingsStore
 from .storage import Storage
@@ -28,7 +28,7 @@ log = logging.getLogger("simulate")
 class Simulation:
     def __init__(self, cfg: dict, hours: float, step: float, store: Storage,
                  fault_at_h: float | None = None, rain_hour: float | None = 13.0,
-                 gust_hour: float | None = 16.0):
+                 gust_hour: float | None = 16.0, snow_hour: float | None = None):
         self.zone = cfg.get("zone", "zone1")
         db_path = os.getenv("SETTINGS_DB") or cfg.get("settings_db")
         settings = SettingsStore(db_path) if db_path else None
@@ -44,19 +44,20 @@ class Simulation:
         # 날씨 이벤트는 둘째 날 현지 시각 기준 (창이 열려 있는 낮에 보이도록)
         rain = [(h, h + 1.0)] if (h := self._day2_hour(rain_hour)) is not None else []
         gust = [(h, h + 0.5)] if (h := self._day2_hour(gust_hour)) is not None else []
+        snow = [(h, h + 3.0)] if (h := self._day2_hour(snow_hour)) is not None else []
         self.model = GreenhouseModel(
             start_ts=self.vt, tank_l=gh.get("tank_volume_l", 3000), fault_windows=faults,
-            rain_windows=rain, gust_windows=gust,
+            rain_windows=rain, gust_windows=gust, snow_windows=snow,
             area_m2=summ.get("area_m2", 1664), flow_lpm=summ.get("total_flow_lpm", 180),
             roof_travel_sec=v.get("roof_travel_sec", 180), side_travel_sec=v.get("side_travel_sec", 240))
         clock = lambda: self.vt  # noqa: E731  제어 타이머도 가상 시각 사용
-        self.climate = ClimateController(cfg["climate"], clock)
+        self.climate = ClimateController(cfg["climate"], clock, clock)
         self.nutrient = NutrientController(cfg["nutrient"], clock)
         self.nutrient_every = max(1, round(cfg["nutrient"]["interval_sec"] / step))
         self.n = 0
         self.counts = {k: 0 for k in ("heater", "fan", "cooler", "fog", "refill_valve", "chiller",
-                                      "water_heater", "roof_open", "roof_close", "side_open",
-                                      "side_close", "dose", "alarm")}
+                                      "water_heater", "roof_open", "roof_close", "side_a_open",
+                                      "side_a_close", "side_b_open", "side_b_close", "dose", "alarm")}
         self._prev: dict[str, bool] = {}
 
     def _day2_hour(self, hour: float | None) -> float | None:
@@ -73,15 +74,15 @@ class Simulation:
         m.advance(self.vt)
 
         air = psychro.compute(*m.climate())
-        wx_now = m.weather(ts)
-        d = self.climate.step(air, weather={"rain": wx_now.rain, "wind": round(wx_now.wind, 1)})
+        d = self.climate.step(air, weather=m.station(ts))
         m.set_outputs(d.outputs)
         w("climate", air.as_dict(), z, ts)
         w("actuator", {k: int(v) for k, v in d.outputs.items()}, z, ts)
         if d.positions:
-            w("vent", {**d.positions, "roof_real": round(m.roof, 1), "side_real": round(m.side, 1)}, z, ts)
+            w("vent", {**d.positions, "roof_real": round(m.roof, 1), "side_a_real": round(m.side_a, 1),
+                       "side_b_real": round(m.side_b, 1)}, z, ts)
         for a in d.alarms:
-            lvl = "critical" if a.startswith(("고온", "저온", "강풍")) else "warning"
+            lvl = "critical" if a.startswith(CRITICAL_CLIMATE) else "warning"
             w("alarm", {"message": a}, {**z, "kind": "climate", "level": lvl}, ts)
             self.counts["alarm"] += 1
 
@@ -108,10 +109,8 @@ class Simulation:
             self._count(k, v)
 
         if self.n % max(1, round(60 / self.step)) == 0:  # 1분마다 외기·설정값
-            wx = m.weather(ts)
-            w("weather", {"t_out": round(wx.t_out, 2), "rh_out": round(wx.rh_out, 1),
-                          "solar": round(wx.solar, 1), "wind": round(wx.wind, 1),
-                          "rain": float(wx.rain)}, z, ts)
+            if d.weather:
+                w("weather", weather_fields(d.weather), z, ts)
             sp, nu = self.cfg["climate"]["setpoints"], self.cfg["nutrient"]
             w("setpoint", {"heat_on": sp["heat_on"], "fan_on": sp["fan_on"], "cool_on": sp["cool_on"],
                            "vent_on": sp.get("vent_on", sp["fan_on"]),
@@ -134,13 +133,15 @@ def main() -> None:
                     help="시뮬 시작 후 몇 시간째 순환 유량 저하 고장을 넣을지 (음수면 없음)")
     ap.add_argument("--rain-hour", type=float, default=13.0, help="둘째 날 몇 시에 비(1시간)를 넣을지 (음수면 없음)")
     ap.add_argument("--gust-hour", type=float, default=16.0, help="둘째 날 몇 시에 강풍(30분)을 넣을지 (음수면 없음)")
+    ap.add_argument("--snow-hour", type=float, default=-1,
+                    help="둘째 날 몇 시에 눈(3시간, 시간당 3 cm)을 넣을지 (기본: 없음)")
     ap.add_argument("--follow", action="store_true", help="고속 계산 후 실시간으로 계속")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     store = Storage(batch_size=5000)
     sim = Simulation(load_config(args.config), args.hours, args.step, store,
-                     args.fault_at if args.fault_at >= 0 else None, args.rain_hour, args.gust_hour)
+                     args.fault_at if args.fault_at >= 0 else None, args.rain_hour, args.gust_hour, args.snow_hour)
     crop = ((sim.profile or {}).get("crop") or {}).get("name", "config.yaml 기본값")
     log.info("시뮬레이션 시작: 지난 %.0f시간, %.0f초 간격, 작물 설정 '%s'", args.hours, args.step, crop)
     t0 = time.time()

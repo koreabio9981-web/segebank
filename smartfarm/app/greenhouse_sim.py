@@ -7,7 +7,8 @@
 - 양액: 작물 흡수(일사 비례)로 수위 감소·EC 상승·pH 상승, 원수 보충·원액 투입 반영
 - 수온: 실내 온도 따라 변화 + 칠러/히터
 - 천창·측창: 개폐 모터 출력에 따라 실제 개도가 움직이고, 개도에 비례해 환기량 증가
-- 날씨 이벤트: 지정 시간에 비(감우), 강풍
+- 외부 기상대: 풍속·풍향·감우·우량(누적 카운터)·일사·적설·외기 온습도
+- 날씨 이벤트: 지정 시간에 비(감우·우량), 강풍, 눈(적설)
 - 고장 이벤트: 지정 시간에 순환 유량 저하(배관 막힘)
 
 계수는 500평(1,664 ㎡) 4연동 비닐온실·상추 7,200주·양액 3,000 L 정도를 가정해
@@ -35,6 +36,9 @@ class Weather:
     solar: float  # W/m²
     wind: float = 1.0   # m/s
     rain: bool = False
+    wind_dir: float = 270.0   # 불어오는 방향 °
+    rain_rate: float = 0.0    # mm/h
+    snow: bool = False        # 눈 오는 중
 
 
 @dataclass
@@ -46,6 +50,7 @@ class GreenhouseModel:
     fault_windows: list[tuple[float, float]] = field(default_factory=list)  # (시작 h, 끝 h) 시뮬 경과시간
     rain_windows: list[tuple[float, float]] = field(default_factory=list)
     gust_windows: list[tuple[float, float]] = field(default_factory=list)
+    snow_windows: list[tuple[float, float]] = field(default_factory=list)
     area_m2: float = 1664.0           # 재배 면적 → 작물 흡수량 비례
     flow_lpm: float = 180.0           # 정상 순환 유량
     roof_travel_sec: float = 180.0    # 실제 창 이동 시간 (제어기 설정과 같게)
@@ -60,7 +65,10 @@ class GreenhouseModel:
         self.volume = self.tank_l * 0.75
         self.ec, self.ph, self.wt = 1.25, 6.1, 18.0
         self.out: dict[str, bool] = {}
-        self.roof = self.side = 30.0      # 실제 개도 % (제어기는 모름 → 처음에 닫으며 맞춤)
+        # 실제 개도 % (제어기는 모름 → 처음에 닫으며 맞춤)
+        self.roof = self.side_a = self.side_b = 30.0
+        self.rain_mm = 1234.5             # 우량계 누적 카운터 (임의 시작값)
+        self.snow_cm = 0.0
 
     # ---------------------------------------------------------------- 외기
     def weather(self, ts: float) -> Weather:
@@ -73,14 +81,34 @@ class GreenhouseModel:
         solar = max(0.0, math.sin(math.pi * (h_local - 6) / 12)) * (650 + 200 * hot)
         el = (ts - self.start_ts) / 3600
         wind = 1.5 + 2.5 * max(0.0, math.sin(2 * math.pi * (h_local - 9) / 24))
+        # 밤에는 북서풍, 낮에는 남서풍 쪽으로 돈다
+        wind_dir = (250 + 50 * math.cos(2 * math.pi * (h_local - 3) / 24)) % 360
         rain = any(a <= el < b for a, b in self.rain_windows)
+        rate = 0.0
         if rain:
             solar *= 0.25
             rh_out = 95.0
             t_out -= 3.0
+            rate = 8.0
         if any(a <= el < b for a, b in self.gust_windows):
-            wind = 12.0
-        return Weather(t_out, rh_out, solar, wind, rain)
+            wind, wind_dir = 12.0, 315.0
+        snow = any(a <= el < b for a, b in self.snow_windows)
+        if snow:
+            solar *= 0.15
+            rh_out = 95.0
+            t_out = min(t_out, -2.0)
+            wind, wind_dir = 3.0, 330.0
+        return Weather(t_out, rh_out, solar, wind, rain, wind_dir, rate, snow)
+
+    def station(self, ts: float) -> dict:
+        """외부 기상대가 보내는 원시 값 (실제 장비의 Modbus 읽기와 같은 모양)."""
+        w = self.weather(ts)
+        return {"wind": round(max(0.0, w.wind + self.rng.gauss(0, 0.2)), 1),
+                "wind_dir": round((w.wind_dir + self.rng.gauss(0, 15)) % 360, 0),
+                "rain": int(w.rain or w.snow),        # 감우기는 눈에도 젖음
+                "rain_mm": round(self.rain_mm % 6553.6, 1),
+                "solar": round(w.solar, 1), "snow_cm": round(self.snow_cm, 1),
+                "t_out": round(w.t_out, 2), "rh_out": round(w.rh_out, 1)}
 
     # ---------------------------------------------------------------- 진행
     def advance(self, to_ts: float, max_dt: float = 10.0) -> None:
@@ -96,7 +124,14 @@ class GreenhouseModel:
         s = w.solar
 
         # --- 창 실제 이동 ----------------------------------------------
-        for name, travel in (("roof", self.roof_travel_sec), ("side", self.side_travel_sec)):
+        self.rain_mm += w.rain_rate * dt / 3600
+        if w.snow:
+            self.snow_cm += 3.0 * dt / 3600                       # 시간당 3 cm
+        elif self.snow_cm > 0:
+            melt = 0.5 + (2.0 if self.out.get("heater") else 0.0)  # 난방하면 지붕 눈이 빨리 녹음
+            self.snow_cm = max(0.0, self.snow_cm - melt * dt / 3600)
+        for name, travel in (("roof", self.roof_travel_sec), ("side_a", self.side_travel_sec),
+                             ("side_b", self.side_travel_sec)):
             d = (1 if o.get(f"{name}_open") else 0) - (1 if o.get(f"{name}_close") else 0)
             pos = getattr(self, name) + d * dt / travel * 100
             setattr(self, name, max(0.0, min(100.0, pos)))
@@ -104,7 +139,7 @@ class GreenhouseModel:
         # --- 실내 온도 ------------------------------------------------
         leak = 0.012                       # 틈새 환기 (1/분)
         wind_f = 0.6 + 0.15 * min(w.wind, 6)   # 바람이 셀수록 자연환기 잘 됨
-        vent = (leak + wind_f * (0.30 * self.roof + 0.22 * self.side) / 100
+        vent = (leak + wind_f * (0.30 * self.roof + 0.11 * (self.side_a + self.side_b)) / 100
                 + (0.15 if o.get("fan") else 0.0))
         dT = 0.00045 * s - 0.02 * (self.t - w.t_out) - vent * (self.t - w.t_out)
         if o.get("heater"):

@@ -288,13 +288,13 @@ def inside() -> Path:
     # 3열: 전원 · 보조계전기 · 퓨즈
     R(75, 560, 95, 140, "SMPS", K["io"], 6, sub="24V 5A")
     R(180, 560, 125, 140, "SMPS", K["io"], None, sub="24V 20A")
-    for i, nm in enumerate(["RY-C", "RY-H", "RY-BZ", "RY-LL", "RY-SO", "RY-SC"]):
-        R(318 + i * 38, 590, 34, 90, nm, K["mc"], 7 if i == 0 else None, size=6.5)
+    for i, nm in enumerate(["RY-C", "RY-H", "RY-BZ", "RY-LL", "RY-AO", "RY-AC", "RY-BO", "RY-BC"]):
+        R(318 + i * 29, 590, 26, 90, nm, K["mc"], 7 if i == 0 else None, size=6)
     g.text(X(430), Y(578), "보조 계전기", size=8.5, fill=C["muted"], anchor="middle")
     for i in range(8):
-        R(553 + i * 14, 590, 12, 90, "", K["tb"], None)
-    g.tag(X(553), Y(592), 8)
-    g.text(X(608), Y(695) + 8, "F1–F8", size=8.5, fill=C["muted"], anchor="middle")
+        R(562 + i * 14, 590, 12, 90, "", K["tb"], None)
+    g.tag(X(566), Y(592), 8)
+    g.text(X(617), Y(695) + 8, "F1–F8", size=8.5, fill=C["muted"], anchor="middle")
 
     # 4열: Modbus I/O
     R(75, 790, 125, 130, "릴레이 #10", K["io"], 9, size=9, sub="RO 8")
@@ -337,8 +337,8 @@ def inside() -> Path:
         ["4", "전동기 보호 차단기 MMS1–10", "1.6–2.5A ×4 · 1–1.6A ×4 · 4–6.3A · 2.5–4A"],
         ["5", "전자접촉기 MC1–MC9", "9A ×7 (MC2·3 기계식 인터록), 12A, 18A"],
         ["6", "직류 전원 SMPS", "24V 5A (제어) · 24V 20A (측창 개폐기)"],
-        ["7", "보조 계전기", "RY-C·H·BZ·LL (2c), RY-SO·SC (DC 10A 2c)"],
-        ["8", "퓨즈 단자 F1–F8", "제어 2A · 24V 1A · 원액펌프 2A ×4 · 측창 10A ×2"],
+        ["7", "보조 계전기", "RY-C·H·BZ·LL (2c), RY-AO·AC·BO·BC (DC 10A 2c)"],
+        ["8", "퓨즈 단자 F1–F8", "제어 2A · 24V 1A · 원액펌프 2A ×4 · 북·남 측창 10A ×2"],
         ["9", "Modbus 릴레이 모듈 #10·#11·#12", "RS485, RO 8점, 통신 감시 기능 · 3"],
         ["10", "입력 모듈 #3", "DI 4 + AI 1 (플로트 3 · 유량) · 1"],
         ["11", "RS485 서지 보호기", "2선용 · 1"],
@@ -513,9 +513,9 @@ def circuit() -> Path:
          aux="MMS5–8 보조a", out="MC2", lamp="열림중", manual="PB 열림", pb=True)
     rung(695, "(e) 천창 닫힘", "RY11-7", inter=[("MC2", True)],
          aux="MMS5–8 보조a", out="MC3", lamp="닫힘중", manual="PB 닫힘", pb=True)
-    g.text(L + 10, 786, "(f) 측창 (DC 24 V 개폐기): RY12-0 → RY-SO, RY12-1 → RY-SC 코일. 두 계전기 접점으로",
+    g.text(L + 10, 786, "(f) 측창 북·남 (DC 24 V 개폐기, 따로 제어): 북 RY12-0/1 → RY-AO/AC, 남 RY12-2/3 → RY-BO/BC.",
            size=12, weight=700, fill=C["ctrl"])
-    g.text(L + 10, 804, "     모터 극성을 바꿔 정·역 운전, 서로 b접점으로 막음. 수동 버튼·선택스위치는 (d)(e)와 같음",
+    g.text(L + 10, 804, "     접점으로 모터 극성을 바꿔 정·역 운전, 열림·닫힘은 서로 b접점으로 막음. 수동 버튼은 북·남 함께 동작",
            size=12, weight=700, fill=C["ctrl"])
     g.text(L + 10, 850, "(g) 전원등", size=12, weight=700, fill=C["ctrl"])
     wire(L, 885, N, 885)

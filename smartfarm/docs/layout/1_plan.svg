@@ -35,7 +35,7 @@
 <rect x="344.0" y="905.0" width="858.0" height="8.0" rx="0" fill="#ffe0b2" stroke="#ef6c00" stroke-width="1.5" opacity="1"/>
 <circle cx="344.0" cy="180.2" r="10.0" fill="#fff" stroke="#ef6c00" stroke-width="1.8"/>
 <text x="344.0" y="184.7" font-size="12" font-weight="700" fill="#ef6c00" text-anchor="middle">3</text>
-<text x="357.2" y="183.5" font-size="11" font-weight="400" fill="#ef6c00" text-anchor="start">측창 (권취식 개폐기)</text>
+<text x="357.2" y="183.5" font-size="11" font-weight="400" fill="#ef6c00" text-anchor="start">측창 북·남 (권취식, 따로 제어 → 바람 받는 쪽 먼저 닫음)</text>
 <rect x="355.0" y="222.0" width="264.0" height="35.2" rx="2" fill="#e8f5e9" stroke="#43a047" stroke-width="1.2" opacity="1"/>
 <line x1="358.3" y1="226.4" x2="615.7" y2="226.4" stroke="#43a047" stroke-width="1.6"/>
 <line x1="358.3" y1="233.0" x2="615.7" y2="233.0" stroke="#43a047" stroke-width="1.6"/>
@@ -397,7 +397,7 @@
 <text x="788.4" y="481.7" font-size="12" font-weight="700" fill="#fb8c00" text-anchor="middle">7</text>
 <path d="M806.0,131.8 L817.0,142.8 L806.0,153.8 L795.0,142.8 Z" stroke="#fb8c00" stroke-width="2" fill="#fff3e0" stroke-linejoin="round"/>
 <text x="806.0" y="146.8" font-size="9" font-weight="700" fill="#fb8c00" text-anchor="middle">W</text>
-<text x="822.0" y="146.8" font-size="11" font-weight="400" fill="#fb8c00" text-anchor="start">외부 기상대 (풍속·감우·온습도·일사)</text>
+<text x="822.0" y="146.8" font-size="11" font-weight="400" fill="#fb8c00" text-anchor="start">외부 기상대 (풍속·풍향·감우·우량·일사·적설·온습도) — 지붕보다 높게, 그늘 없는 곳</text>
 <circle cx="782.0" cy="142.8" r="10.0" fill="#fff" stroke="#fb8c00" stroke-width="1.8"/>
 <text x="782.0" y="147.3" font-size="12" font-weight="700" fill="#fb8c00" text-anchor="middle">8</text>
 <circle cx="231.8" cy="257.2" r="33.0" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2"/>
@@ -491,9 +491,9 @@
 <rect x="1420.0" y="288.0" width="360.0" height="42.0" rx="0" fill="#fafafa" stroke="#eceff1" stroke-width="1" opacity="1"/>
 <circle cx="1438.0" cy="309.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="1438.0" y="313.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">3</text>
-<text x="1456.0" y="306.0" font-size="12" font-weight="600" fill="#263238" text-anchor="start">측창</text>
+<text x="1456.0" y="306.0" font-size="12" font-weight="600" fill="#263238" text-anchor="start">측창 북·남</text>
 <text x="1772.0" y="306.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="end">양 측벽 · 권취 개폐기 2대</text>
-<text x="1456.0" y="323.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">12-0 열림 / 12-1 닫힘</text>
+<text x="1456.0" y="323.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">북 12-0/12-1 · 남 12-2/12-3</text>
 <rect x="1420.0" y="334.0" width="360.0" height="42.0" rx="0" fill="#fff" stroke="#eceff1" stroke-width="1" opacity="1"/>
 <circle cx="1438.0" cy="355.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="1438.0" y="359.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">4</text>
@@ -522,8 +522,8 @@
 <circle cx="1438.0" cy="539.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="1438.0" y="543.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">8</text>
 <text x="1456.0" y="536.0" font-size="12" font-weight="600" fill="#263238" text-anchor="start">외부 기상대</text>
-<text x="1772.0" y="536.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="end">풍속·감우 (+온습도·일사)</text>
-<text x="1456.0" y="553.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">주소 5 → 비·강풍이면 창 닫음</text>
+<text x="1772.0" y="536.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="end">풍속·풍향·감우·우량·일사·적설</text>
+<text x="1456.0" y="553.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">주소 5 → 비·바람·눈에 창 닫음</text>
 <rect x="1420.0" y="564.0" width="360.0" height="42.0" rx="0" fill="#fafafa" stroke="#eceff1" stroke-width="1" opacity="1"/>
 <circle cx="1438.0" cy="585.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="1438.0" y="589.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">9</text>

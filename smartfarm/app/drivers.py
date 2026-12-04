@@ -37,8 +37,7 @@ class SimDriver:
         return self.model.nutrient()
 
     def read_weather(self) -> dict | None:
-        w = self.model.weather(self.model.ts)
-        return {"rain": w.rain, "wind": round(w.wind, 1)}
+        return self.model.station(self.model.ts)
 
     def clock(self) -> float:
         """제어 타이머가 시뮬레이션 시간(배속)을 따르도록."""
@@ -84,7 +83,7 @@ class ModbusDriver:
             log.warning("Modbus 읽기 실패: %s", spec)
             return None
         raw = rr.registers[0]
-        if raw >= 0x8000:  # 부호 있는 16비트
+        if raw >= 0x8000 and spec.get("signed", True):  # 부호 있는 16비트 (누적 카운터는 signed: false)
             raw -= 0x10000
         return round(raw * spec.get("scale", 1.0), 4)
 
@@ -109,15 +108,22 @@ class ModbusDriver:
                                flow_lpm=flow)
 
     def read_weather(self) -> dict | None:
-        """기상 센서(감우기·풍속계). 설정에 없으면 None → 날씨 조건 없이 온도·습도로만 창 제어."""
+        """외부 기상대. 설정(modbus.weather)에 있는 항목만 읽는다.
+        읽기 실패한 항목은 None 으로 넘겨 처리부(app/weather.py)가 '센서 이상'으로 판단한다.
+        항목: wind(m/s), wind_dir(°, 불어오는 방향), rain(감우 1=비), rain_mm(우량 누적 카운터),
+              solar(일사 W/m²), snow_cm(적설 cm), t_out(℃), rh_out(%)
+        설정이 하나도 없으면 None → 날씨 조건 없이 온도·습도로만 창 제어."""
+        specs = dict(self.m.get("weather") or {})
+        for k in ("wind", "rain"):              # 예전 설정(최상위 wind·rain)도 지원
+            if k in self.m and k not in specs:
+                specs[k] = self.m[k]
         out = {}
-        if "rain" in self.m:
-            v = self._read_scaled(self.m["rain"])
-            out["rain"] = bool(v) if v is not None else True   # 읽기 실패 → 비 오는 것으로(안전 쪽)
-        if "wind" in self.m:
-            v = self._read_scaled(self.m["wind"])
-            if v is not None:
-                out["wind"] = v
+        for k, spec in specs.items():
+            try:
+                out[k] = self._read_scaled(spec)
+            except Exception as e:              # 한 센서 고장이 다른 센서 읽기를 막지 않게
+                log.warning("기상 센서 %s 읽기 오류: %s", k, e)
+                out[k] = None
         return out or None
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:

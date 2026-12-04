@@ -25,7 +25,8 @@ def run(c, clk, air, sec, weather=None, step=5):
         clk.t += step
         d = c.step(air, weather=weather)
         assert not (d.outputs["roof_open"] and d.outputs["roof_close"])
-        assert not (d.outputs["side_open"] and d.outputs["side_close"])
+        for s in ("side_a", "side_b"):
+            assert not (d.outputs[f"{s}_open"] and d.outputs[f"{s}_close"])
     return d
 
 
@@ -66,9 +67,9 @@ def test_temperature_opens_roof_before_side():
     c, clk = make()
     d = run(c, clk, psychro.compute(22, 60), 600)   # vent_on 20 + 2℃ → 천창 50 %, 측창 0 %
     assert 45 <= d.positions["roof"] <= 60
-    assert d.positions["side"] == 0
+    assert d.positions["side_a"] == d.positions["side_b"] == 0
     d = run(c, clk, psychro.compute(25, 60), 1500)  # 더 더우면 둘 다 크게 (5분 평균 온도 반영)
-    assert d.positions["roof"] == 100 and d.positions["side"] >= 70
+    assert d.positions["roof"] == 100 and min(d.positions["side_a"], d.positions["side_b"]) >= 70
     assert not d.outputs["cooler"]                  # 창 열고 냉방 안 함
 
 
@@ -77,7 +78,7 @@ def test_rain_closes_roof_and_allows_cooling():
     run(c, clk, psychro.compute(26, 60), 900)
     d = run(c, clk, psychro.compute(26, 60), 600, weather={"rain": True, "wind": 2})
     assert d.positions["roof"] == 0
-    assert d.positions["side"] <= CFG["climate"]["vents"]["rain_side_max"] + 5
+    assert max(d.positions["side_a"], d.positions["side_b"]) <= CFG["climate"]["vents"]["rain_side_max"] + 5
     assert d.outputs["cooler"] and d.outputs["fan"]
 
 
@@ -85,14 +86,14 @@ def test_strong_wind_closes_all_and_alarms():
     c, clk = make()
     run(c, clk, psychro.compute(26, 60), 900)
     d = run(c, clk, psychro.compute(26, 60), 600, weather={"wind": 12})
-    assert d.positions == {"roof": 0, "side": 0}
+    assert d.positions == {"roof": 0, "side_a": 0, "side_b": 0}
     assert any("강풍" in a for a in d.alarms)
 
 
 def test_heating_keeps_vents_closed_and_humid_opens_roof_a_little():
     c, clk = make()
     d = run(c, clk, psychro.compute(10, 60), 600)
-    assert d.outputs["heater"] and d.positions == {"roof": 0, "side": 0}
+    assert d.outputs["heater"] and d.positions == {"roof": 0, "side_a": 0, "side_b": 0}
     c, clk = make()
     d = run(c, clk, psychro.compute(18, 88), 900)   # 따뜻하지만 과습 (결로 위험은 아님)
     assert 5 <= d.positions["roof"] <= 20
@@ -104,4 +105,4 @@ def test_sensor_failure_stops_vent_motors():
     run(c, clk, psychro.compute(25, 60), 300)
     clk.t += 5
     d = c.step(None)
-    assert not any(d.outputs[k] for k in ("roof_open", "roof_close", "side_open", "side_close"))
+    assert not any(d.outputs[k] for k in ("roof_open", "roof_close", "side_a_open", "side_a_close", "side_b_open", "side_b_close"))

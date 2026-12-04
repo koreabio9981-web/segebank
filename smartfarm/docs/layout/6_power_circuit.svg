@@ -552,8 +552,8 @@
 <line x1="1581.0" y1="732.0" x2="1599.0" y2="750.0" stroke="#263238" stroke-width="1.4"/>
 <line x1="1581.0" y1="750.0" x2="1599.0" y2="732.0" stroke="#263238" stroke-width="1.4"/>
 <text x="1590.0" y="722.0" font-size="10.5" font-weight="700" fill="#263238" text-anchor="middle">닫힘중</text>
-<text x="940.0" y="786.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(f) 측창 (DC 24 V 개폐기): RY12-0 → RY-SO, RY12-1 → RY-SC 코일. 두 계전기 접점으로</text>
-<text x="940.0" y="804.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">     모터 극성을 바꿔 정·역 운전, 서로 b접점으로 막음. 수동 버튼·선택스위치는 (d)(e)와 같음</text>
+<text x="940.0" y="786.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(f) 측창 북·남 (DC 24 V 개폐기, 따로 제어): 북 RY12-0/1 → RY-AO/AC, 남 RY12-2/3 → RY-BO/BC.</text>
+<text x="940.0" y="804.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">     접점으로 모터 극성을 바꿔 정·역 운전, 열림·닫힘은 서로 b접점으로 막음. 수동 버튼은 북·남 함께 동작</text>
 <text x="940.0" y="850.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(g) 전원등</text>
 <line x1="930.0" y1="885.0" x2="1740.0" y2="885.0" stroke="#263238" stroke-width="1.6"/>
 <circle cx="930.0" cy="885.0" r="3.5" fill="#263238" stroke="none" stroke-width="1"/>

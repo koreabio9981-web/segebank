@@ -102,32 +102,36 @@
 <rect x="221.6" y="497.2" width="77.5" height="86.8" rx="2" fill="#ede7f6" stroke="#37474f" stroke-width="1.1" opacity="1"/>
 <text x="260.4" y="540.6" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">SMPS</text>
 <text x="260.4" y="553.6" font-size="9" font-weight="400" fill="#607d8b" text-anchor="middle">24V 20A</text>
-<rect x="307.2" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="317.7" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-C</text>
+<rect x="307.2" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="315.2" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-C</text>
 <circle cx="309.2" cy="517.8" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="309.2" y="522.3" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">7</text>
-<rect x="330.7" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="341.3" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-H</text>
-<rect x="354.3" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="364.8" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-BZ</text>
-<rect x="377.8" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="388.4" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-LL</text>
-<rect x="401.4" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="411.9" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-SO</text>
-<rect x="425.0" y="515.8" width="21.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="435.5" y="547.7" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">RY-SC</text>
+<rect x="325.1" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="333.2" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-H</text>
+<rect x="343.1" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="351.2" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-BZ</text>
+<rect x="361.1" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="369.2" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-LL</text>
+<rect x="379.1" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="387.1" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-AO</text>
+<rect x="397.1" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="405.1" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-AC</text>
+<rect x="415.0" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="423.1" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-BO</text>
+<rect x="433.0" y="515.8" width="16.1" height="55.8" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="441.1" y="547.7" font-size="6" font-weight="700" fill="#263238" text-anchor="middle">RY-BC</text>
 <text x="376.6" y="508.4" font-size="8.5" font-weight="400" fill="#607d8b" text-anchor="middle">보조 계전기</text>
-<rect x="452.9" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="461.5" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="470.2" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="478.9" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="487.6" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="496.3" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="504.9" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<rect x="513.6" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<circle cx="452.9" cy="517.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
-<text x="452.9" y="521.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">8</text>
-<text x="487.0" y="588.9" font-size="8.5" font-weight="400" fill="#607d8b" text-anchor="middle">F1–F8</text>
+<rect x="458.4" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="467.1" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="475.8" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="484.5" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="493.2" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="501.8" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="510.5" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<rect x="519.2" y="515.8" width="7.4" height="55.8" rx="2" fill="#fffde7" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<circle cx="460.9" cy="517.0" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
+<text x="460.9" y="521.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">8</text>
+<text x="492.5" y="588.9" font-size="8.5" font-weight="400" fill="#607d8b" text-anchor="middle">F1–F8</text>
 <rect x="156.5" y="639.8" width="77.5" height="80.6" rx="2" fill="#ede7f6" stroke="#37474f" stroke-width="1.1" opacity="1"/>
 <text x="195.2" y="680.1" font-size="9" font-weight="700" fill="#263238" text-anchor="middle">릴레이 #10</text>
 <text x="195.2" y="693.1" font-size="9" font-weight="400" fill="#607d8b" text-anchor="middle">RO 8</text>
@@ -229,11 +233,11 @@
 <rect x="700.0" y="327.0" width="760.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="344.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">7</text>
 <text x="756.0" y="344.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">보조 계전기</text>
-<text x="1046.0" y="344.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">RY-C·H·BZ·LL (2c), RY-SO·SC (DC 10A 2c)</text>
+<text x="1046.0" y="344.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">RY-C·H·BZ·LL (2c), RY-AO·AC·BO·BC (DC 10A 2c)</text>
 <rect x="700.0" y="352.0" width="760.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">8</text>
 <text x="756.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">퓨즈 단자 F1–F8</text>
-<text x="1046.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">제어 2A · 24V 1A · 원액펌프 2A ×4 · 측창 10A ×2</text>
+<text x="1046.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">제어 2A · 24V 1A · 원액펌프 2A ×4 · 북·남 측창 10A ×2</text>
 <rect x="700.0" y="377.0" width="760.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="394.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">9</text>
 <text x="756.0" y="394.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">Modbus 릴레이 모듈 #10·#11·#12</text>

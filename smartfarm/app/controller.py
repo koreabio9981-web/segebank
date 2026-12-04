@@ -7,6 +7,8 @@
 4. 센서 이상 시 안전 상태로 전환
 5. 창이 있는 온실(climate.vents)은 창 환기 우선: 천창 → 측창 → 배기팬(2단계).
    히트펌프 냉방은 비·바람으로 창을 닫았을 때만 (창 열고 냉방하면 에너지 낭비)
+6. 외부 기상대: 풍향으로 바람 받는 창을 먼저 닫고, 강설 시 창을 닫고 난방을 올려 지붕 눈을 녹임,
+   일사가 없으면(밤) 포그 금지, 적설·호우·기상 센서 이상 알람
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from typing import Callable
 
 from .psychro import AirState
 from .vents import Vent, vent_targets
+from .weather import NAMES as WX_NAMES, WeatherStation
 
 
 class Hysteresis:
@@ -70,12 +73,17 @@ class Decision:
     reasons: list[str]
     alarms: list[str]
     positions: dict[str, float] = field(default_factory=dict)   # 창 추정 개도 %
+    weather: dict | None = None                                  # 처리된 기상 값
 
 
 class ClimateController:
-    def __init__(self, cfg: dict, clock: Callable[[], float] = time.monotonic):
+    def __init__(self, cfg: dict, clock: Callable[[], float] = time.monotonic,
+                 wall_clock: Callable[[], float] | None = None):
+        """wall_clock: 실제 시각(일 누적 초기화용). 없으면 clock 을 그대로 쓴다."""
         self.cfg = cfg
         self.clock = clock
+        self.wx = WeatherStation(cfg.get("weather"), wall_clock or clock)
+        self._snow_heat = False
         sp = cfg["setpoints"]
         self.h_heat = Hysteresis(sp["heat_on"], sp["heat_off"], "low")
         self.h_cool = Hysteresis(sp["cool_on"], sp["cool_off"], "high")
@@ -104,8 +112,10 @@ class ClimateController:
         if v.get("enabled"):
             if "vent_on" not in sp:
                 raise ValueError("창 제어를 쓰려면 setpoints.vent_on 이 필요합니다")
-            for name in ("roof", "side"):
-                self.vents[name] = Vent(name, v[f"{name}_travel_sec"], v.get("min_move_pct", 5),
+            sides = v.get("sides") or {"side_a": {}, "side_b": {}}
+            for name in ("roof", *sides):
+                travel = v["roof_travel_sec"] if name == "roof" else v["side_travel_sec"]
+                self.vents[name] = Vent(name, travel, v.get("min_move_pct", 5),
                                         v.get("overrun_sec", 10), v.get("reverse_delay_sec", 3),
                                         v.get("hold_sec", 60))
 
@@ -136,9 +146,13 @@ class ClimateController:
 
     def step(self, air: AirState | None, sensor_ok: bool = True,
              weather: dict | None = None) -> Decision:
-        """weather: 기상 센서 값 {"rain": bool, "wind": m/s} (없으면 None)."""
+        """weather: 기상대 원시 값 {"wind", "wind_dir", "rain", "rain_mm", "solar", "snow_cm", ...}
+        (없으면 None → 온도·습도로만 제어)."""
+        wx = self.wx.update(weather)
         if air is None or not sensor_ok:
-            return self.safe_state("센서 값 없음/이상")
+            d = self.safe_state("센서 값 없음/이상")
+            d.weather = wx
+            return d
 
         now = self.clock()
         sp = self.cfg["setpoints"]
@@ -172,6 +186,20 @@ class ClimateController:
             if air.temp < sp["cool_off"]:
                 want_heat = True
 
+        # 강설: 지붕 눈을 녹이도록 난방 온도를 올림 (비닐온실 붕괴 방지)
+        wc = self.cfg.get("weather") or {}
+        if wx and wx.get("snowing"):
+            heat_c = wc.get("snow_heat_c", 15.0)
+            if air.temp <= heat_c:
+                self._snow_heat = True
+            elif air.temp >= heat_c + 1.0:
+                self._snow_heat = False
+            if self._snow_heat:
+                want_heat = True
+                reasons.append(f"강설 → 융설 난방 ({air.temp}℃ < {heat_c}℃)")
+        else:
+            self._snow_heat = False
+
         # 저온에서 제습 환기를 하면 온도가 떨어져 저온 피해 → 난방으로 제습 (상대습도 낮춤)
         humid_raw = humid_vent
         if humid_vent and air.temp < sp["heat_off"]:
@@ -196,11 +224,11 @@ class ClimateController:
                 dt = max(0.0, now - self._t_last)
                 self._t_vent += (air.temp - self._t_vent) * dt / (tau + dt)
             self._t_last = now
-            roof_t, side_t, vr, vent_blocked = vent_targets(
-                round(self._t_vent, 2), sp, v, humid_vent=humid_roof, heating=want_heat, weather=weather)
+            targets, vr, vent_blocked = vent_targets(
+                round(self._t_vent, 2), sp, v, humid_vent=humid_roof, heating=want_heat, weather=wx)
             reasons += vr
-            self.vents["roof"].update(roof_t, now, urgent=vent_blocked)
-            self.vents["side"].update(side_t, now, urgent=vent_blocked)
+            for name, vent in self.vents.items():
+                vent.update(targets.get(name, 0.0), now, urgent=vent_blocked)
             # 과습 환기는 천창으로. 비·바람으로 창을 못 열 때만 배기팬
             if humid_vent and vent_blocked:
                 want_fan = True
@@ -221,6 +249,8 @@ class ClimateController:
                 block = f"저온({air.temp}℃ < {sp['fog_min_temp']}℃)"
             elif want_heat:
                 block = "난방 중"
+            elif wx and "solar" in wx and wx["solar"] < wc.get("fog_min_solar", 50):
+                block = f"일사 부족({wx['solar']:.0f} W/m²) — 밤·흐린 날 포그 금지"
             if block:
                 want_fog = False
                 reasons.append(f"포그 차단: {block}")
@@ -251,11 +281,21 @@ class ClimateController:
             alarms.append(f"고온 {air.temp}℃")
         if air.temp <= al["temp_low"]:
             alarms.append(f"저온 {air.temp}℃")
-        wind = (weather or {}).get("wind")
-        if wind is not None and wind >= al.get("wind_high", 1e9):
-            alarms.append(f"강풍 {wind} m/s")
+        if wx:
+            wind = wx.get("wind")
+            if wind is not None and wind >= al.get("wind_high", 1e9):
+                alarms.append(f"강풍 {wind} m/s")
+            snow = wx.get("snow_cm")
+            if snow is not None and snow >= al.get("snow_crit_cm", 1e9):
+                alarms.append(f"적설 한계 {snow:.0f} cm — 지붕 하중 확인")
+            elif snow is not None and snow >= al.get("snow_warn_cm", 1e9):
+                alarms.append(f"눈 쌓임 {snow:.0f} cm")
+            if wx.get("rain_rate", 0) >= al.get("rain_heavy_mmh", 1e9):
+                alarms.append(f"호우 {wx['rain_rate']} mm/h")
+            if wx.get("faults"):
+                alarms.append("기상센서 이상: " + ", ".join(WX_NAMES.get(f, f) for f in wx["faults"]))
 
-        return Decision(self._outputs(), reasons, alarms, self._positions())
+        return Decision(self._outputs(), reasons, alarms, self._positions(), wx)
 
     # ------------------------------------------------------------------
     def _fog_pulse(self, want: bool, now: float) -> bool:
