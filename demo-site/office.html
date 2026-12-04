@@ -17,6 +17,21 @@
 <link rel="stylesheet" href="assets/ios.css">
 <link rel="stylesheet" href="assets/trend.css">
 <script src="assets/icons.js" defer></script>
+<style>
+  .otab{display:none}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .mg{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:16px;background:rgba(47,107,255,.06);text-align:center;font-size:14px}
+  .mg:hover{background:rgba(47,107,255,.12)}
+  .mgi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2f6bff,#7c4dff);color:#fff}
+  .mgi .sgi{width:22px;height:22px}
+  @media (max-width:800px){
+    .otab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(60,60,67,.29);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+    .otab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8e8e93}
+    .otab a .sgi{width:22px;height:22px}
+    .otab a.on{color:#2f6bff;font-weight:700}
+    .main{padding-bottom:84px}
+  }
+</style>
 </head>
 <body>
 <script src="assets/common.js"></script>
@@ -32,7 +47,40 @@ const kycMissing = () => [KYC.rrn ? '' : '주민등록번호', KYC.bank ? '' : '
 const pt = n => Number(n).toLocaleString('ko-KR') + 'P';
 const myOrders = () => DB.orders.filter(o => o.buyer === ME.id);
 
-sideApp({
+
+/* ===== SMART79 메뉴 흐름에 맞춘 오피스 메뉴 (2026-12-04): 메뉴 순서·하단 탭·전체 메뉴·언어 변환만 참고, 디자인·문구·규칙은 소개뱅크 것 ===== */
+if (!DB.lang) DB.lang = 'ko';
+const EN = {'오피스 홈':'Office Home','매출 내역':'Sales History','쇼핑몰':'Shopping Mall','출금 내역':'Withdrawal History','출금 신청':'Withdrawal Request','수당 내역':'Bonus History',
+  '추천 계보도':'Referral Tree','후원(바이너리) 계보도':'Sponsor (Binary) Tree','하위 매출 · 마이팀':'Team Sales','개인정보 보기':'View Profile','개인정보 수정':'Edit Profile','비밀번호 변경':'Change Password',
+  '금융정보 수정':'Bank Info','언어 변환':'Language','로그아웃':'Sign Out','전체 메뉴':'All Menus','내 포인트 지갑':'My Point Wallet','일별 정산':'Daily Settlement','내 직급 · 수당 자격':'Rank & Qualification',
+  '판매원 등록':'Distributor Registration','판매원 등록증':'Distributor Card','수당 기준서 보기':'Bonus Rules','판매원 탈퇴':'Leave','공지사항':'Notices','1:1 문의':'1:1 Inquiry',
+  '메뉴':'Menu','소개뱅크 추가 기능':'More (Sogaebank)','홈':'Home','매출':'Sales','수당':'Bonus','출금':'Withdraw','내 정보':'Profile'};
+const tr = t => DB.lang === 'en' ? (EN[t] || t) : t;
+function jumpTo(title){ setTimeout(() => { const h = [...document.querySelectorAll('.card h3')].find(x => x.textContent.includes(title)); if (h) h.closest('.card').scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60); }
+function regroupOffice(cfg){
+  const F = {}; cfg.menus.forEach(([, m]) => Object.assign(F, m));
+  const pick = (k, title) => [tr(title || F[k][0]), F[k][1]];
+  const menuGrid = () => card(tr('전체 메뉴'), `<div class="mgrid">${ORDER.map(k => `<a href="#${k}" class="mg"><span class="mgi" data-k="${k}"></span><b>${esc(MAIN[k][0])}</b></a>`).join('')}</div>`)
+    + card(tr('소개뱅크 추가 기능'), `<div class="mgrid">${Object.keys(MORE).map(k => `<a href="#${k}" class="mg"><span class="mgi" data-k="${k}"></span><b>${esc(MORE[k][0])}</b></a>`).join('')}</div>`)
+    + `<p class="help">메뉴 순서는 기존 회원이 익숙한 흐름(매출 → 쇼핑몰 → 출금 → 수당 → 계보도 → 내 정보)에 맞췄습니다.</p>`;
+  const MAIN = {
+    dash: pick('dash'), sales: pick('sales'),
+    shop: [tr('쇼핑몰'), () => { setTimeout(() => location.href = 'mall.html', 300); return card(tr('쇼핑몰'), '<p>소개뱅크 몰로 이동합니다…</p><a class="btn" href="mall.html">바로 가기</a>'); }],
+    withdrawList: [tr('출금 내역'), () => { jumpTo('출금 내역'); return F.wallet[1](); }],
+    withdraw: [tr('출금 신청'), () => { jumpTo('출금 신청'); return F.wallet[1](); }],
+    bonus: pick('bonus'), tree: pick('tree'), binary: pick('binary', '후원(바이너리) 계보도'), team: pick('team', '하위 매출 · 마이팀'),
+    profile: pick('profile'), edit: pick('edit'), password: pick('password'), bank: pick('bank'),
+    lang: [tr('언어 변환'), () => card(tr('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLang('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLang('en')"> English</label></div><p class="help">시안에서는 메뉴·제목·하단 탭만 바뀝니다. 본문 번역은 개발 단계에서 추가합니다.</p>`)],
+    logout: [tr('로그아웃'), () => { setTimeout(() => location.href = 'account.html#login', 400); return card(tr('로그아웃'), '<p>로그아웃했습니다. 로그인 화면으로 이동합니다…</p>'); }],
+  };
+  const ORDER = Object.keys(MAIN);
+  const MORE = {menu: [tr('전체 메뉴'), menuGrid], wallet: pick('wallet'), daily: pick('daily'), rank: pick('rank'), register: pick('register'), card: pick('card'), rules: pick('rules'), leave: pick('leave'), notice: pick('notice'), qna: pick('qna')};
+  cfg.menus = [[tr('메뉴'), MAIN], [tr('소개뱅크 추가 기능'), MORE]];
+  return cfg;
+}
+function setLang(l){ DB.lang = l; save(); location.reload(); }
+
+sideApp(regroupOffice({
   brand: '오피스',
   role: () => `회원 · ${ME.name}(${ME.id}) · ${ME.grade}`,
   menus: [
@@ -153,7 +201,16 @@ sideApp({
         + card('내 문의', table([['제목', r => esc(r.t)], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || '-']], DB.inquiries.filter(q => q.who === ME.id && q.to === '관리자')))],
     }],
   ],
-});
+}));
+
+/* 휴대폰 하단 탭 (매출 · 수당 · 출금 · 전체 메뉴 · 내 정보) */
+(function(){
+  const tabs = [['sales','receipt','매출'],['bonus','gift','수당'],['withdrawList','wallet','출금'],['menu','layout-grid','메뉴'],['profile','user','내 정보']];
+  const nav = document.createElement('nav'); nav.className = 'otab'; nav.setAttribute('aria-label', '하단 메뉴');
+  const draw = () => { const k = location.hash.slice(1) || 'dash'; nav.innerHTML = tabs.map(([h, i, t]) => `<a href="#${h}" class="${k === h ? 'on' : ''}">${window.ic ? ic(i) : ''}<span>${esc(tr(t))}</span></a>`).join('');
+    document.querySelectorAll('.mgi[data-k]').forEach(el => { if (!el.innerHTML && window.ic) el.innerHTML = ic(({dash:'house',sales:'receipt',shop:'shopping-bag',withdrawList:'wallet',withdraw:'hand-coins',bonus:'gift',tree:'network',binary:'git-fork',team:'users',profile:'user',edit:'user-pen',password:'key-round',bank:'landmark',lang:'globe',logout:'log-out',menu:'layout-grid',wallet:'wallet',daily:'calendar-days',rank:'award',register:'user-plus',card:'id-card',rules:'book-open',leave:'log-out',notice:'megaphone',qna:'message-circle'})[el.dataset.k] || 'circle'); }); };
+  document.body.appendChild(nav); draw(); window.addEventListener('hashchange', () => setTimeout(draw, 30)); window.addEventListener('load', draw);
+})();
 
 function calcW(){ const v = +document.getElementById('wamt').value || 0; const f = Math.round(v * 0.033 / 10) * 10; document.getElementById('wres').value = `${won(f)} / ${won(v - f)}`; }
 function applyW(){

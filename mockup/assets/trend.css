@@ -112,3 +112,4 @@ tbody tr:hover td{background:rgba(47,107,255,.04)}
 @media (max-width:800px){.util{flex-wrap:wrap}.util a{padding:6px 10px}}
 .sf-head{flex-wrap:wrap}.sf-head nav{flex-wrap:wrap;gap:10px 16px}
 .pv,.two>*{min-width:0}
+.card{scroll-margin-top:96px}
