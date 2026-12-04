@@ -1,14 +1,12 @@
 """현장 장비 입출력 드라이버.
 
-- SimDriver   : 장비 없이 테스트하는 간이 온실 모델
+- SimDriver   : 장비 없이 테스트하는 온실 시뮬레이션 모델
 - ModbusDriver: RS485(RTU) 또는 TCP Modbus 센서·릴레이
 드라이버만 바꾸면 제어 로직은 그대로 사용한다.
 """
 from __future__ import annotations
 
 import logging
-import math
-import random
 import time
 
 from .nutrient import NutrientReading
@@ -17,60 +15,32 @@ log = logging.getLogger(__name__)
 
 
 class SimDriver:
-    """구동기 상태에 반응하는 단순 온실 모델 (실제 열수지가 아님, 동작 확인용)."""
+    """온실 모델(greenhouse_sim)을 실시간으로 돌리는 가상 장비.
+    sim_speed 배속으로 시간이 흐른다 (60 = 실제 1초에 1분 진행)."""
 
     def __init__(self, cfg: dict):
-        self.t, self.rh = 22.0, 65.0
-        self.ec, self.ph = 1.2, 6.4
-        self.level, self.water_temp = 0.8, 21.0
-        self.out = {"fan": False, "cooler": False, "heater": False, "fog": False}
+        from .greenhouse_sim import GreenhouseModel
+
+        self.speed = float(cfg.get("sim_speed", 60.0))
         self.t0 = time.time()
-        self.speed = cfg.get("sim_speed", 60.0)  # 1초 = 시뮬레이션 60초
+        self.model = GreenhouseModel(start_ts=self.t0)
+
+    def _advance(self) -> None:
+        self.model.advance(self.t0 + (time.time() - self.t0) * self.speed)
 
     def read_climate(self) -> tuple[float, float] | None:
-        hours = (time.time() - self.t0) * self.speed / 3600
-        outside = 18 + 10 * math.sin((hours - 9) / 24 * 2 * math.pi)
-        dt = 0.05 * (outside - self.t) + 0.3 * max(0, math.sin((hours - 6) / 24 * 2 * math.pi))
-        if self.out["heater"]:
-            dt += 0.4
-        if self.out["cooler"]:
-            dt -= 0.5
-        if self.out["fan"]:
-            dt += 0.15 * (outside - self.t)
-            self.rh += 0.1 * (60 - self.rh)
-        if self.out["fog"]:
-            self.rh += 2.0
-            dt -= 0.1
-        self.rh -= 1.2 * dt                     # 온도 오르면 상대습도 하강
-        self.t += dt + random.gauss(0, 0.05)
-        self.rh = min(99.0, max(20.0, self.rh + random.gauss(0, 0.3)))
-        return round(self.t, 2), round(self.rh, 1)
+        self._advance()
+        return self.model.climate()
 
     def read_nutrient(self) -> NutrientReading:
-        # 탱크 모델: 작물이 물을 흡수 → 수위↓, 비료 흡수 → EC↓, pH 서서히 상승
-        self.level -= 0.004
-        if self.out.get("refill_valve"):
-            self.level += 0.05
-            self.ec -= 0.03                          # 원수 유입으로 희석
-        self.ec = max(0.3, self.ec - 0.003 + random.gauss(0, 0.003))
-        self.ph = min(8.0, self.ph + 0.005 + random.gauss(0, 0.003))
-        wt = self.water_temp + (-0.05 if self.out.get("chiller") else 0) \
-            + (0.05 if self.out.get("water_heater") else 0) + 0.01
-        self.water_temp = wt
-        self.level = min(1.0, max(0.0, self.level))
-        flow = 6.0 + random.gauss(0, 0.2) if self.out.get("circulation") else 0.0
-        return NutrientReading(round(self.ec, 2), round(self.ph, 2), round(self.water_temp, 1),
-                               level_ok=self.level > 0.15, refill_needed=self.level < 0.6,
-                               tank_full=self.level > 0.95, flow_lpm=round(flow, 2))
+        self._advance()
+        return self.model.nutrient()
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:
-        self.out.update(outputs)
+        self.model.set_outputs(outputs)
 
     def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
-        self.ec += 0.05 * (a + b) / 2 - 0.04 * dilute
-        self.level += 0.01 * dilute
-        self.ph -= 0.08 * acid
-        self.ph += 0.08 * base
+        self.model.dose(a, b, acid, base, dilute)
 
 
 class ModbusDriver:

@@ -70,8 +70,11 @@ def test_refill_opens_valve_then_waits_to_mix():
     n = make(clock=clk)
     cmd = n.step(ok(ec=EC - 0.5, refill_needed=True))
     assert cmd.states["refill_valve"] is True and cmd.pump_a == 0
+    clk.t = 50
+    cmd = n.step(ok(ec=EC - 0.5))  # 저수위는 벗어났지만 만수위 전 → 계속 보충
+    assert cmd.states["refill_valve"] is True
     clk.t = 100
-    cmd = n.step(ok(ec=EC - 0.5))
+    cmd = n.step(ok(ec=EC - 0.5, tank_full=True))
     assert cmd.states["refill_valve"] is False and cmd.pump_a == 0  # 교반 대기
     clk.t = 100 + CFG["mix_wait_sec"]
     assert n.step(ok(ec=EC - 0.5)).pump_a > 0
@@ -126,3 +129,11 @@ def test_dose_limit_per_hour():
     clk.t += CFG["mix_wait_sec"] + 1
     cmd = n.step(ok(ec=EC - 0.5))
     assert cmd.pump_a == 0 and any("최대" in a for a in cmd.alarms)
+
+
+def test_refill_stops_at_low_float_when_until_full_disabled():
+    cfg = copy.deepcopy(CFG)
+    cfg["nft"]["refill_until_full"] = False
+    n = make(cfg)
+    n.step(ok(refill_needed=True))
+    assert n.step(ok()).states["refill_valve"] is False

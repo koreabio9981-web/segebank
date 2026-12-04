@@ -44,6 +44,24 @@ services:
     # devices: ["/dev/ttyUSB0:/dev/ttyUSB0"]
     depends_on: [influxdb]
 
+  # 시연용: 지난 48시간을 고속 시뮬레이션한 뒤 실시간으로 계속 (controller 대신 실행)
+  #   docker compose stop controller && docker compose --profile demo up -d simulator
+  simulator:
+    build: .
+    profiles: ["demo"]
+    restart: unless-stopped
+    command: ["python", "-m", "app.simulate", "--hours", "48", "--follow"]
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      SETTINGS_DB: /srv/data/settings.db
+    volumes:
+      - ./config:/srv/config:ro
+      - ./data:/srv/data
+    depends_on: [influxdb]
+
   settings:
     build: .
     restart: unless-stopped

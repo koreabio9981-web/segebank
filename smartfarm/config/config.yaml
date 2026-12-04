@@ -59,7 +59,8 @@ nutrient:
     interval_off_min: 15           # interval 모드일 때 정지 시간 (길게 두지 말 것)
     flow_min_lpm: 3.0              # 최소 순환 유량 (베드 수 × 거터당 1~2 L/min 기준으로 설정)
     flow_grace_sec: 30             # 펌프 기동 후 유량 판단 유예
-    refill_max_sec: 600            # 원수 보충 최대 시간 (초과 시 밸브 잠금)
+    refill_until_full: true        # 저수위에서 시작해 만수위까지 보충
+    refill_max_sec: 2400           # 원수 보충 최대 시간 (밸브 유량·탱크 크기에 맞게, 초과 시 밸브 잠금)
     chiller_on: 22.0               # 양액 수온 ≥ 이면 칠러 ON
     chiller_off: 20.5
     water_heater_on: 16.0          # 양액 수온 ≤ 이면 수온 히터 ON

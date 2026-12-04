@@ -136,19 +136,28 @@ class ClimateController:
             reasons.append(f"환기(온도): {air.temp}℃ ≥ {sp['fan_on']}℃")
 
         # --- 2) 습도(HD) 요청 --------------------------------------------
+        humid_vent = False
         if self.h_fan_hd.update(air.hd):
-            want_fan = True
+            humid_vent = True
             reasons.append(f"환기(과습): HD {air.hd} ≤ {sp['hd_humid_on']}")
 
         # --- 3) 결로 방지 ------------------------------------------------
         dew_gap = air.temp - air.dew_point
         dew_risk = dew_gap < sp["dew_margin"]
         if dew_risk:
-            want_fan = True
+            humid_vent = True
             reasons.append(f"결로 위험: 온도-이슬점 {dew_gap:.1f}℃ < {sp['dew_margin']}℃")
             alarms.append("결로 위험")
             if air.temp < sp["cool_off"]:
                 want_heat = True
+
+        # 저온에서 제습 환기를 하면 온도가 떨어져 저온 피해 → 난방으로 제습 (상대습도 낮춤)
+        if humid_vent:
+            if air.temp < sp["heat_off"]:
+                want_heat = True
+                reasons.append(f"저온({air.temp}℃ < {sp['heat_off']}℃) → 제습 환기 대신 난방 제습")
+            else:
+                want_fan = True
 
         # --- 4) 포그 요청 + 인터록 ---------------------------------------
         want_fog = self.h_fog.update(air.hd)

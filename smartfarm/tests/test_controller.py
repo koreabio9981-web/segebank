@@ -89,3 +89,10 @@ def test_invalid_setpoints_rejected():
         ClimateController(cfg)
 
 
+
+
+def test_cold_humid_air_heats_instead_of_venting():
+    d = make().step(psychro.compute(10, 95))  # 저온 + 과습 (결로 위험)
+    assert d.outputs["heater"] is True
+    assert d.outputs["fan"] is False
+    assert any("난방 제습" in r for r in d.reasons)

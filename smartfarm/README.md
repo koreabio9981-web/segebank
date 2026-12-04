@@ -4,7 +4,7 @@
 NFT(박막 순환식) 양액 관리(순환펌프 감시·원수 자동 보충·EC/pH 보정·수온 관리), InfluxDB 저장, Grafana 대시보드.
 기본 설정값은 **상추(엽채류) 예시**입니다.
 
-![대시보드](docs/dashboard.png)
+![장비 제어 시뮬레이션](docs/equipment_48h.png)
 
 ## 1. 구조
 
@@ -24,6 +24,8 @@ NFT(박막 순환식) 양액 관리(순환펌프 감시·원수 자동 보충·E
 | `app/nutrient.py` | NFT 순환·보충·수온 관리, EC 우선 → pH 보정, 교반 대기, 시간당 투입 제한 |
 | `app/recipe.py` | 양액 조성 계산: 목표 이온 → 비료 g/1,000 L, A/B 원액 kg, 이온 균형, 예상 EC |
 | `app/settings_store.py` · `settings_api.py` | 설정 화면(작업장·작물·양액 조성) 저장·API, 제어기 자동 반영 |
+| `app/greenhouse_sim.py` · `simulate.py` | 온실·양액 시뮬레이션 모델, 고속/실시간 시뮬레이션 실행 |
+| `grafana/make_sim_dashboard.py` | '장비 제어 시뮬레이션' 대시보드 생성기 |
 | `app/drivers.py` | `SimDriver`(장비 없이 시험), `ModbusDriver`(RTU/TCP) |
 | `config/config.yaml` | 설정값·레지스터 지도 — **작물·장비에 맞게 수정** |
 | `grafana/` | 데이터 소스·대시보드 자동 등록 |
@@ -34,7 +36,7 @@ NFT(박막 순환식) 양액 관리(순환펌프 감시·원수 자동 보충·E
 |---|---|---|
 | 난방 | 온도 ≤ heat_on, 결로 위험(저온일 때) | 냉방과 동시 금지 |
 | 냉방 | 온도 ≥ cool_on | 난방 우선, 최소 정지 5분 |
-| 환기팬 | 온도 ≥ fan_on, HD ≤ hd_humid_on(과습), 결로 위험 | 포그 가습 중 과습 환기 중지 |
+| 환기팬 | 온도 ≥ fan_on, HD ≤ hd_humid_on(과습), 결로 위험 | 포그 가습 중 과습 환기 중지, 저온(난방 꺼짐 온도 미만)이면 제습 환기 대신 난방 |
 | 포그 | HD ≥ hd_fog_on (10초 분무/50초 휴지) | 결로 위험, 저온, 난방 중 |
 | 센서 이상 | 연속 3회 실패 | 안전 상태(팬 ON, 나머지 OFF) |
 
@@ -68,12 +70,47 @@ NFT는 펌프가 멈추면 뿌리가 빨리 마르므로, 제어기와 별도로
 - 설정이 잘못되면(예: 난방 꺼짐 ≥ 냉방 꺼짐) 저장이 거부되고, 제어기도 적용하지 않습니다.
 - `.env` 의 `SETTINGS_USER / SETTINGS_PASSWORD` 로 로그인을 요구합니다.
 
+## 2-3. 장비 제어 시뮬레이션 (Grafana '장비 제어 시뮬레이션' 대시보드)
+
+장비 없이 **실제 제어 로직**을 온실 모델에 연결해 장비가 어떻게 켜지고 꺼지는지 보여 줍니다.
+
+| 구성 | 내용 |
+|---|---|
+| 온실 모델 `app/greenhouse_sim.py` | 외기 온도·습도·일사(서늘한 날 ↔ 더운 날), 일사 열·열손실·환기·난방·냉방·포그, 작물 증산, 양액 흡수·보충·투입, 수온 |
+| 실행기 `app/simulate.py` | 지난 N시간을 고속 계산(48시간 ≈ 2초) → InfluxDB 기록, `--follow` 로 실시간 계속 |
+| 고장 시나리오 | 30시간째 15분간 순환 유량 저하(배관 막힘) → 긴급 알람 |
+| 대시보드 | 장비 ON/OFF 램프, 온도·습도와 설정값 점선, **장비별 동작 타임라인**, 탱크 수위·EC·투입 이벤트, 유량, 알람 |
+
+```bash
+docker compose up -d influxdb grafana
+docker compose stop controller
+docker compose --profile demo up -d simulator      # 48시간 고속 계산 후 실시간 계속
+# Grafana → SmartFarm → '장비 제어 시뮬레이션' (기간: 지난 48시간)
+
+# 또는 직접 실행
+INFLUX_URL=http://localhost:8086 INFLUX_TOKEN=... python -m app.simulate --hours 48 --follow
+```
+
+시뮬레이션에서 확인되는 동작 (48시간 기준):
+
+1. **밤:** 난방기 반복 가동으로 12~14℃ 유지. 과습 시 저온이면 환기 대신 난방으로 제습
+2. **오전:** 일사로 온도 상승 → 환기팬. 과습이면 제습 환기
+3. **낮:** 건조(HD ≥ 7) → 포그 10초 분무/50초 휴지. 더운 날 25℃ 초과 → 냉방기
+4. **양액:** 수위 60% → 원수 보충(만수위까지) → EC 하락 → 5분 교반 대기 → A/B 투입으로 EC 회복, pH 상승 시 산 투입
+5. **수온:** 새벽 저수온 → 양액 히터, 낮 고수온 → 칠러
+6. **고장:** 유량 3 L/min 미만 → 긴급 알람
+
+![5시간 확대: 보충 → EC 하락 → A/B 투입](docs/equipment_zoom.png)
+
+모델 계수는 400㎡ 비닐온실·상추 1,200주·양액 1,000L 정도를 가정해 제어 동작이 잘 보이도록 맞춘 값입니다.
+실제 온실 열수지 설계용이 아니며, 현장 데이터가 쌓이면 계수를 실측값으로 보정해야 합니다.
+
 ## 3. 실행
 
 ```bash
 # (1) 장비 없이 로직 시험
 pip install -r requirements.txt
-python -m pytest -q                       # 단위 시험 42개
+python -m pytest -q                       # 시험 49개 (48시간 시뮬레이션 회귀 시험 포함)
 python -m app.main --cycles 20            # 시뮬레이터 실행
 
 # (2) 전체 스택 (InfluxDB + Grafana + 제어기)

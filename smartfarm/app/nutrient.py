@@ -118,8 +118,11 @@ class NutrientController:
 
     def _refill(self, r: NutrientReading, now: float, cmd: NutrientCommand) -> bool:
         n = self.cfg["nft"]
-        if not r.refill_needed or r.tank_full:
-            if self._refill_since is not None:
+        refilling = self._refill_since is not None
+        # 저수위 플로트에서 시작 → 만수위 플로트에서 정지 (밸브 잦은 개폐 방지)
+        keep_going = refilling and n.get("refill_until_full", True)
+        if r.tank_full or (not r.refill_needed and not keep_going):
+            if refilling:
                 # 보충 끝 → 교반 시간 확보 후 투입
                 self._last_dose = now
                 cmd.reasons.append("원수 보충 완료 → 교반 대기")
