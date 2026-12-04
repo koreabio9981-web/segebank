@@ -9,6 +9,21 @@
 <link rel="stylesheet" href="assets/ios.css">
 <link rel="stylesheet" href="assets/trend.css">
 <script src="assets/icons.js" defer></script>
+<style>
+  .otab{display:none}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .mg{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:16px;background:rgba(47,107,255,.06);text-align:center;font-size:14px}
+  .mg:hover{background:rgba(47,107,255,.12)}
+  .mgi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2f6bff,#7c4dff);color:#fff}
+  .mgi .sgi{width:22px;height:22px}
+  @media (max-width:800px){
+    .otab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(60,60,67,.29);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+    .otab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8e8e93}
+    .otab a .sgi{width:22px;height:22px}
+    .otab a.on{color:#2f6bff;font-weight:700}
+    .main{padding-bottom:84px}
+  }
+</style>
 </head>
 <body>
 <script src="assets/common.js"></script>
@@ -341,7 +356,38 @@ function holidayCard(){
     <div class="bar"><select style="width:auto" onchange="HOLI_YEAR=this.value;rerender()">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select><input id="h_d" type="date" style="max-width:170px"><input id="h_n" placeholder="이름 (예: 임시공휴일)" style="max-width:200px"><button onclick="addHoliday()">추가</button></div>
     ${table([['날짜', r => r.d], ['요일', r => '일월화수목금토'[dateOf(r.d).getDay()]], ['이름', r => esc(r.n)], ['', r => `<button class="sm ghost" onclick="delHoliday('${r.d}')">삭제</button>`]], rows, '등록된 공휴일이 없습니다')}`);
 }
-sideApp({
+
+/* ===== 관리자 메뉴: 오피스와 같은 흐름(대시보드 → 매출 → 쇼핑몰 → 출금 → 수당 → 계보도 → 회원)으로 정리 + 전체 메뉴·하단 탭·언어 변환 (2026-12-04) ===== */
+if (!DB.lang) DB.lang = 'ko';
+const AEN = {'관리자 대시보드':'Dashboard','전체 주문 (매출)':'Orders (Sales)','쇼핑몰 상품':'Products','카테고리':'Categories','출금 승인 · 배치':'Withdrawals','수당 정산':'Bonus Settlement',
+  '추천 계보도':'Referral Tree','회원 관리':'Members','판매자 입점 승인':'Seller Approval','판매자 목록':'Sellers','판매자 정산':'Seller Settlement','파손 반품 보관':'Damaged Returns',
+  '판매 방식 설정':'Sales Mode','수당 규정 버전':'Bonus Rules','유료회원 설정':'Membership','포인트 관리':'Points','개인몰·분양몰 관리':'Shops','운영 설정':'Settings','공지 관리':'Notices','문의 관리':'Inquiries',
+  '전체 메뉴':'All Menus','언어 변환':'Language','로그아웃':'Sign Out','메뉴':'Menu','판매자':'Sellers','정책 · 설정':'Policy & Settings','게시판':'Board','기타':'More',
+  '대시보드':'Home','주문':'Orders','출금':'Withdraw','회원':'Members'};
+const atr = t => DB.lang === 'en' ? (AEN[t] || t) : t;
+const AICON = {dash:'layout-dashboard',orders:'shopping-bag',products:'package',categories:'tags',withdraw:'hand-coins',bonus:'calculator',tree:'network',members:'users',sellerApprove:'badge-check',sellers:'store',settle:'banknote',damaged:'triangle-alert',salesmode:'sliders-horizontal',bonusplan:'file-text',membership:'crown',points:'coins',shops:'store',settings:'settings',notice:'megaphone',qna:'message-circle',menu:'layout-grid',lang:'globe',logout:'log-out'};
+function regroupAdmin(cfg){
+  const F = {}; cfg.menus.forEach(([, m]) => Object.assign(F, m));
+  const pk = (k, title) => [atr(title || F[k][0]), F[k][1]];
+  const G = [
+    ['메뉴', {dash: pk('dash'), orders: pk('orders', '전체 주문 (매출)'), products: pk('products', '쇼핑몰 상품'), categories: pk('categories'), withdraw: pk('withdraw'), bonus: pk('bonus'), tree: pk('tree'), members: pk('members')}],
+    ['판매자', {sellerApprove: pk('sellerApprove'), sellers: pk('sellers'), settle: pk('settle'), damaged: pk('damaged')}],
+    ['정책 · 설정', {salesmode: pk('salesmode'), bonusplan: pk('bonusplan'), membership: pk('membership'), points: pk('points'), shops: pk('shops', '개인몰·분양몰 관리'), settings: pk('settings')}],
+    ['게시판', {notice: pk('notice'), qna: pk('qna')}],
+  ];
+  const all = () => G.map(([g, m]) => card(atr(g), `<div class="mgrid">${Object.entries(m).map(([k, [t]]) => `<a href="#${k}" class="mg"><span class="mgi" data-k="${k}"></span><b>${esc(t)}</b></a>`).join('')}</div>`)).join('')
+    + `<p class="help">관리자 메뉴는 회원 오피스와 같은 흐름(매출 → 쇼핑몰 → 출금 → 수당 → 계보도 → 회원)으로 정리했습니다. 휴대폰에서는 조회 위주로 쓰고, 승인·확정 같은 중요한 처리는 PC를 권장합니다.</p>`;
+  G.push(['기타', {
+    menu: [atr('전체 메뉴'), all],
+    lang: [atr('언어 변환'), () => card(atr('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangA('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangA('en')"> English</label></div><p class="help">시안에서는 메뉴·제목·하단 탭만 바뀝니다. 회원 오피스와 같은 설정을 씁니다.</p>`)],
+    logout: [atr('로그아웃'), () => { setTimeout(() => location.href = 'index.html', 500); return card(atr('로그아웃'), '<p>관리자 로그아웃했습니다. 처음 화면으로 이동합니다…</p>'); }],
+  }]);
+  cfg.menus = G.map(([g, m]) => [atr(g), m]);
+  return cfg;
+}
+function setLangA(l){ DB.lang = l; save(); location.reload(); }
+
+sideApp(regroupAdmin({
   brand: '관리자',
   role: adminRole,
   menus: [
@@ -435,7 +481,17 @@ sideApp({
         + `<button onclick="saveSettings()">설정 저장</button>`; }],
     }],
   ],
-});
+}));
+
+/* 휴대폰 하단 탭 (대시보드 · 주문 · 출금 · 메뉴 · 회원) */
+(function(){
+  const tabs = [['dash','layout-dashboard','대시보드'],['orders','shopping-bag','주문'],['withdraw','hand-coins','출금'],['menu','layout-grid','메뉴'],['members','users','회원']];
+  const nav = document.createElement('nav'); nav.className = 'otab'; nav.setAttribute('aria-label', '하단 메뉴');
+  const draw = () => { const k = location.hash.slice(1) || 'dash'; nav.innerHTML = tabs.map(([h, i, t]) => `<a href="#${h}" class="${k === h ? 'on' : ''}">${window.ic ? ic(i) : ''}<span>${esc(atr(t))}</span></a>`).join('');
+    document.querySelectorAll('.mgi[data-k]').forEach(el => { if (!el.innerHTML && window.ic) el.innerHTML = ic(AICON[el.dataset.k] || 'circle'); }); };
+  document.body.appendChild(nav); draw(); window.addEventListener('hashchange', () => setTimeout(draw, 30)); window.addEventListener('load', draw);
+})();
+
 
 function addCat(){ const v = document.getElementById('newcat').value.trim(); if (!v) return; if (DB.categories.includes(v)) return toast('이미 있습니다'); DB.categories.push(v); save(); rerender(); }
 function wd(no, st){ DB.withdrawals.find(w => w.no === no).st = st; save(); toast(st === '지급완료' ? '지급 처리했습니다' : '반려했습니다'); rerender(); }
