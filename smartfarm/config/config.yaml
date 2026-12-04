@@ -1,0 +1,73 @@
+# 스마트팜 제어 설정 (기본값: 토마토 수경재배 예시 — 작물·생육 단계에 맞게 조정하세요)
+zone: zone1
+driver: sim          # sim(시뮬레이터) | modbus(실제 장비)
+interval_sec: 5      # 제어 주기(초)
+sim_speed: 60        # 시뮬레이터 배속
+
+climate:
+  sensor_stale_cycles: 3     # 연속 N회 읽기 실패 시 안전 상태
+  setpoints:
+    heat_on: 15.0            # 이하이면 난방 ON (℃)
+    heat_off: 17.0           # 이상이면 난방 OFF
+    fan_on: 26.0             # 이상이면 환기팬 ON
+    fan_off: 24.0
+    cool_on: 30.0            # 이상이면 냉방 ON
+    cool_off: 27.0
+    hd_fog_on: 8.0           # HD(g/m³) 이상이면 건조 → 포그 ON
+    hd_fog_off: 5.0
+    hd_humid_on: 2.0         # HD 이하이면 과습 → 환기 ON
+    hd_humid_off: 3.5
+    dew_margin: 2.0          # 온도-이슬점 차가 이보다 작으면 결로 위험
+    fog_min_temp: 18.0       # 이 온도 미만에서는 포그 금지
+  timing:
+    fan_min_on: 60           # 초
+    fan_min_off: 60
+    hvac_min_on: 300         # 냉난방기 압축기 보호
+    hvac_min_off: 300
+    fog_on_sec: 10           # 포그 분무 주기
+    fog_off_sec: 50
+  safe_state:                # 센서 이상 시 출력
+    fan: true
+    cooler: false
+    heater: false
+    fog: false
+  alarms:
+    temp_high: 35.0
+    temp_low: 8.0
+
+nutrient:
+  interval_sec: 60
+  ec_target: 2.5             # dS/m
+  ec_band: 0.15              # 허용 범위(±)
+  ec_alarm_band: 0.5
+  ph_target: 5.8
+  ph_band: 0.2
+  ph_alarm_band: 0.6
+  ec_dose_sec: 3             # 1회 원액 펌프 동작 시간
+  ph_dose_sec: 1
+  mix_wait_sec: 300          # 투입 후 교반 대기
+  max_doses_per_hour: 8
+
+# driver: modbus 일 때 사용 — 실제 장비 사양서의 레지스터 번호로 바꾸세요
+modbus:
+  mode: rtu                  # rtu | tcp
+  port: /dev/ttyUSB0
+  baudrate: 9600
+  parity: N
+  host: 192.168.0.50
+  tcp_port: 502
+  temp:       {unit: 1, address: 1, scale: 0.1}
+  rh:         {unit: 1, address: 0, scale: 0.1}
+  ec:         {unit: 2, address: 0, scale: 0.01}
+  ph:         {unit: 2, address: 1, scale: 0.01}
+  water_temp: {unit: 2, address: 2, scale: 0.1}
+  level:      {unit: 2, address: 3, scale: 1}
+  relays:
+    fan:       {unit: 10, coil: 0}
+    cooler:    {unit: 10, coil: 1}
+    heater:    {unit: 10, coil: 2}
+    fog:       {unit: 10, coil: 3}
+    pump_a:    {unit: 10, coil: 4}
+    pump_b:    {unit: 10, coil: 5}
+    pump_acid: {unit: 10, coil: 6}
+    pump_base: {unit: 10, coil: 7}
