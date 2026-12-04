@@ -182,18 +182,14 @@ CREATE TABLE carts (
 );
 CREATE TABLE orders (
   id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
-  order_no VARCHAR(20) NOT NULL, buyer_id BIGINT REFERENCES users(id),
-  -- 비회원 주문(2026-12 B10): 조회는 주문번호 + 전화번호 + 조회 비밀번호(숫자 4~6자리). 전화번호 원문은 알림 발송용으로만 암호화 보관
-  guest_name TEXT, guest_phone_hash CHAR(64),      -- HMAC-SHA256(숫자만 남긴 전화번호, 서버 비밀값)
-  guest_phone_enc BYTEA, guest_pin_hash TEXT,      -- 전화번호 암호문(KMS) · 조회 비밀번호 argon2id
-  guest_lookup_fails SMALLINT NOT NULL DEFAULT 0, guest_locked_until TIMESTAMPTZ,  -- 조회 5회 실패 시 30분 잠금
+  order_no VARCHAR(20) NOT NULL,
+  buyer_id BIGINT NOT NULL REFERENCES users(id),   -- 회원만 주문(비회원 거래 불가, 2026-12-04 결정 — 비회원 주문 컬럼 삭제)
   storefront_id BIGINT REFERENCES storefronts(id),-- 어느 분양몰에서 팔렸나
-  ref_member_id BIGINT REFERENCES members(user_id),-- 실적 귀속: 비회원·소비자 구매는 개인몰 주인 PV로 귀속(기준서 v0.3.1)
+  ref_member_id BIGINT REFERENCES members(user_id),-- 실적 귀속: 소비자 구매는 개인몰 주인 PV로 귀속(기준서 v0.3.1, 비회원 거래 불가로 재검토 필요)
   items_total BIGINT NOT NULL, ship_total BIGINT NOT NULL, paid_cash BIGINT NOT NULL DEFAULT 0, paid_points BIGINT NOT NULL DEFAULT 0,
   paid_bonus_points BIGINT NOT NULL DEFAULT 0,      -- 수당 포인트 결제액(원천징수 별도 기록)
   receiver JSONB NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','PAID','PARTIAL','CANCELLED')),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (tenant_id, order_no),
-  CHECK (buyer_id IS NOT NULL OR (guest_name IS NOT NULL AND guest_phone_hash IS NOT NULL AND guest_pin_hash IS NOT NULL))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (tenant_id, order_no)
 );
 CREATE TABLE order_items (
   id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id),
@@ -431,7 +427,7 @@ CREATE TABLE order_item_returns (
   status VARCHAR(12) NOT NULL DEFAULT 'REQUESTED'
     CHECK (status IN ('REQUESTED','APPROVED','REJECTED','COLLECTING','COMPLETED','WITHDRAWN')),
         -- 요청 → 승인(반품은 회수 중) → 완료(환불 refunds 생성) ; 요청 → 거절(사유 필수) ; 요청 → 구매자 철회
-  requested_by BIGINT REFERENCES users(id),         -- NULL = 비회원 주문
+  requested_by BIGINT NOT NULL REFERENCES users(id), -- 요청한 회원(비회원 거래 불가)
   requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   decided_by BIGINT REFERENCES users(id), decided_at TIMESTAMPTZ, reject_reason TEXT,
   pickup_courier VARCHAR(20), pickup_tracking_no VARCHAR(40),

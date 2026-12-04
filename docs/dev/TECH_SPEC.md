@@ -75,7 +75,7 @@ segebank/
 | consent | 약관 버전, 동의 이력 | terms_versions, consents | P0 |
 | audit | 관리자 작업 기록 | audit_logs | P0 |
 | catalog | 카테고리, 상품, 옵션, 이미지, 판매 방식 | categories, products, product_* | P1 |
-| order | 장바구니, 주문(비회원 포함), 주문상품 상태, 취소·반품 요청, 찜, 배송지 | carts, orders, order_items, order_item_returns, wishlists, member_addresses | P1 |
+| order | 장바구니, 주문(회원만 — 비회원 거래 불가, 2026-12-04), 주문상품 상태, 취소·반품 요청, 찜, 배송지 | carts, orders, order_items, order_item_returns, wishlists, member_addresses | P1 |
 | payment | PG 결제·취소·부분취소 | payments, refunds | P1 |
 | member | 회원, 판매원 등록, **추천인(referrer)·후원인(placement)** 지정, 직급·자격 이력 | members, rank_history | P1 |
 | seller | 입점 신청·심사, 판매자 정보 | sellers, seller_documents | P2 |
@@ -112,7 +112,7 @@ segebank/
    - 코드와 화면에서 'sponsor'라는 말은 쓰지 않습니다.
 7. **PV**는 `공급가(부가세 제외, 할인 후 실결제) × pv_ratio(0.70)`로 시스템이 계산합니다. 판매자는 PV를 입력할 수 없습니다(일괄 등록 양식의 PV 열 삭제). 관리자 예외는 `pv_override`로 표시하고 감사 기록을 남깁니다.
 8. **수당 포인트 결제**: 출금 가능 잔액으로 회사 공급 상품 결제 가능. 결제액 + 원천징수 3.3%를 `earnings_ledger`에 SPEND·WITHHOLDING으로 기록하고, 반품 시 SPEND_REFUND로 되돌립니다(원천징수 정정 포함).
-9. **비회원·소비자 구매**는 `orders.ref_member_id`(개인몰 주인)의 PV로 귀속됩니다. 귀속 규칙은 기준서 v0.3.1을 따릅니다.
+9. **소비자 구매**는 `orders.ref_member_id`(개인몰 주인)의 PV로 귀속됩니다. 귀속 규칙은 기준서 v0.3.1을 따릅니다. ⚠ 비회원 거래 불가(2026-12-04 결정)로 개인몰 손님도 가입해야 구매할 수 있어, 기준서의 "비회원 소비자 구매 PV" 귀속 규칙은 다시 정해야 합니다(확인 필요).
 5. 원장 표(`point_tx`, `earnings_ledger`)는 **추가만** 합니다. 수정·삭제는 하지 않고, 정정할 때는 반대 금액 행을 추가합니다.
 6. 개인정보 중 주민등록번호와 계좌번호는 애플리케이션에서 암호화합니다(AWS KMS 데이터 키, AES-256-GCM). `*_enc BYTEA`에 저장합니다.
 
@@ -146,7 +146,7 @@ segebank/
 | 인증 | `POST /api/auth/login` · `/logout` · `/identity/verify`(본인확인 콜백) | 공개 |
 | 동의 | `GET /api/terms/current` · `POST /api/consents` | 로그인 |
 | 상품 | `GET /api/products` · `/products/:id` · `/categories` | 공개 |
-| 장바구니·주문 | `GET/POST/PATCH /api/cart` · `POST /api/orders` · `POST /api/orders/:id/cancel` · `POST /api/order-items/:id/confirm` · `/return` | 회원(비회원 주문은 주문번호+전화) |
+| 장바구니·주문 | `GET/POST/PATCH /api/cart` · `POST /api/orders` · `POST /api/orders/:id/cancel` · `POST /api/order-items/:id/confirm` · `/return` | 회원 (비회원 거래 불가, 2026-12-04) |
 | 결제 | `POST /api/payments/prepare` · `/confirm` · `POST /api/payments/webhook` | 회원 · PG 서명 |
 | 회원 | `GET/PATCH /api/me` · `POST /api/distributor/register` · `GET /api/distributor/card` | 회원 |
 | 오피스 | `GET /api/office/summary` · `/sales` · `/bonuses?type=&from=&to=` · `/tree/sponsor?root=&depth=` · `/tree/binary?root=&depth=` · `/binary/volume` · `/rank` | 판매원 |
@@ -158,7 +158,7 @@ segebank/
 | 가입·계정 (2026-12 추가) | `GET /api/signup/check-id?id=`(아이디 중복) · `GET /api/referrals/:code`(추천 코드 → 추천인 이름 가림 표시) · `POST /api/signup/consents` · `POST /api/signup/account` · `POST /api/signup/complete` · `POST /api/auth/phone/send`(인증 문자) · `POST /api/auth/find-id`(본인확인 → 가린 아이디) · `POST /api/auth/password/reset`(본인확인 → 새 비밀번호) | 공개(요청 횟수 제한) |
 | 내 계정 (2026-12 추가) | `POST /api/me/password`(현재 비밀번호 확인 후 변경, 다른 세션 로그아웃) · `POST /api/me/leave`(회원 탈퇴: 진행 중 주문·출금·환불 없을 때) · `POST /api/distributor/leave`(판매원 탈퇴, 회원은 유지) | 회원(재인증) |
 | 마이페이지 (2026-12 추가) | `GET /api/me/orders?status=&cursor=` · `GET /api/orders/:orderNo`(주문 상세·공제번호) · `POST /api/order-items/:id/cancel-request` · `POST /api/order-items/:id/return-request`(사유·사진, 청약철회 7일) · `POST /api/order-item-returns/:id/withdraw`(요청 철회) · `GET /api/me/wishlist` · `POST/DELETE /api/me/wishlist/:productId` · `GET/POST /api/me/addresses` · `PATCH/DELETE /api/me/addresses/:id` · `GET /api/me/inquiries` · `POST /api/inquiries` · `DELETE /api/inquiries/:id`(답변 전만) · `GET /api/notices?audience=` · `GET /api/notices/:id` | 회원 |
-| 비회원 주문 (2026-12 추가) | `POST /api/guest/orders`(이름·전화·조회 비밀번호 + 주문 동의, `Idempotency-Key`) · `POST /api/guest/orders/lookup`(주문번호 + 전화번호 + 조회 비밀번호 → 10분짜리 조회 토큰, 5회 실패 30분 잠금) · `GET /api/guest/orders/:orderNo`(조회 토큰) · `POST /api/guest/orders/:orderNo/cancel`(발송 전) · `POST /api/guest/order-items/:id/return-request` | 공개(조회 토큰) |
+| ~~비회원 주문 (2026-12 추가)~~ | ~~`POST /api/guest/orders` · `/guest/orders/lookup` · `GET /api/guest/orders/:orderNo` · `/cancel` · `POST /api/guest/order-items/:id/return-request`~~ → **삭제: 비회원 거래 불가(2026-12-04 결정)**. 주문·조회·취소·반품은 위 회원 API만 | — |
 | 오피스 (2026-12 추가) | `GET /api/office/bonuses/daily?month=`(일별 정산) · `GET /api/office/bonuses/trueup?month=`(월말 확정) · `GET /api/office/team?gen=&rank=&status=&q=&sort=&cursor=`(마이팀, 이름 가림) · `GET /api/distributor/placement-check?parent=` · `GET /api/distributor/card?format=pdf` · `POST /api/withdrawals/:id/cancel`(REQUESTED·HELD만, 잔액 복원) · `GET /api/bonus-plans/public` | 판매원 |
 | 포인트 환불 (2026-12 추가) | `GET /api/points/refund/quote`(환불 예상액 계산) · `POST /api/points/refund`(요청 생성, 충전 포인트 잠금) · `GET /api/points/refund/latest`(진행 상태) · `POST /api/points/refund/:id/cancel`(REQUESTED만) | 회원(신청은 재인증) |
 | 개인몰 (2026-12 추가) | `PUT /api/storefronts/draft`(개설 중 임시 저장) · `GET /api/storefronts/me` · `GET /api/storefronts/me/stats?period=today\|month&month=`(방문·주문·PV) · `GET /api/storefronts/me/orders?month=&cursor=` · `GET /api/storefronts/:slug/public`(손님 화면) | 판매원(public은 공개) |
@@ -179,13 +179,15 @@ segebank/
 
 | 기능 | 비회원 | 회원 | 판매원 | 판매자 | 관리자 | 최고관리자 |
 |---|---|---|---|---|---|---|
-| 상품 보기·구매 | ✔(비회원 주문) | ✔ | ✔ | ✔ | — | — |
+| 상품 보기·구매 | 보기만(구매 불가) | ✔ | ✔ | ✔ | — | — |
 | 오피스·개인몰 | | | ✔ | | 조회 | 조회 |
 | 판매자센터 | | | | ✔(승인 후) | 조회 | 조회 |
 | 판매자 승인·정지 | | | | | ✔ | ✔ |
 | 수당 확정·지급 배치 승인 | | | | | ✔(**항상 2인**) | ✔(2인 중 1명으로만, **단독 승인 불가**) |
 | 잠금 해제(모드 2 등) | | | | | | ✔(+의견서) |
 | 수당 규정 변경 | | | | | 작성 | 승인·통지(적용일은 **통지일 + 3개월 이후**만 저장 가능) |
+
+비회원 거래 불가(2026-12-04): 비회원은 상품 보기·검색·장바구니 담기까지만 할 수 있고, 주문·결제·주문 조회·취소·반품은 로그인한 회원만 합니다. 비회원 주문 API와 "주문번호 + 전화번호" 조회는 없습니다.
 
 2026-11-29 결정: 수당 확정·지급 배치 승인은 최고관리자를 포함해 누구도 단독으로 할 수 없습니다(요청자와 다른 관리자 2인이 승인, 서버에서 같은 계정 2회 승인 거부). 수당 규정 변경은 관리자가 작성하고 최고관리자가 승인·통지하며, 적용일이 통지일 + 3개월보다 빠르면 저장을 거부합니다(기준서 제17조).
 

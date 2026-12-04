@@ -68,7 +68,29 @@ const SEED = {
     {t:'김치 배송일 문의',who:'park7',to:'S001',d:'2026-11-24',st:'답변대기',a:''},
     {t:'배송지 변경 요청',who:'kim01',to:'S002',d:'2026-11-21',st:'답변완료',a:'변경 처리했습니다.'},
   ],
+  /* 파손 반품 보관 (2026-12-04 결정 C): 파손된 반품은 다시 팔지 않고 회사가 보관 → 판매자별로 모아서 반송 */
+  damagedReturns: [
+    {id:'DR-0002',orderNo:'O-26111812',productNo:202,seller:'S002',qty:1,reason:'포장 찢어짐 · 내용물 샘',date:'2026-11-28',st:'보관중'},
+    {id:'DR-0001',orderNo:'O-26110411',productNo:101,seller:'S001',qty:1,reason:'용기 깨짐',date:'2026-11-06',st:'반송완료',returnedAt:'2026-11-13',returnTrack:'CJ대한통운 601200001111'},
+  ],
 };
+
+/* ===== 대한민국 공휴일 (2026·2027, 대체공휴일 포함) =====
+   발송 기한(결제일 + 영업일 3일, 주말·공휴일 제외) 계산에 씁니다. 2026-12-04 결정 B.
+   ※ 공휴일 목록은 매년 관리자 확인 필요 (임시공휴일·선거일·법 개정 반영). 관리자 › 운영 설정에서 추가·삭제 */
+const HOLIDAYS_DEFAULT = [
+  ['2026-01-01','신정'], ['2026-02-16','설날 연휴'], ['2026-02-17','설날'], ['2026-02-18','설날 연휴'],
+  ['2026-03-01','삼일절'], ['2026-03-02','삼일절 대체공휴일'], ['2026-05-05','어린이날'], ['2026-05-24','부처님오신날'], ['2026-05-25','부처님오신날 대체공휴일'],
+  ['2026-06-03','제9회 전국동시지방선거'], ['2026-06-06','현충일'], ['2026-08-15','광복절'], ['2026-08-17','광복절 대체공휴일'],
+  ['2026-09-24','추석 연휴'], ['2026-09-25','추석'], ['2026-09-26','추석 연휴'], ['2026-10-03','개천절'], ['2026-10-05','개천절 대체공휴일'], ['2026-10-09','한글날'], ['2026-12-25','성탄절'],
+  ['2027-01-01','신정'], ['2027-02-06','설날 연휴'], ['2027-02-07','설날'], ['2027-02-08','설날 연휴'], ['2027-02-09','설날 대체공휴일'],
+  ['2027-03-01','삼일절'], ['2027-05-05','어린이날'], ['2027-05-13','부처님오신날'], ['2027-06-06','현충일'], ['2027-08-15','광복절'], ['2027-08-16','광복절 대체공휴일'],
+  ['2027-09-14','추석 연휴'], ['2027-09-15','추석'], ['2027-09-16','추석 연휴'], ['2027-10-03','개천절'], ['2027-10-04','개천절 대체공휴일'], ['2027-10-09','한글날'], ['2027-10-11','한글날 대체공휴일'],
+  ['2027-12-25','성탄절'], ['2027-12-27','성탄절 대체공휴일'],
+].map(([d, n]) => ({d, n}));
+/* 운영 설정 기본값. priceCap = 상품 1개 판매가 상한(원, 부가세 포함) — 관리자 지정, 기본 200만 원 (2026-12-04 결정 A) */
+const SETTINGS_DEFAULT = {commission:12, wFee:3.3, wMin:10000, approve:'수동 승인', productReview:'바로 판매', priceCap:2000000};
+SEED.settings = Object.assign({}, SETTINGS_DEFAULT, {holidays: HOLIDAYS_DEFAULT.map(h => ({...h}))});
 
 /* PV = 공급가(판매가 ÷ 1.1, 부가세 제외) × 70% (기준서 v1.0 제2조, 시스템 자동 계산) */
 /* 판매 방식(관리자 설정): 그린푸드 = 위탁, 헬스플러스 = 직매입, 미네랄 워터 = 중개(오픈마켓) 예시 */
@@ -92,6 +114,11 @@ const DB = (() => {
   if (!data) data = JSON.parse(JSON.stringify(SEED));
   /* 예전에 저장된 데모 데이터에도 기본 상품 사진을 채움 (직접 올린 사진은 그대로 둠) */
   (data.products || []).forEach(p => { const s = SEED.products.find(x => x.no === p.no); if (s && s.img && !p.img) p.img = s.img; });
+  /* 예전에 저장된 데이터 보완: 운영 설정(판매가 상한·공휴일), 파손 반품 보관 목록 */
+  data.settings = Object.assign({}, SETTINGS_DEFAULT, data.settings || {});
+  if (!(+data.settings.priceCap > 0)) data.settings.priceCap = SETTINGS_DEFAULT.priceCap;
+  if (!Array.isArray(data.settings.holidays)) data.settings.holidays = HOLIDAYS_DEFAULT.map(h => ({...h}));
+  if (!Array.isArray(data.damagedReturns)) data.damagedReturns = JSON.parse(JSON.stringify(SEED.damagedReturns));
   return data;
 })();
 function save(){
@@ -171,6 +198,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 const productBy = no => DB.products.find(p => p.no === no);
 const sellerBy = id => DB.sellers.find(s => s.id === id);
 const orderTotal = o => o.items.reduce((s, [no, q]) => s + (productBy(no)?.price || 0) * q, 0);
+/* 판매가 상한 (관리자 지정 값, 운영 설정 ADM-19) */
+const priceCap = () => +(DB.settings && DB.settings.priceCap) || SETTINGS_DEFAULT.priceCap;
+
+/* ===== 영업일 계산 (주말 + 공휴일 제외) =====
+   날짜는 'YYYY-MM-DD' 문자열 또는 Date. 결과는 'YYYY-MM-DD' */
+const ymdOf = d => typeof d === 'string' ? d.slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dateOf = v => { if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate()); const [y, m, d] = String(v).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const holidayList = () => (DB.settings && Array.isArray(DB.settings.holidays) ? DB.settings.holidays : HOLIDAYS_DEFAULT).slice().sort((a, b) => a.d < b.d ? -1 : 1);
+const holidayOf = v => holidayList().find(h => h.d === ymdOf(v));
+function isBizDay(v){ const t = dateOf(v); return t.getDay() !== 0 && t.getDay() !== 6 && !holidayOf(t); }
+function addBizDays(v, n){ const t = dateOf(v); while (n > 0) { t.setDate(t.getDate() + 1); if (isBizDay(t)) n--; } return ymdOf(t); }
+/* 시작일 다음 날 ~ 끝 날 사이의 평일 공휴일 (발송 기한 옆 "공휴일 제외" 안내용) */
+function holidaysBetween(from, to){ const a = ymdOf(from), b = ymdOf(to); return holidayList().filter(h => h.d > a && h.d <= b && ![0, 6].includes(dateOf(h.d).getDay())); }
+
 const orderTitle = o => { const p = productBy(o.items[0][0]); return (p ? p.name : '상품') + (o.items.length > 1 ? ` 외 ${o.items.length - 1}건` : ''); };
 
 const BADGE = {
@@ -179,6 +220,7 @@ const BADGE = {
   결제완료:'n',배송중:'n',취소요청:'warn',반품요청:'warn',취소완료:'g',반품완료:'g',취소:'g',
   정지:'bad',반려:'bad',품절:'bad',판매중지:'bad',오류:'bad',
   숨김:'g',취소:'g',
+  보관중:'warn',반송완료:'g',
 };
 const badge = s => `<span class="b ${BADGE[s] || 'n'}">${esc(s)}</span>`;
 const table = (cols, rows, emptyMsg = '내역이 없습니다') => !rows.length ? `<div class="empty">${emptyMsg}</div>` :
