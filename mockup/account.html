@@ -74,6 +74,7 @@
     <div id="list"></div>
     <div class="rules"><b>확정 규칙 (설계서 기준)</b><br>
       ① 추천 링크 <b>/r/kim01</b>로 들어오면 추천인이 자동 입력되고 바꿀 수 없음<br>
+      ①-1 <b>비회원 거래 불가</b>: 구매는 회원만. 개인몰·추천 링크에서는 <b>간편 가입(소비자 회원)</b> 가능: 휴대폰 본인인증만, 아이디·비밀번호 없음, 판매원 아님, 추천인 = 개인몰 주인 자동·변경 불가. 소비자 회원 구매 PV는 개인몰 주인 본인 구매 PV (2026-12-04 결정)<br>
       ② 판매원 등록은 <b>무료</b>(운영 모드 1). 포인트 충전은 선택<br>
       ③ 150만 원 결제 → 충전 포인트 1,500,000P(1P=1원). <b>충전만으로는 PV·수당 없음</b>, 포인트로 산 상품이 구매 확정될 때 PV 발생<br>
       ④ 충전 포인트: 5년, 환불 가능 / 보너스 포인트: 환불 불가, 지급한 달 말일 소멸<br>
@@ -89,6 +90,7 @@
 <script>
 if (!DB.acc) DB.acc = {agree:{tos:false, priv:false, mlm:false, mkt:false}, phone:'', verified:false, id:'', pay:'card', amount:1500000, charged:false, refund:false};
 const A = DB.acc;
+if (!A.sAgree) Object.assign(A, {sAgree:{tos:false, priv:false, mkt:false}, sPhone:'', sVerified:false});  // 간편 가입(소비자 회원) 상태
 const CFG = {amount:1500000, bonusRate:5, discount:10, expireYears:5};  // 관리자 설정값 (시안). bonusRate 기본값은 0%, 5%는 설정 예시
 const pt = n => n.toLocaleString() + 'P';
 function resetAcc(){ delete DB.acc; save(); location.hash = ''; location.reload(); }
@@ -103,6 +105,8 @@ const V = {
     <div class="field"><label>비밀번호</label><input type="password" placeholder="비밀번호"></div>
     <label class="chk" style="border:0"><input type="checkbox" checked><span>로그인 상태 유지</span></label>
     <button style="width:100%;padding:13px;margin-top:6px" onclick="toast('시안: 로그인 완료');location.hash='installHint'">로그인</button>
+    <button class="ghost" style="width:100%;padding:13px;margin-top:8px" onclick="toast('시안: 휴대폰 본인인증 후 로그인 완료');location.hash='installHint'">📱 휴대폰 인증으로 로그인</button>
+    <p class="sub center" style="margin-top:6px">간편 가입(소비자 회원)은 아이디 없이 휴대폰 인증으로 로그인합니다. (2026-12-04 결정)</p>
     <div class="links"><a href="#find">아이디·비밀번호 찾기</a><span>|</span><a href="#ref">회원가입</a></div>
     <div class="sns"><button class="ghost">카카오로 시작하기 (2단계)</button><button class="ghost">네이버로 시작하기 (2단계)</button></div>
     <p class="sub center" style="margin-top:14px">간편 로그인도 가입할 때 휴대폰 본인인증은 한 번 필요합니다.</p>`, () => ''],
@@ -118,9 +122,13 @@ const V = {
     <h2 class="center" style="font-size:20px">김*수님이 소개뱅크에<br>초대했어요</h2>
     <p class="center sub" style="margin:8px 0 18px">가입하면 김*수님이 추천인으로 자동 연결됩니다.</p>
     ${refBox()}
-    <div class="box" style="margin-top:12px"><h3>가입하면</h3><div class="kv"><span>몰 이용</span><b>바로 가능</b></div><div class="kv"><span>판매원 등록</span><b>무료 · 선택</b></div><div class="kv"><span>포인트 충전</span><b>선택</b></div></div>
+    <div class="box" style="margin-top:12px"><h3>가입 방법 고르기</h3>
+      <div class="kv"><span>간편 가입 (소비자 회원)</span><b>휴대폰 인증만 · 쇼핑용</b></div>
+      <div class="kv"><span>일반 회원가입</span><b>아이디 생성 · 판매원 등록 가능</b></div>
+      <div class="kv"><span>포인트 충전</span><b>선택</b></div></div>
+    <div class="notice-box" style="font-size:12px">구매는 회원만 할 수 있어요(비회원 주문 없음). 간편 가입은 아이디·비밀번호 없이 휴대폰 본인인증만으로 1분이면 끝나고, 다음 로그인도 휴대폰 인증으로 합니다. 판매원은 아니며, 나중에 오피스에서 판매원으로 등록할 수 있어요. (2026-12-04 결정)</div>
     <p class="sub">이 안내에는 수익·소득 금액을 표시하지 않습니다(방문판매법 표시 기준).</p>`,
-    () => `<a class="btn" href="#terms">회원가입 시작</a>`],
+    () => `<a class="btn" href="#simple">간편 가입 (휴대폰 인증만, 쇼핑용)</a><a class="btn ghost" style="margin-top:8px" href="#terms">일반 회원가입 (판매원 등록 가능)</a>`],
   terms: ['회원가입', 'ACC-04', '① 약관 동의', '회원가입', () => prog(1) + `
     <div class="box">
       <label class="chk all"><input type="checkbox" ${Object.values(A.agree).every(Boolean) ? 'checked' : ''} onchange="agreeAll(this.checked)"><span>전체 동의</span></label>
@@ -161,6 +169,26 @@ const V = {
     <div class="box"><h3>포인트 충전 (선택)</h3><p class="sub">충전하지 않아도 쇼핑과 판매원 활동을 모두 할 수 있어요.</p>
       <a class="btn ghost" style="width:100%;text-align:center;margin-top:10px" href="#member">유료회원 안내 보기</a></div>`,
     () => `<a class="btn" href="mall.html">쇼핑 시작하기</a>`],
+  simple: ['회원가입', 'ACC-18', '간편 가입 (소비자 회원)', '간편 가입', () => prog(1, 2) + `
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><h3>① 약관 동의</h3>
+      <label class="chk all"><input type="checkbox" ${Object.values(A.sAgree).every(Boolean) ? 'checked' : ''} onchange="sAgreeAll(this.checked)"><span>전체 동의</span></label>
+      ${[['tos', '(필수) 이용약관'], ['priv', '(필수) 개인정보 수집·이용'], ['mkt', '(선택) 혜택·이벤트 알림 받기']].map(([k, t]) => `<label class="chk"><input type="checkbox" ${A.sAgree[k] ? 'checked' : ''} onchange="A.sAgree.${k}=this.checked;save();draw()"><span>${t}</span><a href="#" onclick="toast('약관 전문: docs/terms 참고');return false">보기</a></label>`).join('')}
+      <p class="sub" style="margin-top:6px">다단계판매 안내 확인은 판매원으로 등록할 때 받습니다.</p></div>
+    <div class="box"><h3>② 휴대폰 본인인증</h3><p class="sub">아이디·비밀번호는 만들지 않아요. 다음 로그인도 이 휴대폰 인증으로 합니다. 한 사람당 한 계정만 가입됩니다.</p>
+      <div class="field" style="margin-top:10px"><label>통신사</label><select><option>SKT</option><option>KT</option><option>LG U+</option><option>알뜰폰</option></select></div>
+      <div class="field"><label>휴대폰 번호</label><input value="${A.sPhone}" placeholder="010-0000-0000" oninput="A.sPhone=this.value;save()"></div>
+      <button class="ghost" id="sVerify" style="width:100%" onclick="A.sVerified=true;save();draw();toast('시안: 인증되었습니다')">${A.sVerified ? '✔ 인증 완료' : '인증번호 받기'}</button>
+      ${A.sVerified ? `<div class="okbox">홍길동 · 1990-01-01 · 본인 확인이 끝났습니다.</div>` : ''}</div>
+    <p class="sub">만 19세 미만은 법정대리인 동의가 있어야 가입할 수 있습니다(약관 제4조③). 주민등록번호는 받지 않습니다.</p>`,
+    () => `<button id="sNext" onclick="next('simple')">가입 완료</button>`],
+  simpleDone: ['회원가입', 'ACC-19', '간편 가입 완료', '', () => prog(2, 2) + `
+    <div class="emoji">🎉</div><h2 class="center" style="font-size:20px">소비자 회원 가입이 끝났어요!</h2>
+    <p class="center sub" style="margin:6px 0 16px">이제 김*수님 쇼핑몰에서 바로 구매할 수 있어요.</p>
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><div class="kv"><span>회원 구분</span><b>소비자 회원 (판매원 아님)</b></div><div class="kv"><span>로그인</span><b>휴대폰 인증</b></div><div class="kv"><span>추천인</span><b>kim01 · 변경 불가</b></div></div>
+    <div class="okbox">판매원이 아니므로 수당은 없습니다. 판매원 활동을 원하면 나중에 <b>오피스 › 판매원 등록</b>에서 무료로 등록할 수 있어요(그때 아이디·비밀번호와 다단계판매 안내 확인을 추가로 받습니다).</div>`,
+    () => `<a class="btn" href="myshop.html#shop">쇼핑 계속하기</a>`],
   install: ['앱 설치·안내', 'ACC-09', '홈 화면 설치 방법', '홈 화면에 추가', () => `
     <div class="bar" style="margin-bottom:12px"><button class="sm">아이폰</button><button class="sm ghost">안드로이드</button></div>
     <div class="box"><h3>아이폰 (사파리)</h3><ol class="steps-i"><li>아래쪽 가운데 <b>공유 버튼(□↑)</b>을 누릅니다.</li><li>목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol></div>
@@ -226,6 +254,7 @@ const V = {
 };
 
 /* ===== 동작 ===== */
+function sAgreeAll(v){ Object.keys(A.sAgree).forEach(k => A.sAgree[k] = v); save(); draw(); }
 function agreeAll(v){ Object.keys(A.agree).forEach(k => A.agree[k] = v); save(); draw(); }
 function idMsg(){ const v = document.getElementById('uid').value.trim(); const el = document.getElementById('idMsg'); if (!v) { el.textContent = ''; return false; }
   let k = 'ok', m = '✔ 사용할 수 있는 아이디입니다';
@@ -235,6 +264,7 @@ function idMsg(){ const v = document.getElementById('uid').value.trim(); const e
 function next(from){
   if (from === 'terms'){ if (!(A.agree.tos && A.agree.priv && A.agree.mlm)) return toast('필수 약관에 동의해 주세요'); location.hash = 'verify'; }
   if (from === 'verify'){ if (!A.verified) return toast('본인인증을 해 주세요'); location.hash = 'account'; }
+  if (from === 'simple'){ if (!(A.sAgree.tos && A.sAgree.priv)) return toast('필수 약관에 동의해 주세요'); if (!A.sVerified) return toast('휴대폰 본인인증을 해 주세요'); location.hash = 'simpleDone'; }
   if (from === 'account'){ if (!idMsg()) return toast('아이디를 확인해 주세요'); location.hash = 'sponsor'; }
 }
 function draw(){

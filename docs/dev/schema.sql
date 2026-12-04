@@ -185,7 +185,7 @@ CREATE TABLE orders (
   order_no VARCHAR(20) NOT NULL,
   buyer_id BIGINT NOT NULL REFERENCES users(id),   -- 회원만 주문(비회원 거래 불가, 2026-12-04 결정 — 비회원 주문 컬럼 삭제)
   storefront_id BIGINT REFERENCES storefronts(id),-- 어느 분양몰에서 팔렸나
-  ref_member_id BIGINT REFERENCES members(user_id),-- 실적 귀속: 소비자 구매는 개인몰 주인 PV로 귀속(기준서 v0.3.1, 비회원 거래 불가로 재검토 필요)
+  ref_member_id BIGINT REFERENCES members(user_id),-- 실적 귀속: 개인몰을 통해 가입한 소비자 회원(판매원 아님)의 구매는 개인몰 주인 PV로 귀속 (기준서 v1.0 제3조③, 2026-12-04 개정)
   items_total BIGINT NOT NULL, ship_total BIGINT NOT NULL, paid_cash BIGINT NOT NULL DEFAULT 0, paid_points BIGINT NOT NULL DEFAULT 0,
   paid_bonus_points BIGINT NOT NULL DEFAULT 0,      -- 수당 포인트 결제액(원천징수 별도 기록)
   receiver JSONB NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','PAID','PARTIAL','CANCELLED')),

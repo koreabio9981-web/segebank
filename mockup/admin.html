@@ -370,7 +370,7 @@ sideApp({
     }],
     ['상품 · 주문', {
       products: ['전체 상품', () => card(`전체 상품 (${DB.products.length})`, `<div class="bar"><input placeholder="상품명 검색"><select><option>전체 판매자</option>${DB.sellers.filter(s => s.status === '승인').map(s => `<option>${esc(s.company)}</option>`).join('')}</select><select><option>전체 상태</option><option>판매중</option><option>품절</option><option>숨김</option><option>판매중지</option></select><button>검색</button></div>`
-        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['카테고리', r => r.cat], ['판매가', r => won(r.price), 'r'], ['PV', r => r.pv, 'r'], ['상태', r => badge(r.status)],
+        + table([['', r => thumb(r, 'sm')], ['번호', r => r.no], ['상품명', r => esc(r.name)], ['판매자', r => sellerName(r.seller)], ['카테고리', r => r.cat], ['판매가', r => r.price > priceCap() ? `<span style="color:var(--bad)">${won(r.price)}</span><br><span class="b bad">가격 상한 초과</span>` : won(r.price), 'r'], ['PV', r => r.pv, 'r'], ['상태', r => badge(r.status)],
           ['관리', r => `<button class="sm ${r.status === '판매중지' ? '' : 'bad'}" onclick="blockP(${r.no})">${r.status === '판매중지' ? '판매 재개' : '판매 중지'}</button>`]], DB.products))],
       categories: ['카테고리', () => card('카테고리 관리', `<div class="bar"><input id="newcat" placeholder="새 카테고리 이름"><button onclick="addCat()">추가</button></div>`
         + table([['순서', (r, i) => i + 1], ['이름', r => r], ['상품 수', r => DB.products.filter(p => p.cat === r).length, 'r']], DB.categories))],
