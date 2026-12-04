@@ -176,7 +176,7 @@ const orderTitle = o => { const p = productBy(o.items[0][0]); return (p ? p.name
 const BADGE = {
   정상:'ok',지급완료:'ok',승인:'ok',배송완료:'ok',구매확정:'ok',답변완료:'ok',판매중:'ok',
   대기:'warn',승인대기:'warn',정산예정:'warn',지급예정:'warn',이월:'g',보류:'bad',출금가능:'ok',정산대기:'warn',신청:'warn',출금완료:'ok',적립:'ok',예상:'n',가능:'ok',불가:'g',적용중:'ok',이력:'g',답변대기:'warn',배송준비:'warn',
-  결제완료:'n',배송중:'n',
+  결제완료:'n',배송중:'n',취소요청:'warn',반품요청:'warn',취소완료:'g',반품완료:'g',취소:'g',
   정지:'bad',반려:'bad',품절:'bad',판매중지:'bad',오류:'bad',
   숨김:'g',취소:'g',
 };

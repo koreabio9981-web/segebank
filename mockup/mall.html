@@ -133,7 +133,7 @@ const CO = {guest:false, ...MEMBER_ADDR, memo:'', pw:'', agree:false, pay:'신�
 const fmtPhone = v => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4); };
 const PHONE_RE = /^01[016789]-\d{3,4}-\d{4}$/;
 const fld = (key, label, attrs = '') => `<div class="field"><label>${label}</label><input data-k="${key}" value="${esc(CO[key])}" ${attrs} oninput="coInput(this)">${CO.err[key] ? `<div class="ferr">${CO.err[key]}</div>` : ''}</div>`;
-function coInput(el){ const k = el.dataset.k; if (k === 'phone') { el.value = fmtPhone(el.value); } if (k === 'pw') el.value = el.value.replace(/\D/g, '').slice(0, 4); CO[k] = el.value; }
+function coInput(el){ const k = el.dataset.k; if (k === 'phone') { el.value = fmtPhone(el.value); } if (k === 'pw') el.value = el.value.replace(/\D/g, '').slice(0, 4); CO[k] = el.value; if (CO.err[k]) { CO.err[k] = ''; const f = el.parentNode.querySelector('.ferr'); if (f) f.remove(); } }
 
 const R = {
   '': () => `<div class="banner"><h2>소개로 함께 크는 쇼핑</h2><p>회원 구매는 PV(실적 점수)로 쌓이고, 검증된 판매자가 직접 판매합니다.</p></div>

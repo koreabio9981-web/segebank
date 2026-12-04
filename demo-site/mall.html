@@ -30,6 +30,22 @@
   .ft{background:#2b2f38;color:#aab0bd;font-size:12px;padding:30px 0}
   .ft .wrap{min-height:0;padding:0 16px}
   @media (max-width:800px){.detail{grid-template-columns:1fr}.banner{padding:24px 20px}.plist{grid-template-columns:repeat(2,1fr)}}
+  /* 주문 상품(판매자별 묶음) · 주문 내역 카드 */
+  .og{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;min-width:0}
+  .og-h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:6px}
+  .oi{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+  .oi .thumb.sm{flex:none;width:48px;height:48px}
+  .oi-n{flex:1;min-width:0;overflow-wrap:anywhere}
+  .oi-r{text-align:right;white-space:nowrap;flex:none}
+  .og-f{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+  .oact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+  .agree{display:flex;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}
+  .agree input,.chk input{width:auto;flex:none;margin-top:3px}
+  .chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+  .ferr{color:var(--bad);font-size:13px;margin-top:6px}
+  .sum-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .sum-row b{white-space:nowrap}
+  .refund{background:#eef0f4;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="assets/ios.css">
 <link rel="stylesheet" href="assets/trend.css">
@@ -39,7 +55,7 @@
 <header class="hd"><div class="hd-in">
   <a class="brand" href="#">소개뱅크 <span>몰</span></a>
   <form class="search" onsubmit="event.preventDefault();location.hash='search/'+encodeURIComponent(this.q.value)"><input name="q" placeholder="상품을 검색하세요"><button>검색</button></form>
-  <div class="util"><a href="#mypage">마이페이지</a><a href="#cart">장바구니 <b id="cartN">0</b></a><a href="office.html">오피스</a><a href="seller.html">판매자 입점</a></div>
+  <div class="util"><a href="#mypage">마이페이지</a><a href="#cart">장바구니 <b id="cartN">0</b></a><a href="#guest">비회원 주문 조회</a><a href="office.html">오피스</a><a href="seller.html">판매자 입점</a></div>
 </div></header>
 <nav class="nav"><div class="nav-in" id="nav"></div></nav>
 <main class="wrap" id="view"></main>
@@ -49,12 +65,75 @@
 if (!DB.cart) DB.cart = [];
 if (!DB.wish) DB.wish = [205];
 const BUYER = 'kim01';
+const GUEST = 'GUEST'; /* 비회원 주문의 buyer 값 */
+Object.assign(BADGE, {반품요청:'warn', 반품완료:'g'});
 const visible = () => DB.products.filter(p => ['판매중', '품절'].includes(p.status) && sellerBy(p.seller)?.status === '승인');
 const disc = p => p.list > p.price ? Math.round((1 - p.price / p.list) * 100) : 0;
 const pcard = p => `<a class="pc" href="#p/${p.no}">${thumb(p)}<div class="nm">${esc(p.name)}</div><div class="pr">${disc(p) ? `<s>${won(p.list)}</s>` : ''}<b>${won(p.price)}</b>${disc(p) ? `<em>${disc(p)}%</em>` : ''}</div><div class="sl">${esc(sellerBy(p.seller).company)}${p.status === '품절' ? ' · <span style="color:var(--bad)">품절</span>' : ''}</div></a>`;
 const grid = ps => ps.length ? `<div class="plist">${ps.map(pcard).join('')}</div>` : '<div class="empty">상품이 없습니다</div>';
 const cartTotal = () => DB.cart.reduce((s, [no, q]) => s + productBy(no).price * q, 0);
-const shipFee = () => DB.cart.length ? (cartTotal() >= 50000 ? 0 : 3000) : 0;
+
+/* ===== 판매자별 묶음 · 배송비 (MOBILE_WEB 4-3: 판매자마다 배송비 따로) =====
+   묶음 기준 = 법적 판매자: 직매입·위탁 → 소개뱅크 한 묶음, 중개 → 입점 판매자마다 한 묶음.
+   묶음마다 배송비 3,000원, 그 묶음 상품 합계 50,000원 이상이면 무료. */
+const SOB = 'SOGAE';
+const SHIP_FEE = 3000, SHIP_FREE = 50000;
+const groupKey = p => modeOf(p) === 'MARKETPLACE' ? p.seller : SOB;
+function groupsOf(items){
+  const m = new Map();
+  items.forEach(([no, q]) => { const p = productBy(no); if (!p) return; const k = groupKey(p);
+    if (!m.has(k)) m.set(k, {key:k, mp:k !== SOB, items:[], sub:0});
+    const g = m.get(k); g.items.push([no, q]); g.sub += p.price * q; });
+  return [...m.values()].map(g => ({...g, ship: g.sub >= SHIP_FREE ? 0 : SHIP_FEE}));
+}
+const shipOf = items => groupsOf(items).reduce((s, g) => s + g.ship, 0);
+const shipFee = () => shipOf(DB.cart);
+const groupHead = g => g.mp
+  ? `<div class="og-h"><span class="b warn">중개 상품</span><b>판매자 ${sellerName(g.key)}</b></div><div class="help" style="margin-bottom:4px">소개뱅크는 통신판매중개자이며, 이 상품의 거래 책임은 판매자(${sellerName(g.key)})에게 있습니다.</div>`
+  : `<div class="og-h"><span class="b ok">소개뱅크 판매</span><b>판매자 (주)소개뱅크</b></div><div class="help" style="margin-bottom:4px">직매입·위탁 상품 · 교환·환불은 소개뱅크가 처리합니다.</div>`;
+const shipText = g => g.ship ? `${won(g.ship)} <span class="help">(${won(SHIP_FREE - g.sub)} 더 담으면 무료)</span>` : '무료';
+const supplyNote = p => modeOf(p) === 'MARKETPLACE' ? '' : ` · 공급 ${esc(sellerBy(p.seller)?.company || '')}`;
+const iline = (no, q, extra = '') => { const p = productBy(no); if (!p) return '';
+  return `<div class="oi">${thumb(p, 'sm')}<div class="oi-n"><a href="#p/${p.no}">${esc(p.name)}</a><div class="help">${won(p.price)} × ${q}개${supplyNote(p)}</div>${extra}</div><div class="oi-r"><b>${won(p.price * q)}</b></div></div>`; };
+const groupBox = (g, lineExtra) => `<div class="og">${groupHead(g)}${g.items.map(([no, q]) => iline(no, q, lineExtra ? lineExtra(no, q) : '')).join('')}
+  <div class="og-f"><span>상품 소계 <b>${won(g.sub)}</b></span><span>배송비 ${shipText(g)}</span></div></div>`;
+
+/* ===== 주문 상품별 상태 (예전 주문 {items:[[no,qty]], st} 그대로 읽음, 새 값은 order.itemSt = {no: 상태}) ===== */
+const STAGE = ['결제완료', '배송준비', '배송중', '배송완료', '구매확정'];
+const itemSt = (o, no) => (o.itemSt && o.itemSt[no]) || o.st;
+function deriveSt(o){
+  const sts = o.items.map(([no]) => itemSt(o, no));
+  const live = sts.filter(s => !['취소', '반품완료'].includes(s));
+  if (!live.length) return sts.every(s => s === '취소') ? '취소' : '반품완료';
+  if (live.includes('반품요청')) return '반품요청';
+  return STAGE[Math.min(...live.map(s => Math.max(0, STAGE.indexOf(s))))];
+}
+function setItemSt(o, no, st){
+  o.itemSt = Object.fromEntries(o.items.map(([n]) => [n, itemSt(o, n)])); /* 처음 바꿀 때 모든 상품 상태를 적어 둠 */
+  o.itemSt[no] = st; o.st = deriveSt(o);
+}
+const isGuest = o => o.buyer === GUEST;
+const orderShip = o => o.ship ?? null; /* 예전 주문은 배송비 기록 없음 */
+const orderPay = o => orderTotal(o) + (o.ship || 0);
+const hasAid = o => o.items.some(([no]) => productBy(no) && modeOf(productBy(no)) !== 'MARKETPLACE');
+const aidCovered = o => o.items.reduce((s, [no, q]) => { const p = productBy(no); return s + (p && modeOf(p) !== 'MARKETPLACE' ? p.price * q : 0); }, 0);
+/* 공제번호(시안 형식 DS-YYMMDD-0001, 실제는 공제조합 발급). 중개 상품만 있는 주문은 없음 */
+const aidNo = o => !hasAid(o) ? '' : o.aid || 'DS-' + o.no.slice(2, 8) + '-' + o.no.slice(8).padStart(4, '0');
+const RETURN_DAYS = 7;
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+/* 배송완료일. 예전 주문에 기록이 없으면 시안에서는 이틀 전 배송완료로 가정 */
+const delivOf = o => o.delivered || addDays(today(), -2);
+const returnUntil = o => addDays(delivOf(o), RETURN_DAYS);
+const canReturn = (o, no) => ['배송완료', '구매확정'].includes(itemSt(o, no)) && today() <= returnUntil(o);
+const canCancel = o => ['결제완료', '배송준비'].includes(o.st);
+
+/* ===== 주문서 입력 상태 (화면을 다시 그려도 입력값 유지) ===== */
+const MEMBER_ADDR = {name:'김민수', phone:'010-1234-5678', addr:'서울시 ○○구 ○○로 12'};
+const CO = {guest:false, ...MEMBER_ADDR, memo:'', pw:'', agree:false, pay:'신용카드', max:true, err:{}};
+const fmtPhone = v => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4); };
+const PHONE_RE = /^01[016789]-\d{3,4}-\d{4}$/;
+const fld = (key, label, attrs = '') => `<div class="field"><label>${label}</label><input data-k="${key}" value="${esc(CO[key])}" ${attrs} oninput="coInput(this)">${CO.err[key] ? `<div class="ferr">${CO.err[key]}</div>` : ''}</div>`;
+function coInput(el){ const k = el.dataset.k; if (k === 'phone') { el.value = fmtPhone(el.value); } if (k === 'pw') el.value = el.value.replace(/\D/g, '').slice(0, 4); CO[k] = el.value; if (CO.err[k]) { CO.err[k] = ''; const f = el.parentNode.querySelector('.ferr'); if (f) f.remove(); } }
 
 const R = {
   '': () => `<div class="banner"><h2>소개로 함께 크는 쇼핑</h2><p>회원 구매는 PV(실적 점수)로 쌓이고, 검증된 판매자가 직접 판매합니다.</p></div>
@@ -65,7 +144,7 @@ const R = {
     return `<div class="detail"><div>${thumb(p)}${(p.imgs || []).length ? `<div class="imgs">${[p.img, ...p.imgs].filter(Boolean).map(src => `<img src="${src}" alt="상품 사진" style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer" onclick="this.closest('.detail').querySelector('.thumb').innerHTML='<img src=&quot;'+this.src+'&quot; alt=&quot;&quot;>'">`).join('')}</div>` : ''}</div><div>
       <div class="help">${p.cat}</div>${sellerLine(p, s)}<h1 style="font-size:24px;margin:6px 0 14px">${esc(p.name)}</h1>
       <div class="pr" style="font-size:15px">${disc(p) ? `<s style="color:#aaa">${won(p.list)}</s> <em style="color:var(--acc);font-style:normal;font-weight:700">${disc(p)}%</em><br>` : ''}<b style="font-size:26px">${won(p.price)}</b></div>
-      <table style="margin:18px 0"><tr><th>PV</th><td>${modeOf(p) === 'MARKETPLACE' ? '없음 (중개 상품은 실적 대상 아님)' : p.pv.toLocaleString() + ' PV (구매 확정 시 실적)'}</td></tr><tr><th>포인트 결제</th><td>${modeOf(p) === 'MARKETPLACE' ? '불가 (카드·계좌이체만)' : '가능 (쇼핑·수당 포인트)'}</td></tr><tr><th>배송비</th><td>3,000원 (5만 원 이상 무료)</td></tr><tr><th>재고</th><td>${p.stock ? p.stock + '개' : '<span style="color:var(--bad)">품절</span>'}</td></tr></table>
+      <table style="margin:18px 0"><tr><th>PV</th><td>${modeOf(p) === 'MARKETPLACE' ? '없음 (중개 상품은 실적 대상 아님)' : p.pv.toLocaleString() + ' PV (구매 확정 시 실적)'}</td></tr><tr><th>포인트 결제</th><td>${modeOf(p) === 'MARKETPLACE' ? '불가 (카드·계좌이체만)' : '가능 (쇼핑·수당 포인트)'}</td></tr><tr><th>배송비</th><td style="white-space:normal">3,000원 · ${modeOf(p) === 'MARKETPLACE' ? '이 판매자' : '소개뱅크 판매'} 상품 5만 원 이상 무료<br><span class="help">판매자마다 따로 계산합니다</span></td></tr><tr><th>재고</th><td>${p.stock ? p.stock + '개' : '<span style="color:var(--bad)">품절</span>'}</td></tr></table>
       <div class="qty" style="margin-bottom:14px">수량 <input id="q" type="number" min="1" value="1"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" ${p.stock ? '' : 'disabled'} onclick="addCart(${p.no})">장바구니</button><button ${p.stock ? '' : 'disabled'} onclick="addCart(${p.no},true)">바로 구매</button><button class="ghost" onclick="wish(${p.no})">${DB.wish.includes(p.no) ? '♥ 찜 해제' : '♡ 찜'}</button></div>
     </div></div>
@@ -74,35 +153,83 @@ const R = {
       ? card('판매자 정보 (전자상거래법 표시 사항)', `<div class="notice-box">소개뱅크는 통신판매중개자로서 거래 당사자가 아니며, 상품·거래 정보와 거래에 대한 책임은 판매자(${esc(s.company)})에게 있습니다.</div>` + table([['항목', r => r[0]], ['내용', r => esc(r[1])]], [['상호', s.company], ['대표자', s.ceo], ['사업자번호', s.bizNo], ['연락처', s.phone], ['이메일', s.email]]))
       : card('판매자 정보 (전자상거래법 표시 사항)', table([['항목', r => r[0]], ['내용', r => esc(r[1])]], [['판매자', '(주)소개뱅크 · 사업자 ○○○-○○-○○○○○ · 통신판매업 ○○○ · 다단계판매업 ○○○'], ['공급사', s.company + (modeOf(p) === 'CONSIGN' ? ' (위탁 판매)' : ' (직매입)')], ['고객센터', '소개뱅크 ○○○○-○○○○ (교환·환불은 소개뱅크가 처리)'], ['소비자피해보상', '직접판매공제조합 공제 가입(주문 완료 시 공제번호 안내)']]))}
     ${card('상품 문의', `<button class="ghost" onclick="askSeller(${p.no})">판매자에게 문의하기</button>`)}`; },
-  cart: () => `<div class="sec-t"><h2>장바구니</h2></div>` + (DB.cart.length ? card('', table([['', r => thumb(productBy(r[0]), 'sm')], ['상품', r => esc(productBy(r[0]).name)], ['판매자', r => esc(sellerBy(productBy(r[0]).seller).company)], ['가격', r => won(productBy(r[0]).price), 'r'],
-      ['수량', (r, i) => `<input type="number" min="1" value="${r[1]}" style="width:70px" onchange="DB.cart[${i}][1]=Math.max(1,+this.value);save();render()">`], ['합계', r => won(productBy(r[0]).price * r[1]), 'r'], ['', (r, i) => `<button class="sm bad" onclick="DB.cart.splice(${i},1);save();render()">삭제</button>`]], DB.cart))
-      + card('', `<div style="text-align:right">상품 ${won(cartTotal())} + 배송비 ${won(shipFee())} = <b style="font-size:20px">${won(cartTotal() + shipFee())}</b><br><br><a class="btn" href="#checkout">주문하기</a></div>`) : '<div class="empty">장바구니가 비어 있습니다</div>'),
-  checkout: () => !DB.cart.length ? '<div class="empty">주문할 상품이 없습니다</div>' : `<div class="sec-t"><h2>주문 · 결제</h2></div>
-    ${card('배송지', `<div class="form2"><div class="field"><label>받는 분</label><input value="김민수"></div><div class="field"><label>연락처</label><input value="010-1234-5678"></div></div><div class="field"><label>주소</label><input value="서울시 ○○구 ○○로 12"></div><div class="field"><label>배송 메모</label><input placeholder="문 앞에 놓아 주세요"></div>`)}
-    ${card('포인트 사용', pointBox())}
-    ${card('나머지 결제 수단', `<div class="bar"><label><input type="radio" name="pay" checked style="width:auto;flex:none"> 신용카드</label><label><input type="radio" name="pay" style="width:auto;flex:none"> 계좌이체</label><label><input type="radio" name="pay" style="width:auto;flex:none"> 간편결제</label><label><input type="radio" name="pay" style="width:auto;flex:none"> 무통장입금</label></div><p class="help">실제 결제는 결제대행사(PG) 연동 후 동작합니다.</p>`)}
-    ${card('결제 금액', `<div style="text-align:right">상품 ${won(cartTotal())} + 배송비 ${won(shipFee())}<br><b style="font-size:22px">${won(cartTotal() + shipFee())}</b> · 적립 예정 PV ${DB.cart.reduce((s, [no, q]) => s + productBy(no).pv * q, 0).toLocaleString()}<br><br><button onclick="order()">결제하기 (시안)</button></div>`)}`,
-  done: no => `<div class="card" style="text-align:center;padding:40px"><h2>주문이 완료되었습니다</h2><p>주문번호 <b>${esc(no)}</b></p>
-    <div class="notice-box ok" style="text-align:left;max-width:520px;margin:12px auto">🛡 소비자피해보상보험(공제) 가입 거래입니다.<br>공제번호 <b>DS-${esc(no.replace('O-', ''))}-0001</b> · 직접판매공제조합(시안) · 문자로도 보내 드렸습니다.<br><span class="help">중개(오픈마켓) 상품은 공제 대상 여부가 판매자 정책에 따릅니다.</span></div><p class="help">판매자센터 [주문·배송 관리]와 오피스 [매출 내역]에 이 주문이 보입니다.</p><a class="btn" href="#mypage">주문 내역 보기</a> <a class="btn ghost" href="#">쇼핑 계속하기</a></div>`,
+  cart: () => `<div class="sec-t"><h2>장바구니</h2></div>` + (DB.cart.length ? card('', table([['', r => thumb(productBy(r[0]), 'sm')], ['상품', r => `<a href="#p/${r[0]}">${esc(productBy(r[0]).name)}</a>${modeOf(productBy(r[0])) === 'MARKETPLACE' ? ' <span class="b warn">중개</span>' : ''}`], ['판매자', r => esc(sellerBy(productBy(r[0]).seller).company)], ['가격', r => won(productBy(r[0]).price), 'r'],
+      ['수량', (r, i) => `<input type="number" min="1" value="${r[1]}" style="width:70px" onchange="cartQty(${i},this.value)">`], ['합계', r => won(productBy(r[0]).price * r[1]), 'r'], ['', (r, i) => `<button class="sm bad" onclick="DB.cart.splice(${i},1);save();render()">삭제</button>`]], DB.cart))
+      + card('판매자별 배송비', groupsOf(DB.cart).map(g => `<div class="sum-row"><span>${g.mp ? `<span class="b warn">중개</span> ${sellerName(g.key)}` : '<span class="b ok">소개뱅크 판매</span>'} 상품 ${won(g.sub)}</span><span>배송비 ${shipText(g)}</span></div>`).join('')
+        + `<p class="help" style="margin-top:6px">배송비는 판매자마다 3,000원이며, 같은 판매자 상품을 5만 원 이상 사면 무료입니다.</p>`
+        + `<div style="text-align:right;margin-top:10px">상품 ${won(cartTotal())} + 배송비 ${won(shipFee())} = <b style="font-size:20px">${won(cartTotal() + shipFee())}</b><br><br><a class="btn" href="#checkout">주문하기</a></div>`) : '<div class="empty">장바구니가 비어 있습니다<br><br><a class="btn ghost" href="#">쇼핑하러 가기</a></div>'),
+  checkout: () => !DB.cart.length ? '<div class="empty">주문할 상품이 없습니다<br><br><a class="btn ghost" href="#cart">장바구니로</a></div>' : `<div class="sec-t"><h2>주문 · 결제</h2></div>
+    ${card('주문하는 분', `<div class="bar"><label class="chk"><input type="radio" name="who" ${CO.guest ? '' : 'checked'} onchange="setGuest(false)"> 회원 주문 (김민수 · kim01)</label><label class="chk"><input type="radio" name="who" id="guestToggle" ${CO.guest ? 'checked' : ''} onchange="setGuest(true)"> 비회원으로 주문</label></div>
+      ${CO.guest ? '<div class="notice-box" style="margin:10px 0 0">비회원 주문은 PV 적립과 포인트 사용이 없습니다. <b>회원 가입하면 적립 혜택</b>을 받을 수 있습니다. 주문 조회에는 주문번호·전화번호·비밀번호가 필요합니다.</div>' : ''}`)}
+    ${card('주문 상품 (판매자별로 묶음)', groupsOf(DB.cart).map(g => groupBox(g)).join(''))}
+    ${card(CO.guest ? '주문자 · 배송지' : '배송지', `<div class="form2">${fld('name', '받는 분', 'maxlength="20" autocomplete="name"')}${fld('phone', '연락처', 'inputmode="numeric" placeholder="010-0000-0000"')}</div>${fld('addr', '주소', 'maxlength="80" placeholder="주소를 입력하세요"')}${fld('memo', '배송 메모', 'maxlength="50" placeholder="문 앞에 놓아 주세요"')}
+      ${CO.guest ? fld('pw', '주문 조회 비밀번호 (숫자 4자리)', 'type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"') : ''}`)}
+    ${CO.guest ? '' : card('포인트 사용', `<div id="ptBox">${pointBox()}</div>`)}
+    ${card('나머지 결제 수단', `<div class="bar">${['신용카드', '계좌이체', '간편결제', '무통장입금'].map(m => `<label class="chk"><input type="radio" name="pay" value="${m}" ${CO.pay === m ? 'checked' : ''} onchange="CO.pay=this.value"> ${m}</label>`).join('')}</div><p class="help">실제 결제는 결제대행사(PG) 연동 후 동작합니다.</p>`)}
+    ${card('결제 금액', `<div id="payBox">${payBox()}</div>`)}`,
+  done: no => { const o = DB.orders.find(x => x.no === no); if (!o) return '<div class="empty">주문을 찾을 수 없습니다<br><br><a class="btn ghost" href="#">홈으로</a></div>';
+    const aid = aidNo(o);
+    return `<div class="card" style="text-align:center;padding:32px 20px"><h2>주문이 완료되었습니다</h2><p>주문번호 <b>${esc(o.no)}</b></p>
+    ${aid ? `<div class="notice-box ok" style="text-align:left;max-width:520px;margin:12px auto">🛡 소비자피해보상보험(공제) 가입 거래입니다.<br>공제번호 <b>${aid}</b> · 직접판매공제조합(시안) · 문자로도 보내 드렸습니다.<br><span class="help">${aidCovered(o) < orderTotal(o) ? `공제 대상 금액 ${won(aidCovered(o))} (중개 상품 제외) · ` : ''}중개(오픈마켓) 상품은 공제 대상 여부가 판매자 정책에 따릅니다.</span></div>` : ''}
+    ${isGuest(o) ? `<div class="notice-box" style="text-align:left;max-width:520px;margin:12px auto">비회원 주문입니다. [비회원 주문 조회]에서 주문번호·전화번호·비밀번호로 확인하고 취소할 수 있습니다.<br><b>회원 가입하면 적립 혜택</b>을 받을 수 있습니다.</div>` : ''}
+    <div style="text-align:left;max-width:520px;margin:12px auto">${groupsOf(o.items).map(g => groupBox(g)).join('')}${paySummary(o)}</div>
+    <p class="help">판매자센터 [주문·배송 관리]와 오피스 [매출 내역]에 이 주문이 보입니다.</p>
+    ${isGuest(o) ? '<a class="btn" href="#guest">비회원 주문 조회</a>' : '<a class="btn" href="#mypage">주문 내역 보기</a>'} <a class="btn ghost" href="#">쇼핑 계속하기</a></div>`; },
   mypage: tab => { tab = tab || 'orders'; const tabs = {orders:'주문 내역', wish:'찜한 상품', address:'배송지 관리', qna:'내 문의'};
+    const mine = DB.orders.filter(o => o.buyer === BUYER);
     return `<div class="sec-t"><h2>마이페이지</h2><a class="help" href="office.html">회원 오피스로 →</a></div><div class="bar">${Object.entries(tabs).map(([k, t]) => `<a class="btn ${k === tab ? '' : 'ghost'} sm" href="#mypage/${k}">${t}</a>`).join('')}</div>`
-      + (tab === 'orders' ? card('', table([['주문번호', r => r.no], ['주문일', r => r.date], ['상품', r => esc(orderTitle(r))], ['금액', r => won(orderTotal(r)), 'r'], ['상태', r => badge(r.st)], ['송장', r => r.track || '-'], ['', r => r.st === '배송완료' ? `<button class="sm" onclick="confirmO('${r.no}')">구매 확정</button>` : '']], DB.orders.filter(o => o.buyer === BUYER)))
+      + (tab === 'orders' ? (mine.length ? mine.map(o => orderCard(o)).join('') : '<div class="empty">내역이 없습니다<br><br><a class="btn ghost" href="#">쇼핑하러 가기</a></div>')
+          + `<p class="help">구매 확정은 상품마다 합니다. 배송 완료 후 ${RETURN_DAYS}일 안에 반품(청약철회)을 신청할 수 있습니다. · 비회원으로 주문했다면 <a href="#guest">비회원 주문 조회</a></p>`
       : tab === 'wish' ? grid(DB.wish.map(productBy).filter(Boolean))
       : tab === 'address' ? card('', table([['이름', r => r[0]], ['주소', r => r[1]], ['기본', r => r[2]]], [['집', '서울시 ○○구 ○○로 12', '기본'], ['회사', '서울시 강남구 ○○대로 34', '']]) + '<br><button class="ghost">+ 배송지 추가</button>')
       : card('', table([['제목', r => esc(r.t)], ['받는 곳', r => r.to === '관리자' ? '고객센터' : sellerName(r.to)], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || '-']], DB.inquiries.filter(q => q.who === BUYER)))); },
+  guest: no => { const o = no && guestAuth === no ? DB.orders.find(x => x.no === no && isGuest(x)) : null;
+    if (o) return `<div class="sec-t"><h2>비회원 주문 조회</h2><a class="help" href="#guest" onclick="guestAuth=''">다른 주문 조회</a></div>${orderCard(o)}
+      <div class="notice-box">회원 가입하면 적립 혜택(PV·포인트)을 받을 수 있습니다. 반품(청약철회)은 고객센터로 신청해 주세요.</div>`;
+    return `<div class="sec-t"><h2>비회원 주문 조회</h2></div>` + card('', `<p class="help">주문할 때 입력한 주문번호, 전화번호, 비밀번호(숫자 4자리)를 넣어 주세요.</p>
+      <form onsubmit="event.preventDefault();guestLookup(this)" style="max-width:420px"><div class="field"><label>주문번호</label><input name="no" placeholder="O-26120401" autocomplete="off"></div>
+      <div class="field"><label>전화번호</label><input name="phone" inputmode="numeric" placeholder="010-0000-0000" oninput="this.value=fmtPhone(this.value)"></div>
+      <div class="field"><label>비밀번호</label><input name="pw" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"></div>
+      <div class="ferr" id="gErr"></div><button>조회하기</button></form>`)
+      + `<p class="help">회원이라면 <a href="#mypage">마이페이지</a>에서 주문을 확인하세요.</p>`; },
   cs: () => `<div class="sec-t"><h2>고객센터</h2></div>` + card('공지사항', DB.notices.filter(n => n.to !== '판매자').map(n => `<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary><b>${esc(n.t)}</b> <span class="help">${n.d}</span></summary><p>${esc(n.body)}</p></details>`).join(''))
-    + card('자주 묻는 질문', ['배송은 얼마나 걸리나요? — 판매자마다 다르며 보통 2~3일입니다.', 'PV는 언제 쌓이나요? — 구매 확정 시 쌓입니다.', '판매자로 입점하고 싶어요. — 상단 [판매자 입점]에서 신청하세요.'].map(t => `<p>${t}</p>`).join('')),
+    + card('자주 묻는 질문', ['배송은 얼마나 걸리나요? — 판매자마다 다르며 보통 2~3일입니다.', 'PV는 언제 쌓이나요? — 구매 확정 시 쌓입니다.', '배송비는 어떻게 계산하나요? — 판매자마다 3,000원이며, 같은 판매자 상품을 5만 원 이상 사면 무료입니다.', `반품(청약철회)은 언제까지 되나요? — 배송 완료 후 ${RETURN_DAYS}일 안에 마이페이지에서 신청할 수 있습니다.`, '판매자로 입점하고 싶어요. — 상단 [판매자 입점]에서 신청하세요.'].map(t => `<p>${t}</p>`).join(''))
+    + card('비회원 주문 조회', '<p class="help">회원 가입 없이 주문했다면 주문번호·전화번호·비밀번호로 확인할 수 있습니다.</p><a class="btn ghost" href="#guest">비회원 주문 조회</a>'),
 };
 const sellerName = id => esc(sellerBy(id)?.company || id);
+let guestAuth = ''; /* 비회원 조회에 성공한 주문번호 (이 창에서만 유지) */
 
-function render(){
+/* 주문 카드: 주문번호·상태·공제번호 / 판매자별 상품(상품마다 상태·버튼) / 금액·송장·취소 */
+function orderCard(o){
+  const guest = isGuest(o); const aid = aidNo(o);
+  const line = no => { const st = itemSt(o, no); const p = productBy(no); const btns = [];
+    if (!guest && st === '배송완료') btns.push(`<button class="sm" onclick="confirmItem('${o.no}',${no})">구매 확정</button>`);
+    if (!guest && canReturn(o, no)) btns.push(`<button class="sm ghost" onclick="returnItem('${o.no}',${no})">반품 신청</button>`);
+    const r = o.ret && o.ret[no];
+    return `<div class="oact">${badge(st)}${btns.join('')}${st === '배송완료' && !guest ? `<span class="help">반품 신청 기한 ${returnUntil(o)}</span>` : ''}${p && modeOf(p) === 'MARKETPLACE' && !guest && st === '구매확정' ? '<span class="help">PV 없음(중개)</span>' : ''}</div>${r ? `<div class="help">반품 사유: ${esc(r.reason)}${r.memo ? ' · ' + esc(r.memo) : ''} (${r.d} 신청 · ${p && modeOf(p) === 'MARKETPLACE' ? '판매자 ' + sellerName(p.seller) : '소개뱅크'}가 처리)</div>` : ''}`; };
+  const ship = orderShip(o);
+  return `<div class="card"><div class="og-h"><b>${esc(o.no)}</b><span class="help">${o.date}</span>${badge(o.st)}${guest ? '<span class="b g">비회원</span>' : ''}</div>
+    ${aid ? `<div class="help" style="margin-bottom:8px">🛡 공제번호 <b>${aid}</b> · 직접판매공제조합(시안)${aidCovered(o) < orderTotal(o) ? ` · 공제 대상 ${won(aidCovered(o))} (중개 상품 제외)` : ''}</div>` : '<div class="help" style="margin-bottom:8px">중개 상품 주문 · 공제 대상 여부는 판매자 정책에 따릅니다</div>'}
+    ${groupsOf(o.items).map(g => `<div class="og">${groupHead(g)}${g.items.map(([no, q]) => iline(no, q, line(no))).join('')}</div>`).join('')}
+    <div class="og-f"><span>상품 ${won(orderTotal(o))} + 배송비 ${ship === null ? '-' : won(ship)} = <b>${won(orderPay(o))}</b>${o.pts ? ` <span class="help">(포인트 ${won(o.pts)} 사용)</span>` : ''}</span><span>송장 ${esc(o.track) || '-'}</span></div>
+    ${o.refund ? `<div class="refund">${o.refund}</div>` : ''}
+    <div class="oact" style="justify-content:flex-end">${canCancel(o) ? `<button class="sm bad" onclick="cancelOrder('${o.no}')">주문 취소</button>` : ''}${['결제완료', '배송준비', '배송중'].includes(o.st) ? `<button class="sm ghost" onclick="demoDeliver('${o.no}')" title="판매자센터에서 하는 처리를 시안에서 바로 해 봅니다">(시안) 배송완료 처리</button>` : ''}</div></div>`;
+}
+function paySummary(o){
+  return `<div class="sum-row"><span>상품 합계</span><b>${won(orderTotal(o))}</b></div><div class="sum-row"><span>배송비 (판매자별)</span><b>${won(o.ship || 0)}</b></div>
+    ${o.pts ? `<div class="sum-row"><span>포인트 사용</span><b>−${won(o.pts)}</b></div>` : ''}<div class="sum-row"><span>${o.pay || '신용카드'} 결제</span><b>${won(orderPay(o) - (o.pts || 0))}</b></div>
+    ${isGuest(o) ? '' : `<div class="sum-row"><span>적립 예정 PV (구매 확정 시)</span><b>${o.items.reduce((s, [no, q]) => s + (productBy(no)?.pv || 0) * q, 0).toLocaleString()} PV</b></div>`}`;
+}
+
+function render(e, keepScroll){
   const [r, ...rest] = location.hash.slice(1).split('/'); const arg = decodeURIComponent(rest.join('/'));
   document.getElementById('nav').innerHTML = [['', '홈'], ['cat/전체', '전체']].concat(DB.categories.map(c => ['cat/' + c, c])).concat([['cs', '고객센터']])
     .map(([h, t]) => `<a href="#${h}" class="${location.hash.slice(1) === h || (h === '' && !location.hash.slice(1)) ? 'on' : ''}">${t}</a>`).join('');
   document.getElementById('view').innerHTML = (R[r] || R[''])(arg);
   document.getElementById('cartN').textContent = DB.cart.length;
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
 }
+const rerenderKeep = () => render(null, true);
 
 const modeOf = p => p.mode || 'CONSIGN';
 function sellerLine(p, s){
@@ -115,29 +242,142 @@ const PTS = {free:75000, charge:1500000, bonus:418300};
 const bonusGross = w => w + Math.floor(w * 33 / 967);
 /* P 포인트로 낼 수 있는 최대 금액: bonusGross(w) ≤ P 인 가장 큰 w */
 function bonusMaxWon(P){ let w = Math.floor(P * 967 / 1000); while (bonusGross(w + 1) <= P) w++; while (w > 0 && bonusGross(w) > P) w--; return w; }
-function pointBox(){
+/* 포인트 계산: 포인트는 중개가 아닌 상품 금액까지만, 배송비는 나머지 결제 수단으로 (01_MALL MALL-06 계산 규칙) */
+function calcPoints(){
   const pointable = DB.cart.reduce((sum, [no, q]) => { const p = productBy(no); return sum + (modeOf(p) === 'MARKETPLACE' ? 0 : p.price * q); }, 0);
   const total = cartTotal() + shipFee();
-  let need = Math.min(pointable, total);
+  let need = CO.guest || !CO.max ? 0 : Math.min(pointable, total);
   const use1 = Math.min(PTS.free, need); need -= use1;
   const use2 = Math.min(PTS.charge, need); need -= use2;
   const use3won = Math.min(bonusMaxWon(PTS.bonus), need); const use3pt = bonusGross(use3won);
-  const rows = [['① 보너스·적립금', PTS.free, use1, '이번 달 말일 소멸 예정이라 먼저 사용'], ['② 충전 포인트', PTS.charge, use2, '5년 · 환불 가능'], ['③ 수당 포인트', PTS.bonus, use3won, `원천징수 3.3% 포함 ${use3pt.toLocaleString()}P 차감`]];
-  return `<p class="help">기본 사용 순서: 보너스·적립금 → 충전 포인트 → 수당 포인트 (회원이 바꿀 수 있음). 중개 상품 금액(${won(cartTotal() - pointable)})에는 포인트를 쓸 수 없습니다. 수당 포인트는 원천징수 3.3%를 함께 차감합니다(예: 10,000원 결제 → ${bonusGross(10000).toLocaleString()}P 차감).</p>`
+  const used = use1 + use2 + use3won;
+  return {pointable, total, use1, use2, use3won, use3pt, used, rest: total - used};
+}
+function pointBox(){
+  const c = calcPoints();
+  if (!c.pointable) return '<div class="notice-box" style="margin:0">중개 상품은 포인트로 결제할 수 없습니다. 포인트 사용 0원</div>';
+  const rows = [['① 보너스·적립금', PTS.free, c.use1, '이번 달 말일 소멸 예정이라 먼저 사용'], ['② 충전 포인트', PTS.charge, c.use2, '5년 · 환불 가능'], ['③ 수당 포인트', PTS.bonus, c.use3won, `원천징수 3.3% 포함 ${c.use3pt.toLocaleString()}P 차감`]];
+  return `<p class="help">기본 사용 순서: 보너스·적립금 → 충전 포인트 → 수당 포인트 (회원이 바꿀 수 있음). 중개 상품 금액(${won(cartTotal() - c.pointable)})과 배송비(${won(shipFee())})에는 포인트를 쓸 수 없습니다. 수당 포인트는 원천징수 3.3%를 함께 차감합니다(예: 10,000원 결제 → ${bonusGross(10000).toLocaleString()}P 차감).</p>`
     + table([['포인트', r => r[0]], ['보유', r => r[1].toLocaleString() + 'P', 'r'], ['이번 결제 사용', r => won(r[2]), 'r'], ['비고', r => `<span class="help">${r[3]}</span>`]], rows)
-    + `<div class="bar" style="margin-top:10px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked style="width:auto;flex:none"> 포인트 최대 사용</label><button class="ghost sm" onclick="toast('사용 순서 변경 창 (시안)')">사용 순서 바꾸기</button></div>
-       <p style="text-align:right">포인트 사용 <b>${won(use1 + use2 + use3won)}</b> · 나머지 결제 <b>${won(total - use1 - use2 - use3won)}</b></p>`;
+    + `<div class="bar" style="margin-top:10px"><label class="chk"><input type="checkbox" ${CO.max ? 'checked' : ''} onchange="CO.max=this.checked;refreshPay()"> 포인트 최대 사용</label><button class="ghost sm" onclick="toast('사용 순서 변경 창 (시안)')">사용 순서 바꾸기</button></div>
+       <p style="text-align:right">포인트 사용 <b>${won(c.used)}</b> · 나머지 결제 <b>${won(c.rest)}</b></p>`;
+}
+function payBox(){
+  const c = calcPoints(); const pv = DB.cart.reduce((s, [no, q]) => s + productBy(no).pv * q, 0);
+  return `<div class="sum-row"><span>상품 합계</span><b>${won(cartTotal())}</b></div>
+    ${groupsOf(DB.cart).map(g => `<div class="sum-row help"><span>· 배송비 ${g.mp ? sellerName(g.key) : '소개뱅크 판매'}</span><span>${g.ship ? won(g.ship) : '무료'}</span></div>`).join('')}
+    <div class="sum-row"><span>배송비 합계</span><b>${won(shipFee())}</b></div>
+    ${CO.guest ? '' : `<div class="sum-row"><span>포인트 사용</span><b>−${won(c.used)}</b></div>`}
+    <div class="sum-row" style="font-size:18px"><span>결제할 금액</span><b style="font-size:22px">${won(c.rest)}</b></div>
+    ${CO.guest ? '<p class="help" style="text-align:right">비회원 주문은 PV가 쌓이지 않습니다 · 회원 가입하면 적립 혜택</p>' : `<p class="help" style="text-align:right">적립 예정 PV ${pv.toLocaleString()} (구매 확정 시)</p>`}
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><label class="agree"><input type="checkbox" id="agree" ${CO.agree ? 'checked' : ''} onchange="CO.agree=this.checked;if(this.checked){CO.err.agree='';document.getElementById('agreeErr').textContent=''}"> 주문 내용(상품·판매자·결제 금액)을 확인했으며 결제에 동의합니다 (필수)</label>
+    <div class="ferr" id="agreeErr">${CO.err.agree || ''}</div></div>
+    <div style="text-align:right;margin-top:12px"><button id="payBtn" onclick="order()">${c.rest > 0 ? won(c.rest) + ' 결제하기' : '포인트로 결제하기'} (시안)</button></div>`;
+}
+function refreshPay(){ const a = document.getElementById('ptBox'); if (a) a.innerHTML = pointBox(); const b = document.getElementById('payBox'); if (b) b.innerHTML = payBox(); }
+function setGuest(on){
+  if (CO.guest === on) return;
+  CO.guest = on; CO.err = {};
+  Object.assign(CO, on ? {name:'', phone:'', addr:'', pw:''} : MEMBER_ADDR);
+  rerenderKeep();
 }
 window.rerender = render;
 function addCart(no, now){ const q = Math.max(1, +document.getElementById('q').value || 1); const c = DB.cart.find(c => c[0] === no); c ? c[1] += q : DB.cart.push([no, q]); save(); if (now) location.hash = 'checkout'; else { toast('장바구니에 담았습니다'); render(); } }
+function cartQty(i, v){ const p = productBy(DB.cart[i][0]); let q = Math.max(1, Math.floor(+v) || 1); if (p.stock && q > p.stock) { q = p.stock; toast(`남은 재고는 ${p.stock}개입니다`); } DB.cart[i][1] = q; save(); rerenderKeep(); }
 function wish(no){ const i = DB.wish.indexOf(no); i < 0 ? DB.wish.push(no) : DB.wish.splice(i, 1); save(); render(); }
-function order(){
-  const no = 'O-' + today().replace(/-/g, '').slice(2) + String(DB.orders.length + 1).padStart(2, '0');
-  DB.orders.unshift({no, buyer:BUYER, items:DB.cart.map(c => [...c]), date:today(), st:'결제완료', track:''});
-  DB.cart.forEach(([n, q]) => { const p = productBy(n); p.stock = Math.max(0, p.stock - q); if (!p.stock) p.status = '품절'; });
-  DB.cart = []; save(); location.hash = 'done/' + no;
+function validateCO(){
+  const e = {};
+  if (!/^[가-힣a-zA-Z ]{2,20}$/.test(CO.name.trim())) e.name = '받는 분 이름을 2자 이상 입력해 주세요';
+  if (!PHONE_RE.test(CO.phone)) e.phone = '연락처를 010-1234-5678 형식으로 입력해 주세요';
+  if (!CO.addr.trim()) e.addr = '주소를 입력해 주세요';
+  if (CO.memo.length > 50) e.memo = '배송 메모는 50자까지 입력할 수 있습니다';
+  if (CO.guest && !/^\d{4}$/.test(CO.pw)) e.pw = '비밀번호를 숫자 4자리로 입력해 주세요';
+  if (!CO.agree) e.agree = '주문 내용 확인 및 결제에 동의해 주세요';
+  return e;
 }
-function confirmO(no){ DB.orders.find(o => o.no === no).st = '구매확정'; save(); toast('구매 확정했습니다. PV가 적립됩니다'); render(); }
+function order(){
+  const e = validateCO(); CO.err = e;
+  if (Object.keys(e).length) {
+    toast(e.agree && Object.keys(e).length === 1 ? e.agree : Object.values(e)[0]);
+    rerenderKeep();
+    const first = document.querySelector('.ferr:not(:empty)'); if (first) first.scrollIntoView({block:'center'});
+    return;
+  }
+  const short = DB.cart.find(([n, q]) => productBy(n).stock < q);
+  if (short) { const p = productBy(short[0]); alert(`${p.name}의 재고가 부족합니다(남은 수량 ${p.stock}개). 장바구니에서 수량을 고쳐 주세요`); location.hash = 'cart'; return; }
+  const c = calcPoints();
+  const d = today().replace(/-/g, '').slice(2);
+  const seq = DB.orders.filter(o => o.no.startsWith('O-' + d)).length + 1;
+  let no = 'O-' + d + String(seq).padStart(2, '0'); while (DB.orders.some(o => o.no === no)) no = 'O-' + d + String(+no.slice(8) + 1).padStart(2, '0');
+  const items = DB.cart.map(x => [...x]);
+  const o = {no, buyer:CO.guest ? GUEST : BUYER, items, date:today(), st:'결제완료', track:'',
+    ship:shipOf(items), shipBy:Object.fromEntries(groupsOf(items).map(g => [g.key, g.ship])),
+    pts:c.used, ptsBonus:c.use3pt, pay:c.rest > 0 ? CO.pay : '포인트',
+    recv:{name:CO.name.trim(), phone:CO.phone, addr:CO.addr.trim(), memo:CO.memo.trim()},
+    itemSt:Object.fromEntries(items.map(([n]) => [n, '결제완료']))};
+  if (CO.guest) o.guest = {name:CO.name.trim(), phone:CO.phone, pw:CO.pw}; /* 시안: 실제로는 비밀번호를 암호화해 저장 */
+  if (hasAid(o)) o.aid = aidNo(o);
+  DB.orders.unshift(o);
+  items.forEach(([n, q]) => { const p = productBy(n); p.stock = Math.max(0, p.stock - q); if (!p.stock) p.status = '품절'; });
+  DB.cart = []; CO.agree = false; CO.err = {}; CO.pw = '';
+  if (o.guest) guestAuth = no;
+  save(); location.hash = 'done/' + no;
+}
+const findOrder = no => DB.orders.find(o => o.no === no);
+function confirmItem(no, pno){
+  const o = findOrder(no); const p = productBy(pno);
+  modal('구매 확정', [], () => {
+    setItemSt(o, pno, '구매확정'); save();
+    toast(modeOf(p) === 'MARKETPLACE' ? '구매 확정했습니다' : `구매 확정했습니다. PV ${(p.pv * (o.items.find(i => i[0] === pno)[1])).toLocaleString()}가 적립됩니다`); rerenderKeep();
+  }, '구매 확정');
+  document.querySelector('.modal h3').insertAdjacentHTML('afterend', `<p><b>${esc(p.name)}</b></p><p class="help">구매를 확정할까요? 확정하면 판매자 정산과 실적(PV) 반영이 시작됩니다. 배송 완료 후 ${RETURN_DAYS}일 안에는 확정 후에도 반품 신청을 할 수 있으며, 이때 PV와 관련 수당은 회수됩니다.</p>`);
+}
+function cancelOrder(no){
+  const o = findOrder(no); if (!canCancel(o)) return toast('이미 발송된 주문은 취소할 수 없습니다. 반품을 신청해 주세요');
+  const cash = orderPay(o) - (o.pts || 0);
+  modal('주문 취소', [], () => {
+    o.items.forEach(([n, q]) => { const p = productBy(n); if (!p) return; p.stock += q; if (p.status === '품절' && p.stock > 0) p.status = '판매중'; });
+    o.itemSt = Object.fromEntries(o.items.map(([n]) => [n, '취소'])); o.st = '취소'; o.cancelled = today();
+    o.refund = `${o.cancelled} 취소 완료 · ${o.pay === '포인트' ? '' : `결제한 금액 ${won(cash)}은 ${o.pay || '원래 결제 수단'}(으)로 환불(카드는 영업일 3~5일 걸릴 수 있음)`}${o.pts ? `${o.pay === '포인트' ? '' : ' · '}사용한 포인트 ${won(o.pts)}은 포인트로 돌려 드립니다${o.ptsBonus ? `(수당 포인트는 차감한 ${o.ptsBonus.toLocaleString()}P 그대로)` : ''}` : ''} · 재고는 판매자에게 돌아갑니다.`;
+    save(); toast('주문을 취소했습니다'); rerenderKeep();
+  }, '주문 취소');
+  document.querySelector('.modal h3').insertAdjacentHTML('afterend', `<p>주문 <b>${esc(no)}</b>을 취소할까요?</p><p class="help">환불 예정: ${o.pay === '포인트' ? '' : `결제 수단으로 ${won(cash)}`}${o.pts ? ` · 포인트 ${won(o.pts)} 반환` : ''}. 취소하면 되돌릴 수 없습니다.</p>`);
+}
+const RETURN_REASONS = ['단순 변심', '상품 불량·파손', '주문과 다른 상품 배송', '상품 정보와 다름', '배송 지연', '기타'];
+function returnItem(no, pno){
+  const o = findOrder(no); const p = productBy(pno);
+  if (!canReturn(o, pno)) return toast(`반품 신청 기간(배송 완료 후 ${RETURN_DAYS}일)이 지났습니다. 고객센터로 문의해 주세요`);
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal"><h3>반품(청약철회) 신청</h3><p><b>${esc(p.name)}</b></p>
+    <p class="help">신청 기한 ${returnUntil(o)}까지 · 처리: ${modeOf(p) === 'MARKETPLACE' ? '판매자 ' + sellerName(p.seller) : '소개뱅크'}${itemSt(o, pno) === '구매확정' ? ' · 구매 확정한 상품이라 반품되면 PV와 관련 수당이 회수됩니다' : ''}</p>
+    <div class="field"><label>반품 사유 (필수)</label><select name="reason"><option value="">선택해 주세요</option>${RETURN_REASONS.map(r => `<option>${r}</option>`).join('')}</select></div>
+    <div class="field"><label>자세한 내용 (선택)</label><textarea name="memo" rows="3" maxlength="200"></textarea></div>
+    <p class="help">단순 변심은 반품 배송비를 구매자가 냅니다. 상품 불량·오배송은 판매자가 냅니다.</p><div class="ferr" data-err></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="ghost" data-x>닫기</button><button data-ok>반품 신청</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('[data-x]').onclick = () => bg.remove();
+  bg.querySelector('[data-ok]').onclick = () => {
+    const reason = bg.querySelector('[name=reason]').value; const memo = bg.querySelector('[name=memo]').value.trim();
+    if (!reason) { bg.querySelector('[data-err]').textContent = '반품 사유를 선택해 주세요'; return; }
+    o.ret = o.ret || {}; o.ret[pno] = {reason, memo, d:today()};
+    setItemSt(o, pno, '반품요청'); save(); bg.remove(); toast('반품을 신청했습니다. 회수 일정은 문자로 알려 드립니다'); rerenderKeep();
+  };
+}
+/* 시안 전용: 판매자센터의 배송 처리 결과를 바로 만들어 봄 */
+function demoDeliver(no){
+  const o = findOrder(no);
+  o.itemSt = Object.fromEntries(o.items.map(([n]) => { const s = itemSt(o, n); return [n, STAGE.indexOf(s) >= 0 && STAGE.indexOf(s) < 3 ? '배송완료' : s]; }));
+  o.st = deriveSt(o); o.delivered = today(); if (!o.track) o.track = 'CJ 6012-' + String(Math.floor(Math.random() * 9000) + 1000) + '-0000';
+  save(); toast('배송완료로 바꿨습니다 (시안)'); rerenderKeep();
+}
+function guestLookup(f){
+  const no = f.no.value.trim().toUpperCase(), phone = fmtPhone(f.phone.value), pw = f.pw.value.trim();
+  const err = document.getElementById('gErr');
+  if (!no || !phone || !pw) { err.textContent = '주문번호, 전화번호, 비밀번호를 모두 입력해 주세요'; return; }
+  const o = DB.orders.find(x => x.no === no && isGuest(x) && x.guest && x.guest.phone === phone && x.guest.pw === pw);
+  if (!o) { err.textContent = '일치하는 주문이 없습니다. 입력한 내용을 다시 확인해 주세요'; return; }
+  guestAuth = o.no; location.hash = 'guest/' + o.no;
+}
 function askSeller(no){ const p = productBy(no); modal('판매자에게 문의', [{name:'t', label:'문의 내용'}], v => { if (!v.t) return false; DB.inquiries.unshift({t:v.t, who:BUYER, to:p.seller, d:today(), st:'답변대기', a:''}); save(); toast('문의를 남겼습니다'); }); }
 window.addEventListener('hashchange', render); render();
 </script>
