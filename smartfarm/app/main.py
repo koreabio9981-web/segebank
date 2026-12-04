@@ -35,6 +35,14 @@ def load_profile(settings: SettingsStore | None, base: dict, zone: str):
     return apply_profile(base, profile), profile
 
 
+ALARM_PREFIXES = ("고온", "저온", "센서")   # 경보등을 켜는 환경 경보
+
+
+def alarm_lamp_state(nutrient_critical: bool, climate_alarm: bool) -> bool:
+    """제어반 경보등 ON 조건."""
+    return bool(nutrient_critical or climate_alarm)
+
+
 def run(cfg: dict, max_cycles: int | None = None) -> None:
     zone = cfg.get("zone", "zone1")
     db_path = os.getenv("SETTINGS_DB") or cfg.get("settings_db")
@@ -54,6 +62,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
     stale_limit = cfg["climate"]["sensor_stale_cycles"]
 
     fails, cycle = 0, 0
+    climate_alarm = nutrient_critical = False
     while max_cycles is None or cycle < max_cycles:
         started = time.monotonic()
         cycle += 1
@@ -84,6 +93,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
         # (환경 센서가 실패해도 양액 순환 감시는 계속 돈다)
         if air is not None or fails >= stale_limit:
             decision = climate.step(air, sensor_ok=air is not None)
+            climate_alarm = any(a.startswith(ALARM_PREFIXES) for a in decision.alarms)
             try:
                 driver.write_outputs(decision.outputs)
             except Exception as e:
@@ -122,8 +132,19 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                                 {"zone": zone, "kind": "nutrient",
                                  "level": "critical" if cmd.critical else "warning"})
                 log.info("양액 | %s | %s", cmd.states, "; ".join(cmd.reasons + cmd.alarms))
+                nutrient_critical = cmd.critical
             except Exception as e:
                 log.error("양액 처리 오류: %s", e)
+
+        # 제어반 문짝 표시등: 경보등(양액 중대 경보·고온·저온·센서 이상)과 자동운전등.
+        # 10초마다 다시 써서, 릴레이 모듈 통신 감시(watchdog)가 PC 정지를 알아채면
+        # 자동운전등이 꺼지도록 한다.
+        if cycle % nutrient_every == 0:
+            try:
+                driver.write_outputs({"alarm_lamp": alarm_lamp_state(nutrient_critical, climate_alarm),
+                                      "run_lamp": True})
+            except Exception as e:
+                log.error("표시등 출력 오류: %s", e)
 
         time.sleep(max(0.0, interval - (time.monotonic() - started)))
 

@@ -58,6 +58,7 @@ class ModbusDriver:
         else:
             self.client = ModbusTcpClient(m["host"], port=m.get("tcp_port", 502), timeout=2)
         self.client.connect()
+        self._unmapped: set[str] = set()
 
     def _call(self, fn, *args, unit: int, **kw):
         # pymodbus 버전에 따라 장치 번호 인자 이름이 다름 (device_id / slave)
@@ -100,10 +101,22 @@ class ModbusDriver:
                                flow_lpm=flow)
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:
+        """릴레이 출력. 설정에 없는 장비는 건너뛰고, invert: true 면 신호를 반전한다.
+
+        invert 는 b접점(NC)으로 배선한 장비용이다. 예: 순환펌프는 릴레이 NC 접점에 물려
+        PC·통신·전원이 죽어 릴레이가 꺼져도 펌프가 계속 돌게 한다(페일세이프).
+        이때 '펌프 정지' = 릴레이 코일 ON 이므로 신호를 뒤집어 보낸다.
+        """
         relays = self.m["relays"]
         for name, on in outputs.items():
-            r = relays[name]
-            self._call(self.client.write_coil, r["coil"], on, unit=r["unit"])
+            r = relays.get(name)
+            if r is None:
+                if name not in self._unmapped:
+                    self._unmapped.add(name)
+                    log.warning("릴레이 맵에 없는 출력 '%s' → 무시", name)
+                continue
+            coil = (not on) if r.get("invert") else bool(on)
+            self._call(self.client.write_coil, r["coil"], coil, unit=r["unit"])
 
     def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
         relays = self.m["relays"]

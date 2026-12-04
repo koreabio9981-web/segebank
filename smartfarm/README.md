@@ -112,8 +112,14 @@ INFLUX_URL=http://localhost:8086 INFLUX_TOKEN=... python -m app.simulate --hours
 | [① 평면 배치도](docs/layout/1_plan.png) | 50 m × 8 m 온실: NFT 베드 4대(거터 20개), 통로, 배기팬·입기 루버·유동팬, 히트펌프, 포그 라인, 센서 위치, 양액·기계실, 제어반, 치수 |
 | [② 양액 배관 흐름도](docs/layout/2_nutrient.png) | 원수 → 보충 밸브 → 탱크(플로트 3) → 순환 펌프 → 필터 → 유량계 → 거터 → 회수, A·B·산·알칼리 도징, 칠러·히터, 포그 계통 |
 | [③ 제어반·통신 결선도](docs/layout/3_control.png) | 전원(UPS·24 V), 제어 PC, RS485 주소 1·2·3·4·10·11, 릴레이 채널 → 전자접촉기 → 장비 |
+| [④ 제어반 문짝 배치도](docs/layout/4_panel_door.png) | 전원·자동운전·경보등, 부저, 비상정지, 장비별 운전등·수동/정지/자동 선택스위치 |
+| [⑤ 제어반 내부 배치도](docs/layout/5_panel_inside.png) | 차단기·MMS·MC·보조계전기·SMPS·Modbus 모듈·PC·UPS·단자대·덕트·글랜드 배치와 부품표 |
+| [⑥ 동력 단선도 + 제어 회로](docs/layout/6_power_circuit.png) | 분기 회로·보호기 용량·상 배분, 비상정지·선택스위치·냉난방 인터록·순환펌프 페일세이프·경보 회로 |
+
+제어반 부품표(BOM)·부하 계산·대략 비용·제작 체크리스트는 [docs/CONTROL_PANEL.md](docs/CONTROL_PANEL.md) 에 있습니다.
 
 릴레이·주소 번호는 `config/config.yaml` 과 같습니다. 치수를 바꾸려면 `docs/layout/make_layout.py` 를 고치고 `python docs/layout/make_layout.py` 로 다시 생성하세요.
+제어반 도면(④–⑥)은 `docs/layout/make_panel.py` 의 `LOADS` 부하 목록을 고치고 `cd docs/layout && python make_panel.py` 로 다시 생성합니다.
 도면은 제어 시스템 배치 검토용 예시이며, 실제 치수·장비 용량은 현장 실측과 설비 설계로 확정해야 합니다.
 
 ![평면 배치도](docs/layout/1_plan.png)

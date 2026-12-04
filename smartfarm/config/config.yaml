@@ -94,7 +94,12 @@ modbus:
     pump_b:       {unit: 10, coil: 5}
     pump_acid:    {unit: 10, coil: 6}
     pump_base:    {unit: 10, coil: 7}
-    circulation:  {unit: 11, coil: 0}   # NFT 순환펌프
+    # 순환펌프는 릴레이 b접점(NC)에 배선 → PC·전원 고장 시에도 계속 운전(페일세이프)
+    circulation:  {unit: 11, coil: 0, invert: true}
     refill_valve: {unit: 11, coil: 1}   # 원수 보충·희석 밸브
     chiller:      {unit: 11, coil: 2}   # 양액 칠러
     water_heater: {unit: 11, coil: 3}   # 양액 수온 히터
+    alarm_lamp:   {unit: 11, coil: 4}   # 제어반 문짝 경보등·부저 (중대 경보 시 ON)
+    run_lamp:     {unit: 11, coil: 5}   # 제어반 문짝 자동운전등 (프로그램 정상 동작 중 ON)
+    # 릴레이 모듈 #10·#11 은 통신 감시(watchdog) 기능을 켜서
+    # 통신이 30초 이상 끊기면 모든 코일을 OFF 하도록 모듈 쪽에서 설정할 것
