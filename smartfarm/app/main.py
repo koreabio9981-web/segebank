@@ -49,38 +49,47 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
             log.error("센서 읽기 오류: %s", e)
 
         # 일시적 통신 실패는 직전 출력 유지, 연속 실패 시 안전 상태
-        if air is None and fails < stale_limit:
-            time.sleep(interval)
-            continue
-        decision = climate.step(air, sensor_ok=air is not None)
-        try:
-            driver.write_outputs(decision.outputs)
-        except Exception as e:
-            log.error("구동기 출력 오류: %s", e)
+        # (환경 센서가 실패해도 양액 순환 감시는 계속 돈다)
+        if air is not None or fails >= stale_limit:
+            decision = climate.step(air, sensor_ok=air is not None)
+            try:
+                driver.write_outputs(decision.outputs)
+            except Exception as e:
+                log.error("구동기 출력 오류: %s", e)
 
-        if air:
-            store.write("climate", air.as_dict(), {"zone": zone})
-        store.write("actuator", {k: int(v) for k, v in decision.outputs.items()}, {"zone": zone})
-        for a in decision.alarms:
-            store.write("alarm", {"message": a}, {"zone": zone, "kind": "climate"})
-        log.info("%s | %s | %s", air.as_dict() if air else "센서없음",
-                 decision.outputs, "; ".join(decision.reasons + decision.alarms))
+            if air:
+                store.write("climate", air.as_dict(), {"zone": zone})
+            store.write("actuator", {k: int(v) for k, v in decision.outputs.items()}, {"zone": zone})
+            for a in decision.alarms:
+                store.write("alarm", {"message": a}, {"zone": zone, "kind": "climate"})
+            log.info("%s | %s | %s", air.as_dict() if air else "센서없음",
+                     decision.outputs, "; ".join(decision.reasons + decision.alarms))
 
         if cycle % nutrient_every == 0:
             try:
-                r = driver.read_nutrient()
+                try:
+                    r = driver.read_nutrient()
+                except Exception as e:
+                    log.error("양액 센서 읽기 오류: %s", e)
+                    r = None
                 cmd = nutrient.step(r)
-                if any((cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base)):
-                    driver.dose(cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base)
+                driver.write_outputs(cmd.states)   # 순환펌프·보충밸브·칠러·수온히터
+                if any((cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base, cmd.dilute)):
+                    driver.dose(cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base, cmd.dilute)
                 if r:
-                    store.write("nutrient", {"ec": r.ec, "ph": r.ph, "water_temp": r.water_temp,
-                                             "level_ok": int(r.level_ok)}, {"zone": zone})
-                store.write("dosing", {"a": cmd.pump_a, "b": cmd.pump_b,
-                                       "acid": cmd.pump_acid, "base": cmd.pump_base}, {"zone": zone})
+                    fields = {"ec": r.ec, "ph": r.ph, "water_temp": r.water_temp,
+                              "level_ok": int(r.level_ok), "refill_needed": int(r.refill_needed)}
+                    if r.flow_lpm is not None:
+                        fields["flow_lpm"] = r.flow_lpm
+                    store.write("nutrient", fields, {"zone": zone})
+                store.write("actuator", {k: int(v) for k, v in cmd.states.items()}, {"zone": zone})
+                store.write("dosing", {"a": cmd.pump_a, "b": cmd.pump_b, "acid": cmd.pump_acid,
+                                       "base": cmd.pump_base, "dilute": cmd.dilute}, {"zone": zone})
                 for a in cmd.alarms:
-                    store.write("alarm", {"message": a}, {"zone": zone, "kind": "nutrient"})
-                if cmd.reasons or cmd.alarms:
-                    log.info("양액 | %s", "; ".join(cmd.reasons + cmd.alarms))
+                    store.write("alarm", {"message": a},
+                                {"zone": zone, "kind": "nutrient",
+                                 "level": "critical" if cmd.critical else "warning"})
+                log.info("양액 | %s | %s", cmd.states, "; ".join(cmd.reasons + cmd.alarms))
             except Exception as e:
                 log.error("양액 처리 오류: %s", e)
 

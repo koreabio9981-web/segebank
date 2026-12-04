@@ -1,4 +1,6 @@
-# 스마트팜 제어 설정 (기본값: 토마토 수경재배 예시 — 작물·생육 단계에 맞게 조정하세요)
+# 스마트팜 제어 설정
+# 기본값: 상추(엽채류) NFT 재배 예시 — 품종·계절·생육 단계에 맞게 조정하세요.
+# 수치는 일반적인 참고 범위이며 현장 재배 기준으로 확인이 필요합니다.
 zone: zone1
 driver: sim          # sim(시뮬레이터) | modbus(실제 장비)
 interval_sec: 5      # 제어 주기(초)
@@ -7,18 +9,18 @@ sim_speed: 60        # 시뮬레이터 배속
 climate:
   sensor_stale_cycles: 3     # 연속 N회 읽기 실패 시 안전 상태
   setpoints:
-    heat_on: 15.0            # 이하이면 난방 ON (℃)
-    heat_off: 17.0           # 이상이면 난방 OFF
-    fan_on: 26.0             # 이상이면 환기팬 ON
-    fan_off: 24.0
-    cool_on: 30.0            # 이상이면 냉방 ON
-    cool_off: 27.0
-    hd_fog_on: 8.0           # HD(g/m³) 이상이면 건조 → 포그 ON
-    hd_fog_off: 5.0
+    heat_on: 12.0            # 이하이면 난방 ON (℃)
+    heat_off: 14.0           # 이상이면 난방 OFF
+    fan_on: 22.0             # 이상이면 환기팬 ON
+    fan_off: 20.0
+    cool_on: 25.0            # 이상이면 냉방 ON (상추는 고온에 추대·팁번 위험)
+    cool_off: 23.0
+    hd_fog_on: 7.0           # HD(g/m³) 이상이면 건조 → 포그 ON
+    hd_fog_off: 4.5
     hd_humid_on: 2.0         # HD 이하이면 과습 → 환기 ON
     hd_humid_off: 3.5
     dew_margin: 2.0          # 온도-이슬점 차가 이보다 작으면 결로 위험
-    fog_min_temp: 18.0       # 이 온도 미만에서는 포그 금지
+    fog_min_temp: 15.0       # 이 온도 미만에서는 포그 금지
   timing:
     fan_min_on: 60           # 초
     fan_min_off: 60
@@ -32,21 +34,35 @@ climate:
     heater: false
     fog: false
   alarms:
-    temp_high: 35.0
-    temp_low: 8.0
+    temp_high: 30.0
+    temp_low: 6.0
 
 nutrient:
-  interval_sec: 60
-  ec_target: 2.5             # dS/m
-  ec_band: 0.15              # 허용 범위(±)
-  ec_alarm_band: 0.5
-  ph_target: 5.8
+  interval_sec: 10           # 양액 점검 주기 (순환 감시 때문에 짧게)
+  ec_target: 1.4             # dS/m (상추 일반 범위 1.2~1.8)
+  ec_band: 0.1               # 허용 범위(±)
+  ec_alarm_band: 0.4
+  ph_target: 6.0
   ph_band: 0.2
-  ph_alarm_band: 0.6
+  ph_alarm_band: 0.5
   ec_dose_sec: 3             # 1회 원액 펌프 동작 시간
   ph_dose_sec: 1
+  dilute_sec: 10             # EC 높을 때 1회 원수 희석 시간
   mix_wait_sec: 300          # 투입 후 교반 대기
   max_doses_per_hour: 8
+  nft:
+    circulation_mode: continuous   # continuous(상시) | interval(간헐)
+    interval_on_min: 15            # interval 모드일 때 순환 시간
+    interval_off_min: 15           # interval 모드일 때 정지 시간 (길게 두지 말 것)
+    flow_min_lpm: 3.0              # 최소 순환 유량 (베드 수 × 거터당 1~2 L/min 기준으로 설정)
+    flow_grace_sec: 30             # 펌프 기동 후 유량 판단 유예
+    refill_max_sec: 600            # 원수 보충 최대 시간 (초과 시 밸브 잠금)
+    chiller_on: 22.0               # 양액 수온 ≥ 이면 칠러 ON
+    chiller_off: 20.5
+    water_heater_on: 16.0          # 양액 수온 ≤ 이면 수온 히터 ON
+    water_heater_off: 18.0
+    water_temp_alarm_high: 25.0
+    water_temp_alarm_low: 12.0
 
 # driver: modbus 일 때 사용 — 실제 장비 사양서의 레지스터 번호로 바꾸세요
 modbus:
@@ -56,18 +72,25 @@ modbus:
   parity: N
   host: 192.168.0.50
   tcp_port: 502
-  temp:       {unit: 1, address: 1, scale: 0.1}
-  rh:         {unit: 1, address: 0, scale: 0.1}
-  ec:         {unit: 2, address: 0, scale: 0.01}
-  ph:         {unit: 2, address: 1, scale: 0.01}
-  water_temp: {unit: 2, address: 2, scale: 0.1}
-  level:      {unit: 2, address: 3, scale: 1}
+  temp:          {unit: 1, address: 1, scale: 0.1}
+  rh:            {unit: 1, address: 0, scale: 0.1}
+  ec:            {unit: 2, address: 0, scale: 0.01}
+  ph:            {unit: 2, address: 1, scale: 0.01}
+  water_temp:    {unit: 2, address: 2, scale: 0.1}
+  level_low_low: {unit: 3, address: 0, scale: 1}   # 플로트 스위치 1=물 있음
+  level_low:     {unit: 3, address: 1, scale: 1}
+  level_full:    {unit: 3, address: 2, scale: 1}
+  flow:          {unit: 3, address: 3, scale: 0.1}  # 유량계 없으면 이 줄 삭제
   relays:
-    fan:       {unit: 10, coil: 0}
-    cooler:    {unit: 10, coil: 1}
-    heater:    {unit: 10, coil: 2}
-    fog:       {unit: 10, coil: 3}
-    pump_a:    {unit: 10, coil: 4}
-    pump_b:    {unit: 10, coil: 5}
-    pump_acid: {unit: 10, coil: 6}
-    pump_base: {unit: 10, coil: 7}
+    fan:          {unit: 10, coil: 0}
+    cooler:       {unit: 10, coil: 1}
+    heater:       {unit: 10, coil: 2}
+    fog:          {unit: 10, coil: 3}
+    pump_a:       {unit: 10, coil: 4}
+    pump_b:       {unit: 10, coil: 5}
+    pump_acid:    {unit: 10, coil: 6}
+    pump_base:    {unit: 10, coil: 7}
+    circulation:  {unit: 11, coil: 0}   # NFT 순환펌프
+    refill_valve: {unit: 11, coil: 1}   # 원수 보충·희석 밸브
+    chiller:      {unit: 11, coil: 2}   # 양액 칠러
+    water_heater: {unit: 11, coil: 3}   # 양액 수온 히터

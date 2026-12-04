@@ -21,7 +21,8 @@ class SimDriver:
 
     def __init__(self, cfg: dict):
         self.t, self.rh = 22.0, 65.0
-        self.ec, self.ph = 2.2, 6.4
+        self.ec, self.ph = 1.2, 6.4
+        self.level, self.water_temp = 0.8, 21.0
         self.out = {"fan": False, "cooler": False, "heater": False, "fog": False}
         self.t0 = time.time()
         self.speed = cfg.get("sim_speed", 60.0)  # 1초 = 시뮬레이션 60초
@@ -46,15 +47,28 @@ class SimDriver:
         return round(self.t, 2), round(self.rh, 1)
 
     def read_nutrient(self) -> NutrientReading:
-        self.ec = max(0.5, self.ec - 0.01 + random.gauss(0, 0.005))
-        self.ph = min(8.0, self.ph + 0.01 + random.gauss(0, 0.005))
-        return NutrientReading(round(self.ec, 2), round(self.ph, 2), 20.0, True)
+        # 탱크 모델: 작물이 물을 흡수 → 수위↓, 비료 흡수 → EC↓, pH 서서히 상승
+        self.level -= 0.004
+        if self.out.get("refill_valve"):
+            self.level += 0.05
+            self.ec -= 0.03                          # 원수 유입으로 희석
+        self.ec = max(0.3, self.ec - 0.003 + random.gauss(0, 0.003))
+        self.ph = min(8.0, self.ph + 0.005 + random.gauss(0, 0.003))
+        wt = self.water_temp + (-0.05 if self.out.get("chiller") else 0) \
+            + (0.05 if self.out.get("water_heater") else 0) + 0.01
+        self.water_temp = wt
+        self.level = min(1.0, max(0.0, self.level))
+        flow = 6.0 + random.gauss(0, 0.2) if self.out.get("circulation") else 0.0
+        return NutrientReading(round(self.ec, 2), round(self.ph, 2), round(self.water_temp, 1),
+                               level_ok=self.level > 0.15, refill_needed=self.level < 0.6,
+                               tank_full=self.level > 0.95, flow_lpm=round(flow, 2))
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:
         self.out.update(outputs)
 
-    def dose(self, a: float, b: float, acid: float, base: float) -> None:
-        self.ec += 0.05 * (a + b) / 2
+    def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
+        self.ec += 0.05 * (a + b) / 2 - 0.04 * dilute
+        self.level += 0.01 * dilute
         self.ph -= 0.08 * acid
         self.ph += 0.08 * base
 
@@ -103,10 +117,17 @@ class ModbusDriver:
         return t, rh
 
     def read_nutrient(self) -> NutrientReading | None:
-        vals = {k: self._read_scaled(self.m[k]) for k in ("ec", "ph", "water_temp", "level")}
+        keys = ("ec", "ph", "water_temp", "level_low_low", "level_low", "level_full")
+        vals = {k: self._read_scaled(self.m[k]) for k in keys}
         if any(v is None for v in vals.values()):
             return None
-        return NutrientReading(vals["ec"], vals["ph"], vals["water_temp"], vals["level"] > 0)
+        flow = self._read_scaled(self.m["flow"]) if "flow" in self.m else None
+        # 플로트 스위치: 1 = 해당 수위에 물이 있음
+        return NutrientReading(vals["ec"], vals["ph"], vals["water_temp"],
+                               level_ok=vals["level_low_low"] > 0,
+                               refill_needed=vals["level_low"] <= 0,
+                               tank_full=vals["level_full"] > 0,
+                               flow_lpm=flow)
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:
         relays = self.m["relays"]
@@ -114,9 +135,10 @@ class ModbusDriver:
             r = relays[name]
             self._call(self.client.write_coil, r["coil"], on, unit=r["unit"])
 
-    def dose(self, a: float, b: float, acid: float, base: float) -> None:
+    def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
         relays = self.m["relays"]
-        for name, sec in (("pump_a", a), ("pump_b", b), ("pump_acid", acid), ("pump_base", base)):
+        for name, sec in (("pump_a", a), ("pump_b", b), ("pump_acid", acid),
+                          ("pump_base", base), ("refill_valve", dilute)):
             if sec <= 0:
                 continue
             r = relays[name]

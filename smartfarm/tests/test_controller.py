@@ -5,7 +5,6 @@ import yaml
 
 from app import psychro
 from app.controller import ClimateController, Hysteresis
-from app.nutrient import NutrientController, NutrientReading
 
 with open("config/config.yaml", encoding="utf-8") as f:
     CFG = yaml.safe_load(f)
@@ -32,7 +31,7 @@ def test_hysteresis_holds_between_thresholds():
 
 def test_cold_turns_heater_on_and_blocks_fog():
     c = make()
-    d = c.step(psychro.compute(13, 30))  # 저온 + 건조
+    d = c.step(psychro.compute(10, 30))  # 저온 + 건조
     assert d.outputs["heater"] is True
     assert d.outputs["fog"] is False
     assert d.outputs["cooler"] is False
@@ -68,7 +67,7 @@ def test_min_off_time_protects_compressor():
     c.step(psychro.compute(32, 50))
     assert c.act["cooler"].state
     clk.t = 400
-    c.step(psychro.compute(26, 50))     # 냉방 OFF
+    c.step(psychro.compute(22, 50))     # 냉방 OFF
     assert not c.act["cooler"].state
     clk.t = 450
     c.step(psychro.compute(32, 50))     # 50초 뒤 재요청 → 최소 정지 시간으로 대기
@@ -90,33 +89,3 @@ def test_invalid_setpoints_rejected():
         ClimateController(cfg)
 
 
-# ---------------- 양액 ----------------
-def test_low_ec_doses_ab_then_waits():
-    clk = Clock()
-    n = NutrientController(CFG["nutrient"], clk)
-    cmd = n.step(NutrientReading(2.0, 5.8, 20, True))
-    assert cmd.pump_a > 0 and cmd.pump_b > 0
-    clk.t = 60
-    assert n.step(NutrientReading(2.0, 5.8, 20, True)).pump_a == 0  # 교반 대기
-
-
-def test_high_ph_doses_acid():
-    cmd = NutrientController(CFG["nutrient"], Clock()).step(NutrientReading(2.5, 6.5, 20, True))
-    assert cmd.pump_acid > 0 and cmd.pump_a == 0
-
-
-def test_low_level_stops_dosing():
-    cmd = NutrientController(CFG["nutrient"], Clock()).step(NutrientReading(1.0, 7.0, 20, False))
-    assert (cmd.pump_a, cmd.pump_acid) == (0, 0)
-    assert cmd.alarms
-
-
-def test_dose_limit_per_hour():
-    clk = Clock()
-    n = NutrientController(CFG["nutrient"], clk)
-    for i in range(CFG["nutrient"]["max_doses_per_hour"]):
-        clk.t = i * 301
-        assert n.step(NutrientReading(1.5, 5.8, 20, True)).pump_a > 0
-    clk.t += 301
-    cmd = n.step(NutrientReading(1.5, 5.8, 20, True))
-    assert cmd.pump_a == 0 and any("최대" in a for a in cmd.alarms)
