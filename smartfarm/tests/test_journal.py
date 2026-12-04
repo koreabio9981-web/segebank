@@ -148,3 +148,33 @@ def test_csv_export_for_excel(client):
     assert ",예," not in harvest_row                # 등록 약제·보호구 칸은 농약 기록에만
     assert "테스트수화제" in text and "2026-11-17" in text and "[자동 기록]" in text
     assert client.get("/api/journal-export.csv", params={"start": "2026-11-17", "end": "2026-11-10"}).status_code == 422
+
+
+def test_xlsx_gap_forms(client):
+    import io
+
+    from openpyxl import load_workbook
+    client.put("/api/journal-farm", json={"farm_name": "시험농장", "gap_no": "GAP-0000", "bogus": "x"})
+    assert client.get("/api/journal-farm").json()["farm_name"] == "시험농장"
+    post(client, date="2026-11-01", zone="zone1", kind="planting", crop="상추", variety="적축면", plants=1000)
+    post(client, **PEST)                                                  # 수확 가능일 11-17
+    post(client, date="2026-11-14", zone="zone1", kind="harvest", crop="상추", qty_kg=120)   # 위반
+    post(client, date="2026-11-15", zone="zone1", kind="shipping", lot="20261114-zone1-1", qty_kg=100,
+         destination="공판장")
+    post(client, date="2026-11-15", zone="zone1", kind="hygiene", worker="박", tools_clean=False)
+    r = client.get("/api/journal-export.xlsx", params={"start": "2026-11-01", "end": "2026-11-17", "zone": "zone1"})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/vnd.openxml")
+    wb = load_workbook(io.BytesIO(r.content))
+    assert wb.sheetnames == ["표지", "영농일지", "농약", "비료", "정식", "수확출하", "위생", "작업관찰", "환경자동기록"]
+    assert "시험농장" in wb["농약"]["A2"].value and "GAP-0000" in wb["농약"]["A2"].value
+    daily = [row[0] for row in wb["영농일지"].iter_rows(min_row=4, values_only=True) if row[0]]
+    assert daily[0] == "2026-11-01" and "2026-11-17" in daily             # 기록 없는 날도 한 줄씩
+    pest = list(wb["농약"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
+    assert pest[5] == "테스트수화제" and pest[17] == "2026-11-14" and pest[18] == "부적합"
+    hv = list(wb["수확출하"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
+    assert hv[0] == "20261114-zone1-1" and hv[7] == "공판장" and hv[9] == 20 and hv[10] == "부적합"
+    hy = list(wb["위생"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
+    assert hy[7] == "X"
+    env = list(wb["환경자동기록"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
+    assert env[1] == 15.0 and env[16] == 6.0                             # 가짜 측정값: 실내 최저·난방 시간
+    assert wb["농약"].page_setup.orientation == "landscape"

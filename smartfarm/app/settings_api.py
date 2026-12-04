@@ -118,18 +118,40 @@ def create_app(db_path: str | None = None) -> FastAPI:
     def journal_phi(zone: str = "zone1", date: str | None = None):
         return journal.harvest_restrictions(zone, date or jr.today_kst())
 
-    @app.get("/api/journal-export.csv")
-    def journal_export(start: str, end: str, zone: str | None = None, kind: str | None = None,
-                       summary: bool = True):
+    def period(start: str, end: str) -> list[str]:
         d0 = guard(lambda: jr.Date.fromisoformat(start))
         d1 = guard(lambda: jr.Date.fromisoformat(end))
         if d1 < d0 or (d1 - d0).days > 366:
             raise HTTPException(422, "기간은 시작일 ~ 종료일, 최대 1년")
+        return [(d0 + jr.timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
+
+    @app.get("/api/journal-farm")
+    def farm_get():
+        return journal.get_farm()
+
+    @app.put("/api/journal-farm")
+    def farm_put(body: dict):
+        return journal.put_farm(body)
+
+    @app.get("/api/journal-export.xlsx")
+    def journal_xlsx(start: str, end: str, zone: str | None = None):
+        """GAP 기록 양식 엑셀 (시트 9개)."""
+        from .journal_forms import build_workbook
+        days = period(start, end)
+        sums = {d: jr.daily_summary(journal, d, zone, app.state.journal_reader) for d in days} if zone else {}
+        data = build_workbook(journal.list(zone, start, end), sums, journal.get_farm(), start, end, zone)
+        name = f"GAP-record_{zone or 'all'}_{start}_{end}.xlsx"
+        return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/api/journal-export.csv")
+    def journal_export(start: str, end: str, zone: str | None = None, kind: str | None = None,
+                       summary: bool = True):
+        days = period(start, end)
         entries = journal.list(zone, start, end, kind)
         sums = None
         if summary and zone:
-            sums = [jr.daily_summary(journal, (d0 + jr.timedelta(days=i)).isoformat(), zone,
-                                     app.state.journal_reader) for i in range((d1 - d0).days + 1)]
+            sums = [jr.daily_summary(journal, d, zone, app.state.journal_reader) for d in days]
         name = f"farm-journal_{zone or 'all'}_{start}_{end}.csv"
         return Response(jr.export_csv(entries, sums), media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})

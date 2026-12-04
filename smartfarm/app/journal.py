@@ -125,6 +125,7 @@ class JournalStore:
             c.execute("CREATE INDEX IF NOT EXISTS journal_date ON journal(zone, date)")
             c.execute("CREATE TABLE IF NOT EXISTS journal_daily (date TEXT NOT NULL, zone TEXT NOT NULL, "
                       "data TEXT NOT NULL, PRIMARY KEY (date, zone))")
+            c.execute("CREATE TABLE IF NOT EXISTS farm_info (id INTEGER PRIMARY KEY CHECK (id = 1), data TEXT)")
 
     @contextmanager
     def _conn(self):
@@ -234,6 +235,19 @@ class JournalStore:
                  "phi_days": p["phi_days"], "safe_harvest_date": p["safe_harvest_date"]}
                 for p in self.list(zone, kind="pesticide")
                 if p["date"] <= on < (p["safe_harvest_date"] or "")]
+
+    # ------------------------------------------------------------ 농장 정보 (양식 머리글)
+    def get_farm(self) -> dict:
+        with self._conn() as c:
+            r = c.execute("SELECT data FROM farm_info WHERE id=1").fetchone()
+        return json.loads(r["data"]) if r else {}
+
+    def put_farm(self, data: dict) -> dict:
+        from .journal_forms import FARM_FIELDS
+        clean = {k: str(data.get(k) or "")[:200] for k, _ in FARM_FIELDS}
+        with self._conn() as c:
+            c.execute("INSERT OR REPLACE INTO farm_info(id, data) VALUES (1, ?)", (json.dumps(clean, ensure_ascii=False),))
+        return clean
 
     # ------------------------------------------------------------ 자동 요약 저장
     def get_daily(self, day: str, zone: str) -> dict | None:

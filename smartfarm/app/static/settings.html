@@ -136,15 +136,21 @@
         <div class="msg" id="jMsg"></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <h2 style="margin-bottom:10px">내보내기 (CSV · 엑셀)</h2>
+        <h2 style="margin-bottom:10px">GAP 기록 양식 내보내기</h2>
         <div class="grid">
           <label>시작일<input type="date" id="xFrom"></label>
           <label>종료일<input type="date" id="xTo"></label>
           <label>구분<select id="xKind"><option value="">전체</option></select></label>
         </div>
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="xSum" checked> 날짜별 자동 기록 포함</label>
-        <div class="actions"><button class="btn" id="xBtn">CSV 내려받기</button></div>
-        <p class="note">GAP 심사 때 농약 살포·비료 사용·수확·출하 기록을 기간별로 제출할 수 있습니다.</p>
+        <div class="actions"><button class="btn primary" id="xXlsx">엑셀 양식 (.xlsx)</button>
+          <button class="btn" id="xBtn">CSV</button></div>
+        <p class="note">엑셀 양식: 표지·영농일지(일별)·농약·비료·정식·수확출하·위생·작업관찰·환경 자동 기록 9개 시트,
+          A4 가로 인쇄·서명란 포함. CSV 는 선택한 구분만 한 표로 내보냅니다.</p>
+        <details style="margin-top:10px"><summary>농장 정보 (양식 머리글)</summary>
+          <div class="grid" id="farmForm" style="margin-top:8px"></div>
+          <div class="actions"><button class="btn small" id="farmSave">농장 정보 저장</button></div>
+        </details>
       </div>
     </section>
   </div>
@@ -369,7 +375,7 @@ async function jInit() {
   const zones = [...new Set(["zone1", ...gh.map(g => g.zone)])];
   const cur = $("#jZone").value;
   $("#jZone").innerHTML = zones.map(z => `<option ${z === cur ? "selected" : ""}>${esc(z)}</option>`).join("");
-  await jLoad(); jEdit(null);
+  await Promise.all([jLoad(), farmLoad()]); jEdit(null);
 }
 async function jLoad() {
   const q = `zone=${encodeURIComponent(jZone())}`;
@@ -476,6 +482,21 @@ $("#jZone").onchange = $("#jDate").onchange;
 $("#jPrev").onclick = () => { $("#jDate").value = shift(jDay(), -1); $("#jDate").onchange(); };
 $("#jNext").onclick = () => { $("#jDate").value = shift(jDay(), 1); $("#jDate").onchange(); };
 $("#jToday").onclick = () => { $("#jDate").value = today(); $("#jDate").onchange(); };
+const FARM = [["farm_name","농장명"],["owner","대표자"],["address","주소"],["phone","연락처"],
+              ["gap_no","GAP 인증번호"],["cert_body","인증기관"],["area","재배 면적"],["crops","재배 품목"]];
+async function farmLoad() {
+  const f = await api("journal-farm").catch(() => ({}));
+  $("#farmForm").innerHTML = FARM.map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(f[k] || "")}"></label>`).join("");
+}
+$("#farmSave").onclick = async () => {
+  const d = {}; $("#farmForm").querySelectorAll("input").forEach(el => d[el.name] = el.value.trim());
+  try { await api("journal-farm", {method: "PUT", body: JSON.stringify(d)}); jMsg("농장 정보를 저장했습니다.", true); }
+  catch (e) { jMsg(e.message); }
+};
+$("#xXlsx").onclick = () => {
+  const p = new URLSearchParams({start: $("#xFrom").value, end: $("#xTo").value, zone: jZone()});
+  location.href = "/api/journal-export.xlsx?" + p;
+};
 $("#xBtn").onclick = () => {
   const p = new URLSearchParams({start: $("#xFrom").value, end: $("#xTo").value, zone: jZone(), summary: $("#xSum").checked});
   if ($("#xKind").value) p.set("kind", $("#xKind").value);
