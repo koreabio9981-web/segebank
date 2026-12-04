@@ -11,10 +11,11 @@ import secrets
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import ValidationError
 
+from . import journal as jr
 from . import recipe as recipe_calc
 from .settings_store import (TABLES, Greenhouse, SettingsStore, _fields, calc_recipe,
                              greenhouse_summary)
@@ -37,6 +38,9 @@ def create_app(db_path: str | None = None) -> FastAPI:
     store = SettingsStore(db_path or os.getenv("SETTINGS_DB", "data/settings.db"))
     app = FastAPI(title="스마트팜 설정", dependencies=[Depends(require_login)])
     app.state.store = store
+    journal = jr.JournalStore(store.path)
+    app.state.journal = journal
+    app.state.journal_reader = None          # 시험용 가짜 InfluxDB 읽기 객체를 넣을 수 있음
 
     def table(name: str) -> str:
         if name not in TABLES:
@@ -81,6 +85,54 @@ def create_app(db_path: str | None = None) -> FastAPI:
     @app.get("/api/profile/{zone}")
     def profile(zone: str):
         return store.active_profile(zone) or {}
+
+    # ------------------------------------------------------------ 영농일지
+    # (아래 /api/{t} 일반 경로보다 먼저 등록해야 함)
+    @app.get("/api/journal")
+    def journal_list(zone: str | None = None, start: str | None = None, end: str | None = None,
+                     kind: str | None = None):
+        return journal.list(zone, start, end, kind)
+
+    @app.post("/api/journal", status_code=201)
+    def journal_create(body: dict):
+        return guard(journal.create, body)
+
+    @app.put("/api/journal/{item_id}")
+    def journal_update(item_id: int, body: dict):
+        item = guard(journal.update, item_id, body)
+        if item is None:
+            raise HTTPException(404, "기록이 없습니다")
+        return item
+
+    @app.delete("/api/journal/{item_id}", status_code=204)
+    def journal_delete(item_id: int):
+        if not journal.delete(item_id):
+            raise HTTPException(404, "기록이 없습니다")
+
+    @app.get("/api/journal-summary")
+    def journal_summary(date: str | None = None, zone: str = "zone1"):
+        day = guard(lambda: jr.Date.fromisoformat(date or jr.today_kst()).isoformat())
+        return jr.daily_summary(journal, day, zone, app.state.journal_reader)
+
+    @app.get("/api/journal-phi")
+    def journal_phi(zone: str = "zone1", date: str | None = None):
+        return journal.harvest_restrictions(zone, date or jr.today_kst())
+
+    @app.get("/api/journal-export.csv")
+    def journal_export(start: str, end: str, zone: str | None = None, kind: str | None = None,
+                       summary: bool = True):
+        d0 = guard(lambda: jr.Date.fromisoformat(start))
+        d1 = guard(lambda: jr.Date.fromisoformat(end))
+        if d1 < d0 or (d1 - d0).days > 366:
+            raise HTTPException(422, "기간은 시작일 ~ 종료일, 최대 1년")
+        entries = journal.list(zone, start, end, kind)
+        sums = None
+        if summary and zone:
+            sums = [jr.daily_summary(journal, (d0 + jr.timedelta(days=i)).isoformat(), zone,
+                                     app.state.journal_reader) for i in range((d1 - d0).days + 1)]
+        name = f"farm-journal_{zone or 'all'}_{start}_{end}.csv"
+        return Response(jr.export_csv(entries, sums), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     @app.get("/api/{t}")
     def list_items(t: str):

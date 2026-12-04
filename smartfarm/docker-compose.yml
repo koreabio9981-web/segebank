@@ -69,6 +69,10 @@ services:
     ports: ["8000:8000"]
     environment:
       SETTINGS_DB: /srv/data/settings.db
+      INFLUX_URL: http://influxdb:8086      # 영농일지 자동 기록(하루 요약)용
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
       SETTINGS_USER: ${SETTINGS_USER}
       SETTINGS_PASSWORD: ${SETTINGS_PASSWORD}
     volumes: [./data:/srv/data]
