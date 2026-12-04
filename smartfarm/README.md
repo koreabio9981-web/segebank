@@ -105,6 +105,19 @@ INFLUX_URL=http://localhost:8086 INFLUX_TOKEN=... python -m app.simulate --hours
 모델 계수는 400㎡ 비닐온실·상추 1,200주·양액 1,000L 정도를 가정해 제어 동작이 잘 보이도록 맞춘 값입니다.
 실제 온실 열수지 설계용이 아니며, 현장 데이터가 쌓이면 계수를 실측값으로 보정해야 합니다.
 
+## 2-4. 설비 레이아웃 도면 (`docs/layout/`)
+
+| 도면 | 내용 |
+|---|---|
+| [① 평면 배치도](docs/layout/1_plan.png) | 50 m × 8 m 온실: NFT 베드 4대(거터 20개), 통로, 배기팬·입기 루버·유동팬, 히트펌프, 포그 라인, 센서 위치, 양액·기계실, 제어반, 치수 |
+| [② 양액 배관 흐름도](docs/layout/2_nutrient.png) | 원수 → 보충 밸브 → 탱크(플로트 3) → 순환 펌프 → 필터 → 유량계 → 거터 → 회수, A·B·산·알칼리 도징, 칠러·히터, 포그 계통 |
+| [③ 제어반·통신 결선도](docs/layout/3_control.png) | 전원(UPS·24 V), 제어 PC, RS485 주소 1·2·3·4·10·11, 릴레이 채널 → 전자접촉기 → 장비 |
+
+릴레이·주소 번호는 `config/config.yaml` 과 같습니다. 치수를 바꾸려면 `docs/layout/make_layout.py` 를 고치고 `python docs/layout/make_layout.py` 로 다시 생성하세요.
+도면은 제어 시스템 배치 검토용 예시이며, 실제 치수·장비 용량은 현장 실측과 설비 설계로 확정해야 합니다.
+
+![평면 배치도](docs/layout/1_plan.png)
+
 ## 3. 실행
 
 ```bash
