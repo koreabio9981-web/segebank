@@ -8,7 +8,9 @@
 - 비: 감우기(접점) 또는 최근 rain_hold_sec 안에 우량이 늘었으면 '비'
 - 적설: 적설계 깊이 cm. 강설 판단 = 적설이 늘고 있음 또는 (비 감지 + 외기 ≤ snow_temp_c)
          적설계는 반응이 느리므로 '영하 근처에서 젖음 감지'를 같이 쓴다
-- 광량: 일사 W/m² → 광합성 유효광(PPFD) 근사 × 피복 투과율로 실내 누적광량(DLI, mol/m²/일)
+- 광량: 실내 광센서(PAR, µmol/m²/s)가 있으면 실측값으로 실내 누적광량(DLI, mol/m²/일)을 계산하고,
+         차광커튼이 걷혀 있을 때 '실내 광량 ÷ 외부 일사'로 피복 투과율을 학습한다.
+         광센서가 없거나 고장이면 외부 일사 × 투과율로 추정. 일사 적산(J/cm², 관수용)도 계산
 - 센서 이상 시 안전 쪽: 풍속 이상 → '바람 셈'으로, 감우 이상 → '비'로 본다
 """
 from __future__ import annotations
@@ -21,10 +23,11 @@ from collections import deque
 RANGES = {
     "wind": (0.0, 60.0), "wind_dir": (0.0, 360.0), "solar": (0.0, 1500.0),
     "snow_cm": (0.0, 300.0), "t_out": (-40.0, 60.0), "rh_out": (0.0, 100.0),
-    "rain_mm": (0.0, 1e7),
+    "rain_mm": (0.0, 1e7), "par_in": (0.0, 3000.0),
 }
 NAMES = {"wind": "풍속", "wind_dir": "풍향", "rain": "감우", "rain_mm": "우량", "solar": "일사",
-         "snow_cm": "적설", "t_out": "외기온도", "rh_out": "외기습도"}
+         "snow_cm": "적설", "t_out": "외기온도", "rh_out": "외기습도",
+         "par_in": "실내 광센서"}
 DIRS = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"]
 
 
@@ -61,14 +64,18 @@ class WeatherStation:
         self._day: int | None = None
         self._day_rain0 = 0.0
         self.dli = 0.0
+        self.solar_day = 0.0                                       # 오늘 일사 적산 J/cm²
+        self.trans = self.transmission                             # 학습된 투과율
+        self.shade_factor = c.get("shade_factor", 0.5)            # 차광막 차광률 (50 % 망)
         self._t_last: float | None = None
 
     def _local_day(self, now: float) -> int:
         return int((now / 3600 + self.cfg.get("tz_offset_h", 9)) // 24)
 
-    def update(self, raw: dict | None) -> dict | None:
+    def update(self, raw: dict | None, shade_pct: float = 0.0) -> dict | None:
         """raw: {"wind": m/s, "wind_dir": °, "rain": 0/1, "rain_mm": 누적, "solar": W/m²,
-        "snow_cm": cm, "t_out": ℃, "rh_out": %}. 값이 None 이면 읽기 실패. 키가 없으면 미설치."""
+        "snow_cm": cm, "t_out": ℃, "rh_out": %, "par_in": 실내 µmol/m²/s}.
+        값이 None 이면 읽기 실패. 키가 없으면 미설치. shade_pct: 지금 차광커튼 펼침 %."""
         if raw is None:
             return None
         now = self.clock()
@@ -88,7 +95,7 @@ class WeatherStation:
         # 하루 바뀜 → 누적 초기화
         day = self._local_day(now)
         if self._day != day:
-            self._day, self._day_rain0, self.dli = day, self._rain_total, 0.0
+            self._day, self._day_rain0, self.dli, self.solar_day = day, self._rain_total, 0.0, 0.0
         dt = 0.0 if self._t_last is None else max(0.0, min(now - self._t_last, 600.0))
         self._t_last = now
 
@@ -146,12 +153,32 @@ class WeatherStation:
         cold_wet = bool(out.get("rain")) and out.get("t_out", 99.0) <= self.snow_temp_c
         out["snowing"] = bool(rising or cold_wet)
 
-        # 광량: 실내 DLI 누적
+        # 광량: 일사 적산(관수용), 투과율 학습, 실내 DLI 누적
+        cover = 1.0 - self.shade_factor * max(0.0, min(shade_pct, 100.0)) / 100   # 차광막 통과 비율
         if "solar" in out:
-            ppfd = out["solar"] * self.par_per_w * self.transmission
+            self.solar_day += out["solar"] * dt / 1e4
+            out["solar_day"] = round(self.solar_day, 1)
+        if "par_in" in out and "solar" in out and out["solar"] >= 200 and shade_pct <= 5:
+            t = out["par_in"] / (out["solar"] * self.par_per_w)
+            if 0.2 <= t <= 0.95:                           # 그림자·센서 오염 등 이상값은 학습 안 함
+                self.trans += (t - self.trans) * min(1.0, dt / 3600)   # 약 1시간 평균
+        ppfd = None
+        if "par_in" in out:
+            ppfd = out["par_in"]
+            out["ppfd_src"] = 1.0                          # 1 = 실측, 0 = 추정
+        elif "solar" in out:
+            ppfd = out["solar"] * self.par_per_w * self.trans * cover
+            out["ppfd_src"] = 0.0
+        if ppfd is not None:
             out["ppfd_in"] = round(ppfd, 0)
             self.dli += ppfd * dt / 1e6
             out["dli"] = round(self.dli, 2)
+            # 차광이 없을 때의 실내 광량 (차광 판단용 — 커튼을 쳐도 값이 떨어지지 않아 들썩임 방지)
+            if "solar" in out:
+                out["ppfd_open"] = round(out["solar"] * self.par_per_w * self.trans, 0)
+            else:
+                out["ppfd_open"] = round(ppfd / cover, 0)
+            out["transmission"] = round(self.trans, 3)
 
         # 풍속 고장 → 안전 쪽(바람 셈)으로 판단하도록 표시
         out["faults"] = faults

@@ -41,7 +41,8 @@ def values(rec, meas, field):
 def test_every_device_operates(sim):
     s, _ = sim
     for dev in ("heater", "fan", "cooler", "fog", "refill_valve", "chiller", "water_heater",
-                "roof_open", "roof_close", "side_a_open", "side_a_close", "side_b_open", "side_b_close"):
+                "roof_open", "roof_close", "side_a_open", "side_a_close", "side_b_open", "side_b_close",
+                "shade_deploy", "shade_retract", "irr_zone1", "irr_zone2"):
         assert s.counts[dev] > 0, f"{dev} 가 한 번도 켜지지 않음"
     assert s.counts["dose"] > 0
 
@@ -83,7 +84,7 @@ def test_vent_position_estimate_matches_real(sim):
     _, rec = sim
     rows = [f for _, f, _ in rec.rows["vent"]][360:]
     assert max(abs(f["roof"] - f["roof_real"]) for f in rows) <= 10
-    for s in ("side_a", "side_b"):
+    for s in ("side_a", "side_b", "shade"):
         assert max(abs(f[s] - f[f"{s}_real"]) for f in rows) <= 10
     assert max(f["roof"] for f in rows) == 100
 

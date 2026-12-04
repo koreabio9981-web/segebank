@@ -9,6 +9,7 @@
 - 천창·측창: 개폐 모터 출력에 따라 실제 개도가 움직이고, 개도에 비례해 환기량 증가
 - 외부 기상대: 풍속·풍향·감우·우량(누적 카운터)·일사·적설·외기 온습도
 - 날씨 이벤트: 지정 시간에 비(감우·우량), 강풍, 눈(적설)
+- 차광커튼: 펼친 만큼 실내 광량·일사 열·증산 감소. 실내 광센서(PAR)는 실제 투과율 62 %로 계산
 - 고장 이벤트: 지정 시간에 순환 유량 저하(배관 막힘)
 
 계수는 500평(1,664 ㎡) 4연동 비닐온실·상추 7,200주·양액 3,000 L 정도를 가정해
@@ -55,6 +56,8 @@ class GreenhouseModel:
     flow_lpm: float = 180.0           # 정상 순환 유량
     roof_travel_sec: float = 180.0    # 실제 창 이동 시간 (제어기 설정과 같게)
     side_travel_sec: float = 240.0
+    shade_travel_sec: float = 240.0
+    true_transmission: float = 0.62   # 실제 피복 투과율 (제어기는 0.65 로 시작해 학습)
 
     def __post_init__(self):
         self.rng = random.Random(self.seed)
@@ -67,6 +70,7 @@ class GreenhouseModel:
         self.out: dict[str, bool] = {}
         # 실제 개도 % (제어기는 모름 → 처음에 닫으며 맞춤)
         self.roof = self.side_a = self.side_b = 30.0
+        self.shade = 0.0                  # 차광커튼 실제 펼침 %
         self.rain_mm = 1234.5             # 우량계 누적 카운터 (임의 시작값)
         self.snow_cm = 0.0
 
@@ -108,7 +112,9 @@ class GreenhouseModel:
                 "rain": int(w.rain or w.snow),        # 감우기는 눈에도 젖음
                 "rain_mm": round(self.rain_mm % 6553.6, 1),
                 "solar": round(w.solar, 1), "snow_cm": round(self.snow_cm, 1),
-                "t_out": round(w.t_out, 2), "rh_out": round(w.rh_out, 1)}
+                "t_out": round(w.t_out, 2), "rh_out": round(w.rh_out, 1),
+                "par_in": round(max(0.0, w.solar * 2.02 * self.true_transmission * (1 - 0.5 * self.shade / 100)
+                                    * (1 + self.rng.gauss(0, 0.02))), 0)}
 
     # ---------------------------------------------------------------- 진행
     def advance(self, to_ts: float, max_dt: float = 10.0) -> None:
@@ -135,6 +141,10 @@ class GreenhouseModel:
             d = (1 if o.get(f"{name}_open") else 0) - (1 if o.get(f"{name}_close") else 0)
             pos = getattr(self, name) + d * dt / travel * 100
             setattr(self, name, max(0.0, min(100.0, pos)))
+
+        d = (1 if o.get("shade_deploy") else 0) - (1 if o.get("shade_retract") else 0)
+        self.shade = max(0.0, min(100.0, self.shade + d * dt / self.shade_travel_sec * 100))
+        s = s * (1 - 0.35 * self.shade / 100)   # 차광막: 일사 열·증산 감소 (빛 50 % 중 열은 약 35 %)
 
         # --- 실내 온도 ------------------------------------------------
         leak = 0.012                       # 틈새 환기 (1/분)

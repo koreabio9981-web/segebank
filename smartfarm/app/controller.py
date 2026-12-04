@@ -9,6 +9,9 @@
    히트펌프 냉방은 비·바람으로 창을 닫았을 때만 (창 열고 냉방하면 에너지 낭비)
 6. 외부 기상대: 풍향으로 바람 받는 창을 먼저 닫고, 강설 시 창을 닫고 난방을 올려 지붕 눈을 녹임,
    일사가 없으면(밤) 포그 금지, 적설·호우·기상 센서 이상 알람
+7. 차광커튼: 커튼이 없을 때의 실내 광량(5분 평균)이 강하거나, 고온 + 강광, 오늘 누적광량 충분 → 펼침.
+   강설 시 걷음(지붕 눈 녹이기). 위치는 창과 같은 시간 기반 추정
+8. 육묘 구역 관수: 일사 적산 + 시간 보완 (app/irrigation.py). 환경 센서가 고장 나도 관수는 계속
 """
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
+from .irrigation import NurseryIrrigation
 from .psychro import AirState
 from .vents import Vent, vent_targets
 from .weather import NAMES as WX_NAMES, WeatherStation
@@ -83,6 +87,15 @@ class ClimateController:
         self.cfg = cfg
         self.clock = clock
         self.wx = WeatherStation(cfg.get("weather"), wall_clock or clock)
+        self.irr = NurseryIrrigation(cfg.get("irrigation") or {})
+        sh = cfg.get("shade") or {}
+        self.shade: Vent | None = None
+        if sh.get("enabled"):
+            self.shade = Vent("shade", sh["travel_sec"], sh.get("min_move_pct", 5), sh.get("overrun_sec", 10),
+                              sh.get("reverse_delay_sec", 3), sh.get("hold_sec", 300))
+        self._shade_on = False
+        self._ppfd_avg: float | None = None
+        self._irr_out: dict[str, bool] = self.irr.outputs_off()
         self._snow_heat = False
         sp = cfg["setpoints"]
         self.h_heat = Hysteresis(sp["heat_on"], sp["heat_off"], "low")
@@ -142,16 +155,21 @@ class ClimateController:
         self._fog_cycle_start = None
         for vent in self.vents.values():   # 창은 그 자리에 멈춤
             vent.stop(now)
+        if self.shade:
+            self.shade.stop(now)
         return Decision(self._outputs(), [f"안전 상태: {why}"], [why], self._positions())
 
     def step(self, air: AirState | None, sensor_ok: bool = True,
              weather: dict | None = None) -> Decision:
         """weather: 기상대 원시 값 {"wind", "wind_dir", "rain", "rain_mm", "solar", "snow_cm", ...}
         (없으면 None → 온도·습도로만 제어)."""
-        wx = self.wx.update(weather)
+        wx = self.wx.update(weather, self.shade.pos if self.shade else 0.0)
+        # 육묘 관수는 환경 센서와 무관하게 계속 (일사계만 사용)
+        self._irr_out, irr_reasons = self.irr.step(self.wx.clock(), (wx or {}).get("solar"))
         if air is None or not sensor_ok:
             d = self.safe_state("센서 값 없음/이상")
             d.weather = wx
+            d.reasons += irr_reasons
             return d
 
         now = self.clock()
@@ -239,6 +257,11 @@ class ClimateController:
         elif humid_vent:
             want_fan = True
 
+        # 차광커튼
+        if self.shade:
+            self._shade_step(now, air, wx, reasons)
+        reasons += irr_reasons
+
         # --- 4) 포그 요청 + 인터록 ---------------------------------------
         want_fog = self.h_fog.update(air.hd)
         if want_fog:
@@ -310,11 +333,54 @@ class ClimateController:
         phase = (now - self._fog_cycle_start) % (on_s + off_s)
         return phase < on_s
 
+    def _shade_step(self, now: float, air: AirState, wx: dict | None, reasons: list[str]) -> None:
+        """차광커튼 목표: 0 = 걷음, deploy_pct = 펼침.
+
+        판단에는 '커튼이 없을 때의 실내 광량'(ppfd_open)을 쓴다. 실측 광량은 커튼을 치면 떨어지므로
+        그것으로 판단하면 쳤다 걷었다를 반복하기 때문이다."""
+        sh = self.cfg["shade"]
+        w = wx or {}
+        p_now = w.get("ppfd_open")
+        if p_now is None:
+            self._shade_on, self._ppfd_avg = False, None
+            target = 0.0
+            reasons.append("광량 값 없음 → 차광커튼 걷음")
+        else:
+            tau = sh.get("avg_sec", 300)
+            if self._ppfd_avg is None:
+                self._ppfd_avg = p_now
+            else:
+                self._ppfd_avg += (p_now - self._ppfd_avg) * 10 / (tau + 10)
+            p = self._ppfd_avg
+            dli = w.get("dli", 0.0)
+            hot = air.temp >= sh["temp_on"] and p >= sh["temp_ppfd"]
+            enough = dli >= sh["dli_cap"] and p >= sh["dli_ppfd"]
+            if not self._shade_on and (p >= sh["ppfd_on"] or hot or enough):
+                self._shade_on = True
+            elif self._shade_on and p <= sh["ppfd_off"] and not enough \
+                    and not (air.temp >= sh["temp_on"] - 1.0 and p >= sh["temp_ppfd"]):
+                self._shade_on = False
+            if w.get("snowing"):
+                self._shade_on = False
+                reasons.append("강설 → 차광커튼 걷음 (난방열이 지붕에 닿게)")
+            target = sh["deploy_pct"] if self._shade_on else 0.0
+            if self._shade_on:
+                why = (f"광량 {p:.0f} ≥ {sh['ppfd_on']}" if p >= sh["ppfd_on"] else
+                       f"고온 {air.temp}℃ + 광량 {p:.0f}" if hot else f"누적광량 {dli:.1f} ≥ {sh['dli_cap']} mol")
+                reasons.append(f"차광커튼 {target:.0f}%: {why}")
+        self.shade.update(target, now)
+
     def _outputs(self) -> dict[str, bool]:
         out = {k: a.state for k, a in self.act.items()}
         for name, vent in self.vents.items():
             out[f"{name}_open"], out[f"{name}_close"] = vent._outputs()
+        if self.shade:
+            out["shade_deploy"], out["shade_retract"] = self.shade._outputs()
+        out.update(self._irr_out)
         return out
 
     def _positions(self) -> dict[str, float]:
-        return {name: round(v.pos, 1) for name, v in self.vents.items()}
+        pos = {name: round(v.pos, 1) for name, v in self.vents.items()}
+        if self.shade:
+            pos["shade"] = round(self.shade.pos, 1)
+        return pos

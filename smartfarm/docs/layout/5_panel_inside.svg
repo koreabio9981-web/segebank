@@ -51,49 +51,55 @@
 <text x="439.8" y="246.7" font-size="9" font-weight="400" fill="#607d8b" text-anchor="middle">3P</text>
 <rect x="463.4" y="193.4" width="58.9" height="80.6" rx="2" fill="#f5f5f0" stroke="#90a4ae" stroke-width="1" opacity="1" stroke-dasharray="4 3"/>
 <text x="492.5" y="236.8" font-size="9" font-weight="400" fill="#607d8b" text-anchor="middle">예비</text>
-<rect x="156.5" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="173.6" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS1</text>
+<rect x="156.5" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="172.0" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS1</text>
 <circle cx="158.5" cy="331.8" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="158.5" y="336.3" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">4</text>
-<rect x="193.1" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="210.1" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS2</text>
-<rect x="229.7" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="246.7" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS3</text>
-<rect x="266.2" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="283.3" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS4</text>
-<rect x="302.8" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="319.9" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS5</text>
-<rect x="339.4" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="356.4" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS6</text>
-<rect x="376.0" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="393.0" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS7</text>
-<rect x="412.6" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="429.6" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS8</text>
-<rect x="449.1" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="466.2" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS9</text>
-<rect x="485.7" y="329.8" width="34.1" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="502.8" y="358.6" font-size="7" font-weight="700" fill="#263238" text-anchor="middle">MMS10</text>
-<rect x="156.5" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="173.6" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC1</text>
+<rect x="190.0" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="205.5" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS2</text>
+<rect x="223.5" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="239.0" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS3</text>
+<rect x="256.9" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="272.4" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS4</text>
+<rect x="290.4" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="305.9" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS5</text>
+<rect x="323.9" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="339.4" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS6</text>
+<rect x="357.4" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="372.9" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS7</text>
+<rect x="390.9" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="406.4" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS8</text>
+<rect x="424.3" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="439.8" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS9</text>
+<rect x="457.8" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="473.3" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS10</text>
+<rect x="491.3" y="329.8" width="31.0" height="49.6" rx="2" fill="#fff3e0" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="506.8" y="358.6" font-size="6.5" font-weight="700" fill="#263238" text-anchor="middle">MMS11</text>
+<rect x="156.5" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="172.0" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC1</text>
 <circle cx="158.5" cy="390.7" r="10.0" fill="#fff" stroke="#263238" stroke-width="1.8"/>
 <text x="158.5" y="395.2" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">5</text>
-<rect x="193.1" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="210.1" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC2</text>
-<rect x="229.7" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="246.7" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC3</text>
-<rect x="266.2" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="283.3" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC4</text>
-<rect x="302.8" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="319.9" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC5</text>
-<rect x="339.4" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="356.4" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC6</text>
-<rect x="376.0" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="393.0" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC7</text>
-<rect x="412.6" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="429.6" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC8</text>
-<rect x="449.1" y="388.7" width="34.1" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
-<text x="466.2" y="419.1" font-size="8.5" font-weight="700" fill="#263238" text-anchor="middle">MC9</text>
-<text x="339.4" y="471.8" font-size="8.5" font-weight="400" fill="#607d8b" text-anchor="middle">MC2·MC3 = 천창 정·역 (기계식 인터록)</text>
+<rect x="190.0" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="205.5" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC2</text>
+<rect x="223.5" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="239.0" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC3</text>
+<rect x="256.9" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="272.4" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC4</text>
+<rect x="290.4" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="305.9" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC5</text>
+<rect x="323.9" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="339.4" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC6</text>
+<rect x="357.4" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="372.9" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC7</text>
+<rect x="390.9" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="406.4" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC8</text>
+<rect x="424.3" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="439.8" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC9</text>
+<rect x="457.8" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="473.3" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC10</text>
+<rect x="491.3" y="388.7" width="31.0" height="52.7" rx="2" fill="#e3f2fd" stroke="#37474f" stroke-width="1.1" opacity="1"/>
+<text x="506.8" y="419.1" font-size="8" font-weight="700" fill="#263238" text-anchor="middle">MC11</text>
+<text x="339.4" y="471.8" font-size="8.5" font-weight="400" fill="#607d8b" text-anchor="middle">MC2·3 = 천창 정·역, MC10·11 = 차광커튼 정·역 (기계식 인터록)</text>
 <rect x="156.5" y="497.2" width="58.9" height="86.8" rx="2" fill="#ede7f6" stroke="#37474f" stroke-width="1.1" opacity="1"/>
 <text x="185.9" y="540.6" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">SMPS</text>
 <text x="185.9" y="553.6" font-size="9" font-weight="400" fill="#607d8b" text-anchor="middle">24V 5A</text>
@@ -220,12 +226,12 @@
 <text x="1046.0" y="244.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">2P 10A ×6, 2P 20A ×1, 3P 10A ×1</text>
 <rect x="700.0" y="252.0" width="760.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="269.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">4</text>
-<text x="756.0" y="269.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">전동기 보호 차단기 MMS1–10</text>
-<text x="1046.0" y="269.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">1.6–2.5A ×4 · 1–1.6A ×4 · 4–6.3A · 2.5–4A</text>
+<text x="756.0" y="269.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">전동기 보호 차단기 MMS1–11</text>
+<text x="1046.0" y="269.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">1.6–2.5A ×4 · 1–1.6A ×5 · 4–6.3A · 2.5–4A</text>
 <rect x="700.0" y="277.0" width="760.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="294.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">5</text>
-<text x="756.0" y="294.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">전자접촉기 MC1–MC9</text>
-<text x="1046.0" y="294.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">9A ×7 (MC2·3 기계식 인터록), 12A, 18A</text>
+<text x="756.0" y="294.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">전자접촉기 MC1–MC11</text>
+<text x="1046.0" y="294.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">9A ×9 (MC2·3, MC10·11 기계식 인터록), 12A, 18A</text>
 <rect x="700.0" y="302.0" width="760.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="319.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">6</text>
 <text x="756.0" y="319.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">직류 전원 SMPS</text>
@@ -237,7 +243,7 @@
 <rect x="700.0" y="352.0" width="760.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">8</text>
 <text x="756.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">퓨즈 단자 F1–F8</text>
-<text x="1046.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">제어 2A · 24V 1A · 원액펌프 2A ×4 · 북·남 측창 10A ×2</text>
+<text x="1046.0" y="369.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">제어 2A · 24V 1A · 원액펌프 2A ×4 · 측창 10A ×2 (+관수밸브 2A ×2)</text>
 <rect x="700.0" y="377.0" width="760.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
 <text x="706.0" y="394.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">9</text>
 <text x="756.0" y="394.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">Modbus 릴레이 모듈 #10·#11·#12</text>

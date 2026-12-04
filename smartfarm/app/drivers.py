@@ -112,8 +112,10 @@ class ModbusDriver:
         읽기 실패한 항목은 None 으로 넘겨 처리부(app/weather.py)가 '센서 이상'으로 판단한다.
         항목: wind(m/s), wind_dir(°, 불어오는 방향), rain(감우 1=비), rain_mm(우량 누적 카운터),
               solar(일사 W/m²), snow_cm(적설 cm), t_out(℃), rh_out(%)
+        실내 광센서(modbus.light.par_in, µmol/m²/s)도 같이 읽어 par_in 으로 넘긴다.
         설정이 하나도 없으면 None → 날씨 조건 없이 온도·습도로만 창 제어."""
         specs = dict(self.m.get("weather") or {})
+        specs.update(self.m.get("light") or {})
         for k in ("wind", "rain"):              # 예전 설정(최상위 wind·rain)도 지원
             if k in self.m and k not in specs:
                 specs[k] = self.m[k]

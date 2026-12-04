@@ -86,14 +86,14 @@ def test_strong_wind_closes_all_and_alarms():
     c, clk = make()
     run(c, clk, psychro.compute(26, 60), 900)
     d = run(c, clk, psychro.compute(26, 60), 600, weather={"wind": 12})
-    assert d.positions == {"roof": 0, "side_a": 0, "side_b": 0}
+    assert all(d.positions[k] == 0 for k in ("roof", "side_a", "side_b"))
     assert any("강풍" in a for a in d.alarms)
 
 
 def test_heating_keeps_vents_closed_and_humid_opens_roof_a_little():
     c, clk = make()
     d = run(c, clk, psychro.compute(10, 60), 600)
-    assert d.outputs["heater"] and d.positions == {"roof": 0, "side_a": 0, "side_b": 0}
+    assert d.outputs["heater"] and all(d.positions[k] == 0 for k in ("roof", "side_a", "side_b"))
     c, clk = make()
     d = run(c, clk, psychro.compute(18, 88), 900)   # 따뜻하지만 과습 (결로 위험은 아님)
     assert 5 <= d.positions["roof"] <= 20

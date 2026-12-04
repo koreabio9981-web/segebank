@@ -73,6 +73,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
 
     fails, cycle = 0, 0
     climate_alarm = nutrient_critical = False
+    last_solar = None                 # NFT 일사 연동 순환용
     while max_cycles is None or cycle < max_cycles:
         started = time.monotonic()
         cycle += 1
@@ -109,6 +110,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                 log.error("기상 센서 읽기 오류: %s", e)
             decision = climate.step(air, sensor_ok=air is not None, weather=weather)
             climate_alarm = any(a.startswith(ALARM_PREFIXES) for a in decision.alarms)
+            last_solar = (decision.weather or {}).get("solar")
             try:
                 driver.write_outputs(decision.outputs)
             except Exception as e:
@@ -135,7 +137,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                 except Exception as e:
                     log.error("양액 센서 읽기 오류: %s", e)
                     r = None
-                cmd = nutrient.step(r)
+                cmd = nutrient.step(r, solar=last_solar)
                 driver.write_outputs(cmd.states)   # 순환펌프·보충밸브·칠러·수온히터
                 if any((cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base, cmd.dilute)):
                     driver.dose(cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base, cmd.dilute)

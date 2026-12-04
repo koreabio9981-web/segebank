@@ -15,8 +15,8 @@
 <rect x="410.0" y="210.0" width="80.0" height="46.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.5" opacity="1"/>
 <text x="450.0" y="230.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">ELB 4P</text>
 <text x="450.0" y="247.0" font-size="11" font-weight="400" fill="#263238" text-anchor="middle">50A 30mA</text>
-<line x1="50.0" y1="330.0" x2="827.0" y2="330.0" stroke="#c62828" stroke-width="5"/>
-<text x="777.0" y="318.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">모선 R·S·T·N</text>
+<line x1="50.0" y1="330.0" x2="894.0" y2="330.0" stroke="#c62828" stroke-width="5"/>
+<text x="844.0" y="318.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">모선 R·S·T·N</text>
 <line x1="70.0" y1="330.0" x2="70.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="70.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="42.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
@@ -50,91 +50,101 @@
 <line x1="271.0" y1="330.0" x2="271.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="271.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="243.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="271.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MMS10</text>
+<text x="271.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MMS11</text>
 <rect x="243.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="271.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC5</text>
+<text x="271.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC10·11</text>
 <circle cx="271.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
 <text x="271.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
-<text x="271.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">NFT</text>
+<text x="271.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">SC</text>
 <text x="271.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">RST</text>
 <line x1="338.0" y1="330.0" x2="338.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="338.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="310.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="338.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB8</text>
+<text x="338.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MMS10</text>
 <rect x="310.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="338.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC6</text>
+<text x="338.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC5</text>
 <circle cx="338.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
-<text x="338.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">H</text>
-<text x="338.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">WH</text>
+<text x="338.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
+<text x="338.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">NFT</text>
 <text x="338.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">RST</text>
 <line x1="405.0" y1="330.0" x2="405.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="405.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="377.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="405.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB4</text>
+<text x="405.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB8</text>
 <rect x="377.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="405.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC9</text>
+<text x="405.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC6</text>
 <circle cx="405.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
-<text x="405.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
-<text x="405.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CH</text>
-<text x="405.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">R</text>
+<text x="405.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">H</text>
+<text x="405.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">WH</text>
+<text x="405.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">RST</text>
 <line x1="472.0" y1="330.0" x2="472.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="472.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="444.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="472.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB6</text>
-<rect x="444.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="472.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">RY#10</text>
-<rect x="449.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
-<text x="472.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
-<text x="472.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">DP</text>
+<text x="472.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB4</text>
+<rect x="444.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="472.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC9</text>
+<circle cx="472.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
+<text x="472.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
+<text x="472.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CH</text>
 <text x="472.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">R</text>
 <line x1="539.0" y1="330.0" x2="539.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="539.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="511.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="539.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB2</text>
-<rect x="511.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="539.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC7</text>
-<circle cx="539.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
-<text x="539.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
-<text x="539.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CFA</text>
-<text x="539.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">S</text>
+<text x="539.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB6</text>
+<rect x="511.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="539.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">RY#10</text>
+<rect x="516.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="539.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
+<text x="539.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">DP</text>
+<text x="539.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">R</text>
 <line x1="606.0" y1="330.0" x2="606.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="606.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="578.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="606.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB5</text>
-<rect x="578.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="606.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">SMPS</text>
-<rect x="583.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
-<text x="606.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
-<text x="606.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">SV</text>
+<text x="606.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB2</text>
+<rect x="578.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="606.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC7</text>
+<circle cx="606.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
+<text x="606.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
+<text x="606.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CFA</text>
 <text x="606.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">S</text>
 <line x1="673.0" y1="330.0" x2="673.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="673.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="645.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="673.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB3</text>
-<rect x="645.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="673.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC8</text>
-<circle cx="673.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
-<text x="673.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
-<text x="673.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CFB</text>
-<text x="673.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">T</text>
+<text x="673.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB5</text>
+<rect x="645.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="673.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">SMPS</text>
+<rect x="650.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="673.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
+<text x="673.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">SV</text>
+<text x="673.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">S</text>
 <line x1="740.0" y1="330.0" x2="740.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="740.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="712.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="740.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB7</text>
-<rect x="717.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
-<text x="740.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
-<text x="740.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">PNL</text>
+<text x="740.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB3</text>
+<rect x="712.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e3f2fd" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="740.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">MC8</text>
+<circle cx="740.0" cy="610.0" r="21.0" fill="#fff" stroke="#37474f" stroke-width="1.6"/>
+<text x="740.0" y="616.0" font-size="15" font-weight="700" fill="#263238" text-anchor="middle">M</text>
+<text x="740.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CFB</text>
 <text x="740.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">T</text>
 <line x1="807.0" y1="330.0" x2="807.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
 <circle cx="807.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
 <rect x="779.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="807.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB1</text>
-<rect x="779.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
-<text x="807.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">UPS</text>
+<text x="807.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB7</text>
 <rect x="784.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
 <text x="807.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
-<text x="807.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CTL</text>
+<text x="807.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">PNL</text>
 <text x="807.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">T</text>
+<line x1="874.0" y1="330.0" x2="874.0" y2="590.0" stroke="#c62828" stroke-width="2"/>
+<circle cx="874.0" cy="330.0" r="4.0" fill="#c62828" stroke="none" stroke-width="1"/>
+<rect x="846.0" y="365.0" width="56.0" height="34.0" rx="0" fill="#fff3e0" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="874.0" y="387.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">CB1</text>
+<rect x="846.0" y="440.0" width="56.0" height="34.0" rx="0" fill="#e8f5e9" stroke="#37474f" stroke-width="1.2" opacity="1"/>
+<text x="874.0" y="462.0" font-size="10" font-weight="700" fill="#263238" text-anchor="middle">UPS</text>
+<rect x="851.0" y="590.0" width="46.0" height="40.0" rx="4" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="874.0" y="615.0" font-size="10.5" font-weight="400" fill="#263238" text-anchor="middle">부하</text>
+<text x="874.0" y="652.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle">CTL</text>
+<text x="874.0" y="668.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">T</text>
 <rect x="685.0" y="112.0" width="160.0" height="74.0" rx="6" fill="#fff" stroke="#e53935" stroke-width="1.5" opacity="1" stroke-dasharray="6 4"/>
 <text x="765.0" y="136.0" font-size="12" font-weight="700" fill="#e53935" text-anchor="middle">히트펌프 4대</text>
 <text x="765.0" y="153.0" font-size="10" font-weight="400" fill="#607d8b" text-anchor="middle">동력: 분전반 별도 회로</text>
@@ -172,82 +182,90 @@
 <text x="586.0" y="792.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RST</text>
 <text x="630.0" y="792.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.8</text>
 <rect x="40.0" y="800.0" width="624.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">NFT</text>
-<text x="94.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MMS10 2.5–4A</text>
-<text x="244.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC5 9A</text>
-<text x="384.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">NFT 순환펌프 1.5</text>
-<text x="544.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
+<text x="46.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">SC</text>
+<text x="94.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MMS11 1–1.6A</text>
+<text x="244.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC10·11 9A 정·역</text>
+<text x="384.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">차광커튼 모터 0.4</text>
+<text x="544.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.4</text>
 <text x="586.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RST</text>
-<text x="630.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">3.5</text>
+<text x="630.0" y="817.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.1</text>
 <rect x="40.0" y="825.0" width="624.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">WH</text>
-<text x="94.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB8 3P 10A</text>
-<text x="244.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC6 9A</text>
-<text x="384.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">수온 히터 3.0</text>
-<text x="544.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">3</text>
+<text x="46.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">NFT</text>
+<text x="94.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MMS10 2.5–4A</text>
+<text x="244.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC5 9A</text>
+<text x="384.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">NFT 순환펌프 1.5</text>
+<text x="544.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
 <text x="586.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RST</text>
-<text x="630.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.6</text>
+<text x="630.0" y="842.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">3.5</text>
 <rect x="40.0" y="850.0" width="624.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CH</text>
-<text x="94.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB4 2P 20A</text>
-<text x="244.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC9 18A</text>
-<text x="384.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">양액 칠러 1.5</text>
-<text x="544.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
-<text x="586.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">R</text>
-<text x="630.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">8</text>
+<text x="46.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">WH</text>
+<text x="94.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB8 3P 10A</text>
+<text x="244.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC6 9A</text>
+<text x="384.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">수온 히터 3.0</text>
+<text x="544.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">3</text>
+<text x="586.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RST</text>
+<text x="630.0" y="867.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.6</text>
 <rect x="40.0" y="875.0" width="624.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">DP</text>
-<text x="94.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB6 2P 10A</text>
-<text x="244.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">릴레이 직결·F 2A</text>
-<text x="384.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">원액펌프 4·보충밸브</text>
-<text x="544.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.25</text>
+<text x="46.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CH</text>
+<text x="94.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB4 2P 20A</text>
+<text x="244.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC9 18A</text>
+<text x="384.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">양액 칠러 1.5</text>
+<text x="544.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
 <text x="586.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">R</text>
-<text x="630.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.3</text>
+<text x="630.0" y="892.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">8</text>
 <rect x="40.0" y="900.0" width="624.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CFA</text>
-<text x="94.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB2 2P 10A</text>
-<text x="244.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC7 9A</text>
-<text x="384.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">유동팬 8대 (A)</text>
-<text x="544.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.8</text>
-<text x="586.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">S</text>
-<text x="630.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.3</text>
+<text x="46.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">DP</text>
+<text x="94.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB6 2P 10A</text>
+<text x="244.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">릴레이 직결·F 2A</text>
+<text x="384.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">원액펌프·보충·관수밸브</text>
+<text x="544.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.3</text>
+<text x="586.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">R</text>
+<text x="630.0" y="917.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
 <rect x="40.0" y="925.0" width="624.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">SV</text>
-<text x="94.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB5 2P 10A</text>
-<text x="244.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">SMPS 24V 20A</text>
-<text x="384.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">측창 개폐기 2대</text>
-<text x="544.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.5</text>
+<text x="46.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CFA</text>
+<text x="94.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB2 2P 10A</text>
+<text x="244.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC7 9A</text>
+<text x="384.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">유동팬 8대 (A)</text>
+<text x="544.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.8</text>
 <text x="586.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">S</text>
-<text x="630.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">2.6</text>
+<text x="630.0" y="942.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.3</text>
 <rect x="40.0" y="950.0" width="624.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CFB</text>
-<text x="94.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB3 2P 10A</text>
-<text x="244.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC8 9A</text>
-<text x="384.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">유동팬 8대 (B)</text>
-<text x="544.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.8</text>
-<text x="586.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">T</text>
-<text x="630.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.3</text>
+<text x="46.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">SV</text>
+<text x="94.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB5 2P 10A</text>
+<text x="244.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">SMPS 24V 20A</text>
+<text x="384.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">측창 개폐기 2대</text>
+<text x="544.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.5</text>
+<text x="586.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">S</text>
+<text x="630.0" y="967.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">2.6</text>
 <rect x="40.0" y="975.0" width="624.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">PNL</text>
-<text x="94.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB7 2P 10A</text>
-<text x="244.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">—</text>
-<text x="384.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">반 내 팬·히터·콘센트</text>
-<text x="544.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.2</text>
+<text x="46.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CFB</text>
+<text x="94.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB3 2P 10A</text>
+<text x="244.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">MC8 9A</text>
+<text x="384.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">유동팬 8대 (B)</text>
+<text x="544.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.8</text>
 <text x="586.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">T</text>
-<text x="630.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1</text>
+<text x="630.0" y="992.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">4.3</text>
 <rect x="40.0" y="1000.0" width="624.0" height="25.0" rx="0" fill="#fafafa" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
-<text x="46.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CTL</text>
-<text x="94.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB1 2P 10A</text>
-<text x="244.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">UPS 1kVA</text>
-<text x="384.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">PC·허브·SMPS 24V</text>
-<text x="544.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.3</text>
+<text x="46.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">PNL</text>
+<text x="94.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB7 2P 10A</text>
+<text x="244.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">—</text>
+<text x="384.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">반 내 팬·히터·콘센트</text>
+<text x="544.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.2</text>
 <text x="586.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">T</text>
-<text x="630.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
-<text x="40.0" y="1051.0" font-size="13" font-weight="700" fill="#263238" text-anchor="start">상별 전류(추정): R 34.2 A · S 31.8 A · T 31.7 A  / 합계 약 15.7 kW</text>
-<text x="40.0" y="1073.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ 상 불평형 약 8 %. 천창 모터는 움직일 때만 돌아 실제 최대는 더 낮음.</text>
-<text x="40.0" y="1093.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ ELB 4P 50A, 주 간선 16㎟ (최대 상 약 34 A × 1.25 + 증설 여유).</text>
-<text x="40.0" y="1113.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ 분기 2.5㎟(칠러 4㎟), 제어 1.5㎟, 신호 0.75㎟ 차폐선. 거리·전압강하로 다시 확인.</text>
-<text x="40.0" y="1141.0" font-size="12" font-weight="700" fill="#e53935" text-anchor="start">히트펌프(난방 150~250 kW급)는 별도 — 수전(한전 계약) 용량을 먼저 확인할 것</text>
+<text x="630.0" y="1017.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1</text>
+<rect x="40.0" y="1025.0" width="624.0" height="25.0" rx="0" fill="#fff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
+<text x="46.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CTL</text>
+<text x="94.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">CB1 2P 10A</text>
+<text x="244.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">UPS 1kVA</text>
+<text x="384.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">PC·허브·SMPS 24V</text>
+<text x="544.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">0.3</text>
+<text x="586.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">T</text>
+<text x="630.0" y="1042.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">1.5</text>
+<text x="40.0" y="1076.0" font-size="13" font-weight="700" fill="#263238" text-anchor="start">상별 전류(추정): R 35.5 A · S 32.9 A · T 32.8 A  / 합계 약 16.1 kW</text>
+<text x="40.0" y="1098.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ 상 불평형 약 8 %. 천창·차광 모터는 움직일 때만 돌아 실제 최대는 더 낮음.</text>
+<text x="40.0" y="1118.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ ELB 4P 50A, 주 간선 16㎟ (최대 상 약 36 A × 1.25 + 증설 여유).</text>
+<text x="40.0" y="1138.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">→ 분기 2.5㎟(칠러 4㎟), 제어 1.5㎟, 신호 0.75㎟ 차폐선. 거리·전압강하로 다시 확인.</text>
+<text x="40.0" y="1166.0" font-size="12" font-weight="700" fill="#e53935" text-anchor="start">히트펌프(난방 150~250 kW급)는 별도 — 수전(한전 계약) 용량을 먼저 확인할 것</text>
 <line x1="930.0" y1="150.0" x2="930.0" y2="920.0" stroke="#c62828" stroke-width="3"/>
 <line x1="1740.0" y1="150.0" x2="1740.0" y2="920.0" stroke="#c62828" stroke-width="3"/>
 <text x="930.0" y="142.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle">L (F1 2A)</text>
@@ -554,7 +572,9 @@
 <text x="1590.0" y="722.0" font-size="10.5" font-weight="700" fill="#263238" text-anchor="middle">닫힘중</text>
 <text x="940.0" y="786.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(f) 측창 북·남 (DC 24 V 개폐기, 따로 제어): 북 RY12-0/1 → RY-AO/AC, 남 RY12-2/3 → RY-BO/BC.</text>
 <text x="940.0" y="804.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">     접점으로 모터 극성을 바꿔 정·역 운전, 열림·닫힘은 서로 b접점으로 막음. 수동 버튼은 북·남 함께 동작</text>
-<text x="940.0" y="850.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(g) 전원등</text>
+<text x="940.0" y="822.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(f') 차광커튼: RY12-4·5 → MC10·MC11 정·역 — (d)(e)와 같은 회로 (MMS11 보조a, 펼침중·걷음중 등)</text>
+<text x="940.0" y="840.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">     육묘 관수 밸브: RY12-6·7 → AC 220 V 전자밸브 직결 (퓨즈 2A), 선택스위치 수동 = 두 밸브 함께 열림</text>
+<text x="940.0" y="862.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="start">(g) 전원등</text>
 <line x1="930.0" y1="885.0" x2="1740.0" y2="885.0" stroke="#263238" stroke-width="1.6"/>
 <circle cx="930.0" cy="885.0" r="3.5" fill="#263238" stroke="none" stroke-width="1"/>
 <rect x="1320.0" y="870.0" width="30.0" height="30.0" rx="0" fill="#fff" stroke="none" stroke-width="1" opacity="1"/>
@@ -658,9 +678,9 @@
 <line x1="1551.0" y1="1409.0" x2="1569.0" y2="1427.0" stroke="#263238" stroke-width="1.4"/>
 <line x1="1551.0" y1="1427.0" x2="1569.0" y2="1409.0" stroke="#263238" stroke-width="1.4"/>
 <text x="1560.0" y="1399.0" font-size="10.5" font-weight="700" fill="#263238" text-anchor="middle">GL 자동운전</text>
-<text x="40.0" y="1185.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(b) RY-LL = 저저수위 플로트 보조계전기. 물 없으면 수동 위치에서도 정지(공운전 방지)</text>
-<text x="40.0" y="1207.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(b) RY11-0 은 b접점: PC·통신·전원이 죽어 코일이 꺼지면 접점이 닫혀 펌프는 계속 돎</text>
-<text x="40.0" y="1229.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(c) RY-C·RY-H 의 a접점 → 히트펌프 실내기 외부운전 단자 (4대 병렬). 서로 b접점으로 막음</text>
-<text x="40.0" y="1251.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(d)(e) 천창 모터 4대는 MC2·MC3 를 함께 씀 → 모터마다 내장 리밋 스위치 필수</text>
-<text x="40.0" y="1273.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">      (리밋 없는 모터면 모터별 MC 쌍 + 리밋 스위치로 바꿀 것)</text>
+<text x="40.0" y="1210.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(b) RY-LL = 저저수위 플로트 보조계전기. 물 없으면 수동 위치에서도 정지(공운전 방지)</text>
+<text x="40.0" y="1232.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(b) RY11-0 은 b접점: PC·통신·전원이 죽어 코일이 꺼지면 접점이 닫혀 펌프는 계속 돎</text>
+<text x="40.0" y="1254.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(c) RY-C·RY-H 의 a접점 → 히트펌프 실내기 외부운전 단자 (4대 병렬). 서로 b접점으로 막음</text>
+<text x="40.0" y="1276.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">(d)(e) 천창 모터 4대는 MC2·MC3 를 함께 씀 → 모터마다 내장 리밋 스위치 필수</text>
+<text x="40.0" y="1298.0" font-size="11.5" font-weight="400" fill="#263238" text-anchor="start">      (리밋 없는 모터면 모터별 MC 쌍 + 리밋 스위치로 바꿀 것)</text>
 </svg>

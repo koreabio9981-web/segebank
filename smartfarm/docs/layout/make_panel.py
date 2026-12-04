@@ -31,10 +31,11 @@ LOADS = [
     ("EF", "MMS1–4 각 1.6–2.5A", "MC1 12A", "배기팬 4대 × 0.75", 3.0, "RST", 7.6, "M"),
     ("RV", "MMS5–8 각 1–1.6A", "MC2·MC3 9A 정·역", "천창 모터 4대 × 0.4", 1.6, "RST", 4.4, "M"),
     ("FOG", "MMS9 4–6.3A", "MC4 9A", "포그 펌프 2.2", 2.2, "RST", 4.8, "M"),
+    ("SC", "MMS11 1–1.6A", "MC10·11 9A 정·역", "차광커튼 모터 0.4", 0.4, "RST", 1.1, "M"),
     ("NFT", "MMS10 2.5–4A", "MC5 9A", "NFT 순환펌프 1.5", 1.5, "RST", 3.5, "M"),
     ("WH", "CB8 3P 10A", "MC6 9A", "수온 히터 3.0", 3.0, "RST", 4.6, "H"),
     ("CH", "CB4 2P 20A", "MC9 18A", "양액 칠러 1.5", 1.5, "R", 8.0, "M"),
-    ("DP", "CB6 2P 10A", "릴레이 직결·F 2A", "원액펌프 4·보충밸브", 0.25, "R", 1.3, "P"),
+    ("DP", "CB6 2P 10A", "릴레이 직결·F 2A", "원액펌프·보충·관수밸브", 0.3, "R", 1.5, "P"),
     ("CFA", "CB2 2P 10A", "MC7 9A", "유동팬 8대 (A)", 0.8, "S", 4.3, "M"),
     ("SV", "CB5 2P 10A", "SMPS 24V 20A", "측창 개폐기 2대", 0.5, "S", 2.6, "P"),
     ("CFB", "CB3 2P 10A", "MC8 9A", "유동팬 8대 (B)", 0.8, "T", 4.3, "M"),
@@ -71,9 +72,9 @@ def table(g: Svg, x, y, cols, rows, widths, row_h=26, head_fill="#eceff1", size=
 # =============================================================================
 # 4. 문짝 배치도
 # =============================================================================
-DOOR_CLIMATE = ["배기팬", "천창", "측창", "유동팬", "포그", "냉방", "난방"]
-DOOR_NFT = ["순환펌프", "원수보충", "칠러", "수온히터", "원액투입", "예비", "예비"]
-VENTS = ("천창", "측창")
+DOOR_CLIMATE = ["배기팬", "천창", "측창", "차광", "유동팬", "포그", "냉방", "난방"]
+DOOR_NFT = ["순환펌프", "원수보충", "칠러", "수온히터", "원액투입", "육묘관수", "예비", "예비"]
+VENTS = ("천창", "측창", "차광")
 
 
 def door() -> Path:
@@ -127,7 +128,7 @@ def door() -> Path:
 
     def plate(x, y, label):
         cx, cy = P(x, y)
-        g.rect(cx - 43, cy - 12, 86, 24, fill="#fff", stroke="#78909c", sw=1, rx=2)
+        g.rect(cx - 39, cy - 12, 78, 24, fill="#fff", stroke="#78909c", sw=1, rx=2)
         g.text(cx, cy + 5, label, size=12, weight=700, anchor="middle")
 
     lamp(85, 140, K["white"], "전원", "WL AC220V")
@@ -148,7 +149,7 @@ def door() -> Path:
     g.text(ex, ey + 48, "비상정지", size=12, weight=700, fill=K["red"], anchor="middle")
     g.text(ex, ey + 62, "EMS 2b 잠금식", size=9.5, fill=C["muted"], anchor="middle")
 
-    xs = [62 + i * 107 for i in range(7)]
+    xs = [58 + i * 94 for i in range(8)]
     for top, title, names, col in ((235, "환경 제어", DOOR_CLIMATE, C["air"]),
                                    (590, "NFT 양액", DOOR_NFT, C["return"])):
         rx, ry = P(12, top)
@@ -163,11 +164,12 @@ def door() -> Path:
                 g.text(cx, cy + 4, "막음", size=8.5, fill=C["muted"], anchor="middle")
                 continue
             if name in VENTS:
-                lamp(x - 25, top + 112, "#ffca28", "열림", "")
-                lamp(x + 25, top + 112, "#ffa000", "닫힘", "")
+                op, cl = ("펼침", "걷음") if name == "차광" else ("열림", "닫힘")
+                lamp(x - 22, top + 112, "#ffca28", op, "")
+                lamp(x + 22, top + 112, "#ffa000", cl, "")
                 knob(x, top + 205, [("수동", -22, -18), ("자동", 22, -18)])
-                pb(x - 28, top + 275, "#43a047", "열림")
-                pb(x + 28, top + 275, "#e53935", "닫힘")
+                pb(x - 24, top + 275, "#43a047", op)
+                pb(x + 24, top + 275, "#e53935", cl)
                 continue
             lamp(x, top + 115, "#66bb6a", "운전", "")
             if name in ("유동팬", "원액투입"):
@@ -208,8 +210,9 @@ def door() -> Path:
         ["GL", "장비 운전등", "녹색 Ø22, AC 220 V (MC 보조 a접점)"],
         ["SS", "선택 3단", "수동–정지–자동, Ø22"],
         ["SS", "선택 2단", "정지–자동 (유동팬·원액투입) / 수동–자동 (창)"],
-        ["PB", "창 열림·닫힘", "녹·적 누름버튼 Ø22 (수동 위치에서만 동작)"],
+        ["PB", "창 열림·닫힘", "녹·적 누름버튼 Ø22 (수동 위치에서만 동작, 차광 = 펼침·걷음)"],
         ["YL", "창 열림중·닫힘중", "황색 Ø22, AC 220 V"],
+        ["SS", "육묘관수 3단", "수동 = 두 구역 밸브 함께 열림 (손으로 물 줄 때)"],
     ], [64, 130, 510], row_h=25)
     g.text(x0, y + 36, "선택스위치 동작", size=16, weight=700)
     y = table(g, x0, y + 48, ["위치", "동작"], [
@@ -279,11 +282,12 @@ def inside() -> Path:
     g.text(X(617), Y(140), "예비", size=9, fill=C["muted"], anchor="middle")
 
     # 2열: MMS + MC
-    for i in range(10):
-        R(75 + i * 59, 290, 55, 80, f"MMS{i + 1}", K["brk"], 4 if i == 0 else None, size=7)
-    for i in range(9):
-        R(75 + i * 59, 385, 55, 85, f"MC{i + 1}", K["mc"], 5 if i == 0 else None, size=8.5)
-    g.text(X(370), Y(519), "MC2·MC3 = 천창 정·역 (기계식 인터록)", size=8.5, fill=C["muted"], anchor="middle")
+    for i in range(11):
+        R(75 + i * 54, 290, 50, 80, f"MMS{i + 1}", K["brk"], 4 if i == 0 else None, size=6.5)
+    for i in range(11):
+        R(75 + i * 54, 385, 50, 85, f"MC{i + 1}", K["mc"], 5 if i == 0 else None, size=8)
+    g.text(X(370), Y(519), "MC2·3 = 천창 정·역, MC10·11 = 차광커튼 정·역 (기계식 인터록)", size=8.5,
+           fill=C["muted"], anchor="middle")
 
     # 3열: 전원 · 보조계전기 · 퓨즈
     R(75, 560, 95, 140, "SMPS", K["io"], 6, sub="24V 5A")
@@ -334,11 +338,11 @@ def inside() -> Path:
         ["1", "서지 보호기 SPD", "4P · 1"],
         ["2", "누전차단기 ELB (주차단기)", "4P 50A 30mA · 1"],
         ["3", "분기 차단기 CB1–CB8", "2P 10A ×6, 2P 20A ×1, 3P 10A ×1"],
-        ["4", "전동기 보호 차단기 MMS1–10", "1.6–2.5A ×4 · 1–1.6A ×4 · 4–6.3A · 2.5–4A"],
-        ["5", "전자접촉기 MC1–MC9", "9A ×7 (MC2·3 기계식 인터록), 12A, 18A"],
+        ["4", "전동기 보호 차단기 MMS1–11", "1.6–2.5A ×4 · 1–1.6A ×5 · 4–6.3A · 2.5–4A"],
+        ["5", "전자접촉기 MC1–MC11", "9A ×9 (MC2·3, MC10·11 기계식 인터록), 12A, 18A"],
         ["6", "직류 전원 SMPS", "24V 5A (제어) · 24V 20A (측창 개폐기)"],
         ["7", "보조 계전기", "RY-C·H·BZ·LL (2c), RY-AO·AC·BO·BC (DC 10A 2c)"],
-        ["8", "퓨즈 단자 F1–F8", "제어 2A · 24V 1A · 원액펌프 2A ×4 · 북·남 측창 10A ×2"],
+        ["8", "퓨즈 단자 F1–F8", "제어 2A · 24V 1A · 원액펌프 2A ×4 · 측창 10A ×2 (+관수밸브 2A ×2)"],
         ["9", "Modbus 릴레이 모듈 #10·#11·#12", "RS485, RO 8점, 통신 감시 기능 · 3"],
         ["10", "입력 모듈 #3", "DI 4 + AI 1 (플로트 3 · 유량) · 1"],
         ["11", "RS485 서지 보호기", "2선용 · 1"],
@@ -423,8 +427,8 @@ def circuit() -> Path:
     total_kw = sum(r[4] for r in LOADS)
     g.text(40, end + 26, f"상별 전류(추정): R {ps['R']:.1f} A · S {ps['S']:.1f} A · T {ps['T']:.1f} A  "
                          f"/ 합계 약 {total_kw:.1f} kW", size=13, weight=700)
-    g.text(40, end + 48, "→ 상 불평형 약 8 %. 천창 모터는 움직일 때만 돌아 실제 최대는 더 낮음.", size=12)
-    g.text(40, end + 68, "→ ELB 4P 50A, 주 간선 16㎟ (최대 상 약 34 A × 1.25 + 증설 여유).", size=12)
+    g.text(40, end + 48, "→ 상 불평형 약 8 %. 천창·차광 모터는 움직일 때만 돌아 실제 최대는 더 낮음.", size=12)
+    g.text(40, end + 68, "→ ELB 4P 50A, 주 간선 16㎟ (최대 상 약 36 A × 1.25 + 증설 여유).", size=12)
     g.text(40, end + 88, "→ 분기 2.5㎟(칠러 4㎟), 제어 1.5㎟, 신호 0.75㎟ 차폐선. 거리·전압강하로 다시 확인.", size=12)
     g.text(40, end + 116, "히트펌프(난방 150~250 kW급)는 별도 — 수전(한전 계약) 용량을 먼저 확인할 것", size=12,
            weight=700, fill=C["heat"])
@@ -517,7 +521,11 @@ def circuit() -> Path:
            size=12, weight=700, fill=C["ctrl"])
     g.text(L + 10, 804, "     접점으로 모터 극성을 바꿔 정·역 운전, 열림·닫힘은 서로 b접점으로 막음. 수동 버튼은 북·남 함께 동작",
            size=12, weight=700, fill=C["ctrl"])
-    g.text(L + 10, 850, "(g) 전원등", size=12, weight=700, fill=C["ctrl"])
+    g.text(L + 10, 822, "(f') 차광커튼: RY12-4·5 → MC10·MC11 정·역 — (d)(e)와 같은 회로 (MMS11 보조a, 펼침중·걷음중 등)",
+           size=12, weight=700, fill=C["ctrl"])
+    g.text(L + 10, 840, "     육묘 관수 밸브: RY12-6·7 → AC 220 V 전자밸브 직결 (퓨즈 2A), 선택스위치 수동 = 두 밸브 함께 열림",
+           size=12, weight=700, fill=C["ctrl"])
+    g.text(L + 10, 862, "(g) 전원등", size=12, weight=700, fill=C["ctrl"])
     wire(L, 885, N, 885)
     dot(L, 885)
     coil(1335, 885, "WL", kind="lamp")

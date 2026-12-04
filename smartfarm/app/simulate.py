@@ -49,7 +49,8 @@ class Simulation:
             start_ts=self.vt, tank_l=gh.get("tank_volume_l", 3000), fault_windows=faults,
             rain_windows=rain, gust_windows=gust, snow_windows=snow,
             area_m2=summ.get("area_m2", 1664), flow_lpm=summ.get("total_flow_lpm", 180),
-            roof_travel_sec=v.get("roof_travel_sec", 180), side_travel_sec=v.get("side_travel_sec", 240))
+            roof_travel_sec=v.get("roof_travel_sec", 180), side_travel_sec=v.get("side_travel_sec", 240),
+            shade_travel_sec=(cfg["climate"].get("shade") or {}).get("travel_sec", 240))
         clock = lambda: self.vt  # noqa: E731  제어 타이머도 가상 시각 사용
         self.climate = ClimateController(cfg["climate"], clock, clock)
         self.nutrient = NutrientController(cfg["nutrient"], clock)
@@ -57,7 +58,8 @@ class Simulation:
         self.n = 0
         self.counts = {k: 0 for k in ("heater", "fan", "cooler", "fog", "refill_valve", "chiller",
                                       "water_heater", "roof_open", "roof_close", "side_a_open",
-                                      "side_a_close", "side_b_open", "side_b_close", "dose", "alarm")}
+                                      "side_a_close", "side_b_open", "side_b_close", "shade_deploy",
+                                      "shade_retract", "irr_zone1", "irr_zone2", "dose", "alarm")}
         self._prev: dict[str, bool] = {}
 
     def _day2_hour(self, hour: float | None) -> float | None:
@@ -80,7 +82,7 @@ class Simulation:
         w("actuator", {k: int(v) for k, v in d.outputs.items()}, z, ts)
         if d.positions:
             w("vent", {**d.positions, "roof_real": round(m.roof, 1), "side_a_real": round(m.side_a, 1),
-                       "side_b_real": round(m.side_b, 1)}, z, ts)
+                       "side_b_real": round(m.side_b, 1), "shade_real": round(m.shade, 1)}, z, ts)
         for a in d.alarms:
             lvl = "critical" if a.startswith(CRITICAL_CLIMATE) else "warning"
             w("alarm", {"message": a}, {**z, "kind": "climate", "level": lvl}, ts)
@@ -88,7 +90,7 @@ class Simulation:
 
         if self.n % self.nutrient_every == 0:
             r = m.nutrient()
-            cmd = self.nutrient.step(r)
+            cmd = self.nutrient.step(r, solar=(d.weather or {}).get("solar"))
             m.set_outputs(cmd.states)
             if any((cmd.pump_a, cmd.pump_acid, cmd.pump_base, cmd.dilute)):
                 m.dose(cmd.pump_a, cmd.pump_b, cmd.pump_acid, cmd.pump_base, cmd.dilute)

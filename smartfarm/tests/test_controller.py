@@ -19,9 +19,11 @@ class Clock:
 
 
 def make(clock=None, vents=False):
-    """vents=False: 창이 없는 온실(배기팬·히트펌프만) 동작 시험용."""
+    """vents=False: 창이 없는 온실(배기팬·히트펌프만) 동작 시험용 (차광·관수도 끔)."""
     cfg = copy.deepcopy(CFG["climate"])
     cfg["vents"]["enabled"] = vents
+    cfg["shade"]["enabled"] = vents
+    cfg["irrigation"]["enabled"] = vents
     return ClimateController(cfg, clock or Clock())
 
 

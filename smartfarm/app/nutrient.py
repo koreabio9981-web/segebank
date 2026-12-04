@@ -5,6 +5,7 @@ NFT는 얕은 베드에 양액을 계속 흘려보내므로 다음이 핵심이�
 2. 원수 자동 보충 — 증발·흡수로 탱크 수위가 계속 줄어든다
 3. EC·pH 보정 — 보충 후 교반을 기다렸다가 소량씩 투입
 4. 양액 수온 — 고수온은 용존산소 부족·뿌리 갈변의 주 원인
+5. 순환 방식 — continuous(상시) / interval(간헐) / solar(일사 연동: 해가 있으면 상시, 밤·흐리면 간헐)
 """
 from __future__ import annotations
 
@@ -61,6 +62,7 @@ class NutrientController:
         self._refill_since: float | None = None
         self._refill_fault = False
         self._cycle_start = clock()
+        self._sunny = True
 
     def apply_config(self, cfg: dict) -> None:
         """운전 중 목표값 변경 (투입 이력·타이머는 유지)."""
@@ -72,7 +74,8 @@ class NutrientController:
         self.cfg = cfg
 
     # ------------------------------------------------------------------
-    def step(self, r: NutrientReading | None) -> NutrientCommand:
+    def step(self, r: NutrientReading | None, solar: float | None = None) -> NutrientCommand:
+        """solar: 외부 일사 W/m² (circulation_mode: solar 일 때 사용, 없으면 상시 순환)."""
         now = self.clock()
         cmd = NutrientCommand()
 
@@ -82,7 +85,7 @@ class NutrientController:
             cmd.crit("양액 센서 값 없음 → 순환만 유지")
             return cmd
 
-        circ = self._circulation(r, now, cmd)
+        circ = self._circulation(r, now, cmd, solar)
         refill = self._refill(r, now, cmd)
         chiller, wheater = self._water_temp(r, cmd)
         cmd.states = self._states(circ, refill, chiller, wheater)
@@ -96,7 +99,8 @@ class NutrientController:
         return cmd
 
     # ------------------------------------------------------------------
-    def _circulation(self, r: NutrientReading, now: float, cmd: NutrientCommand) -> bool:
+    def _circulation(self, r: NutrientReading, now: float, cmd: NutrientCommand,
+                     solar: float | None = None) -> bool:
         n = self.cfg["nft"]
         if not r.level_ok:
             self._pump_on_since = None
@@ -104,7 +108,23 @@ class NutrientController:
             return False
 
         want = True
-        if n["circulation_mode"] == "interval":
+        mode = n["circulation_mode"]
+        if mode == "solar":
+            if solar is None:
+                mode = "continuous"
+                cmd.reasons.append("일사 값 없음 → 상시 순환 (안전 쪽)")
+            else:
+                was = self._sunny
+                if solar >= n["solar_on_w"]:
+                    self._sunny = True
+                elif solar <= n["solar_off_w"]:
+                    self._sunny = False
+                if was and not self._sunny:
+                    self._cycle_start = now          # 간헐 시작은 '순환'부터
+                mode = "continuous" if self._sunny else "interval"
+                if not self._sunny:
+                    cmd.reasons.append(f"일사 {solar:.0f} W/m² 약함 → 간헐 순환")
+        if mode == "interval":
             period = (n["interval_on_min"] + n["interval_off_min"]) * 60
             want = (now - self._cycle_start) % period < n["interval_on_min"] * 60
 
