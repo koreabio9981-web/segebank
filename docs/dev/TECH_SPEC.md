@@ -163,7 +163,7 @@ segebank/
 | 포인트 환불 (2026-12 추가) | `GET /api/points/refund/quote`(환불 예상액 계산) · `POST /api/points/refund`(요청 생성, 충전 포인트 잠금) · `GET /api/points/refund/latest`(진행 상태) · `POST /api/points/refund/:id/cancel`(REQUESTED만) | 회원(신청은 재인증) |
 | 개인몰 (2026-12 추가) | `PUT /api/storefronts/draft`(개설 중 임시 저장) · `GET /api/storefronts/me` · `GET /api/storefronts/me/stats?period=today\|month&month=`(방문·주문·PV) · `GET /api/storefronts/me/orders?month=&cursor=` · `GET /api/storefronts/:slug/public`(손님 화면) | 판매원(public은 공개) |
 | 판매자 (2026-12 추가) | `GET /api/seller/summary`(홈 요약) · `GET /api/seller/order-items?from=&to=&status=&cursor=`(구매자 정보는 배송 완료 후 가림) · `POST /api/seller/order-item-returns/:id/approve` · `/reject`(사유 필수) · `/complete`(회수 확인 → 환불) · `GET /api/seller/inquiries?status=` · `PATCH /api/seller/inquiries/:id`(답변) · `GET /api/seller/settlements/:id`(정산 상세·주문 상품 목록) · `PATCH /api/seller/me`(연락처 등, 정산 계좌는 재인증 + 통장 사본 → 관리자 확인) · `POST /api/uploads?kind=` | 판매자(승인) |
-| 관리자 (2026-12 추가) | `GET /api/admin/order-item-returns`(취소·반품 요청 조회·중재) · `/api/admin/point-refunds`(포인트 환불 승인·반려·지급) |  관리자(2단계 인증) |
+| 관리자 (2026-12 추가) | `GET /api/admin/order-item-returns`(취소·반품 요청 조회·중재) · `/api/admin/point-refunds`(포인트 환불 승인·반려·지급) | 관리자(2단계 인증) |
 
 > 2026-12 추가 API 중 분양 B·C 전용(본사 업체·청구·도메인·접속 기록, 업체 설정·PG 테스트 결제, B 독립몰 신청·승인)은 **분양 기능 보류(2026-12-04)**로 넣지 않았습니다. 재개 시 07_FRANCHISE.md의 "(제안)" API를 기준으로 추가합니다.
 
