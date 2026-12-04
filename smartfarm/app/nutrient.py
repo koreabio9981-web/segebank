@@ -38,7 +38,14 @@ class NutrientCommand:
     states: dict[str, bool] = field(default_factory=dict)
     reasons: list[str] = field(default_factory=list)
     alarms: list[str] = field(default_factory=list)
-    critical: bool = False     # 즉시 현장 확인이 필요한 알람
+    critical: bool = False     # 즉시 현장 확인이 필요한 알람이 있음
+    critical_alarms: list[str] = field(default_factory=list)
+
+    def crit(self, msg: str) -> None:
+        """긴급 알람 추가."""
+        self.alarms.append(msg)
+        self.critical_alarms.append(msg)
+        self.critical = True
 
 
 class NutrientController:
@@ -72,8 +79,7 @@ class NutrientController:
         if r is None:
             # 센서를 못 읽어도 순환은 유지 (펌프 정지가 가장 위험)
             cmd.states = self._states(circulation=True)
-            cmd.alarms.append("양액 센서 값 없음 → 순환만 유지")
-            cmd.critical = True
+            cmd.crit("양액 센서 값 없음 → 순환만 유지")
             return cmd
 
         circ = self._circulation(r, now, cmd)
@@ -94,8 +100,7 @@ class NutrientController:
         n = self.cfg["nft"]
         if not r.level_ok:
             self._pump_on_since = None
-            cmd.alarms.append("탱크 최저 수위 → 순환펌프 정지(공회전 방지), 뿌리 건조 위험")
-            cmd.critical = True
+            cmd.crit("탱크 최저 수위 → 순환펌프 정지(공회전 방지), 뿌리 건조 위험")
             return False
 
         want = True
@@ -111,9 +116,8 @@ class NutrientController:
 
         if r.flow_lpm is not None and now - self._pump_on_since >= n["flow_grace_sec"]:
             if r.flow_lpm < n["flow_min_lpm"]:
-                cmd.alarms.append(f"순환 유량 부족 {r.flow_lpm} L/min < {n['flow_min_lpm']} "
+                cmd.crit(f"순환 유량 부족 {r.flow_lpm} L/min < {n['flow_min_lpm']} "
                                   "→ 펌프 고장·배관 막힘 점검")
-                cmd.critical = True
         return True
 
     def _refill(self, r: NutrientReading, now: float, cmd: NutrientCommand) -> bool:
@@ -130,16 +134,14 @@ class NutrientController:
             self._refill_fault = False
             return False
         if self._refill_fault:
-            cmd.alarms.append("원수 보충 시간 초과 → 밸브 잠금 유지(수위센서·누수 점검)")
-            cmd.critical = True
+            cmd.crit("원수 보충 시간 초과 → 밸브 잠금 유지(수위센서·누수 점검)")
             return False
         if self._refill_since is None:
             self._refill_since = now
         if now - self._refill_since > n["refill_max_sec"]:
             self._refill_fault = True
             self._refill_since = None
-            cmd.alarms.append("원수 보충 시간 초과 → 밸브 잠금(수위센서·누수 점검)")
-            cmd.critical = True
+            cmd.crit("원수 보충 시간 초과 → 밸브 잠금(수위센서·누수 점검)")
             return False
         cmd.reasons.append("수위 낮음 → 원수 보충")
         return True

@@ -40,7 +40,8 @@ def values(rec, meas, field):
 
 def test_every_device_operates(sim):
     s, _ = sim
-    for dev in ("heater", "fan", "cooler", "fog", "refill_valve", "chiller", "water_heater"):
+    for dev in ("heater", "fan", "cooler", "fog", "refill_valve", "chiller", "water_heater",
+                "roof_open", "roof_close", "side_open", "side_close"):
         assert s.counts[dev] > 0, f"{dev} 가 한 번도 켜지지 않음"
     assert s.counts["dose"] > 0
 
@@ -65,7 +66,8 @@ def test_nutrient_held_in_range(sim):
 
 def test_flow_fault_raises_critical_alarm(sim):
     _, rec = sim
-    crit = [f["message"] for _, f, t in rec.rows["alarm"] if t.get("level") == "critical"]
+    crit = [f["message"] for _, f, t in rec.rows["alarm"]
+            if t.get("level") == "critical" and t.get("kind") == "nutrient"]
     assert crit and all("유량" in m for m in crit)
 
 
@@ -74,3 +76,26 @@ def test_heater_and_cooler_never_on_together(sim):
     for _, f, _ in rec.rows["actuator"]:
         if "heater" in f:
             assert not (f["heater"] and f["cooler"])
+
+
+def test_vent_position_estimate_matches_real(sim):
+    """시간 기반 개도 추정이 실제 창 위치와 맞는지 (처음 1시간 위치 맞춤 이후)."""
+    _, rec = sim
+    rows = [f for _, f, _ in rec.rows["vent"]][360:]
+    assert max(abs(f["roof"] - f["roof_real"]) for f in rows) <= 10
+    assert max(abs(f["side"] - f["side_real"]) for f in rows) <= 10
+    assert max(f["roof"] for f in rows) == 100
+
+
+def test_rain_and_gust_close_roof(sim):
+    s, rec = sim
+    weather = {ts: f for ts, f, _ in rec.rows["weather"]}
+    vent = {ts: f for ts, f, _ in rec.rows["vent"]}
+    rain_ts = sorted(ts for ts, f in weather.items() if f["rain"])
+    gust_ts = sorted(ts for ts, f in weather.items() if f["wind"] >= 10)
+    assert rain_ts and gust_ts
+    # 이벤트 시작 5분 뒤부터는 천창이 닫혀 있어야 함
+    for ts in rain_ts + gust_ts:
+        if ts - 300 in weather and weather[ts - 300].get("rain", 0) == weather[ts].get("rain") \
+                and (weather[ts - 300]["wind"] >= 10) == (weather[ts]["wind"] >= 10):
+            assert vent[ts]["roof_real"] <= 5, ts

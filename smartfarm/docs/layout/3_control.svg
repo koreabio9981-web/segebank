@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#263238"/></marker><marker id="sup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e88e5"/></marker><marker id="ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00897b"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker><marker id="pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker><marker id="rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3949ab"/></marker><marker id="rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d4c41"/></marker><marker id="air" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker></defs>
-<rect x="0.0" y="0.0" width="1600.0" height="1000.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1220" viewBox="0 0 1600 1220" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#263238"/></marker><marker id="sup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e88e5"/></marker><marker id="ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00897b"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker><marker id="pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker><marker id="rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3949ab"/></marker><marker id="rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d4c41"/></marker><marker id="air" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker></defs>
+<rect x="0.0" y="0.0" width="1600.0" height="1220.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
 <text x="32.0" y="44.0" font-size="24" font-weight="700" fill="#263238" text-anchor="start">③ 제어반·통신 결선도</text>
 <text x="32.0" y="70.0" font-size="14" font-weight="400" fill="#607d8b" text-anchor="start">RS485(Modbus RTU, 9600 bps) 한 줄에 장치를 주소로 구분 · 릴레이 → 전자접촉기(MC) → 장비 · 번호는 config.yaml 과 같음</text>
 <rect x="40.0" y="120.0" width="180.0" height="60.0" rx="6" fill="#fff" stroke="#c62828" stroke-width="1.6" opacity="1"/>
@@ -38,100 +38,138 @@
 <text x="820.0" y="278.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">/dev/ttyUSB0</text>
 <line x1="630.0" y1="260.0" x2="720.0" y2="260.0" stroke="#3949ab" stroke-width="2" marker-end="url(#rs)"/>
 <line x1="820.0" y1="290.0" x2="820.0" y2="400.0" stroke="#3949ab" stroke-width="3"/>
-<line x1="300.0" y1="400.0" x2="1560.0" y2="400.0" stroke="#3949ab" stroke-width="4"/>
-<text x="1560.0" y="390.0" font-size="12" font-weight="600" fill="#3949ab" text-anchor="end">RS485 버스 (A/B 2선 + GND, 실드선, 양 끝 120Ω 종단저항)</text>
-<line x1="390.0" y1="400.0" x2="390.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="300.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
-<text x="390.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 1</text>
-<text x="390.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">온습도 센서 S1</text>
-<text x="390.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">온도 x0.1 · 습도 x0.1</text>
-<line x1="600.0" y1="400.0" x2="600.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="510.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
-<text x="600.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 2</text>
-<text x="600.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">EC·pH·수온 변환기</text>
-<text x="600.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">EC x0.01 · pH x0.01</text>
-<line x1="810.0" y1="400.0" x2="810.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="720.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
-<text x="810.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 3</text>
-<text x="810.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">입력 모듈</text>
-<text x="810.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">플로트 3 · 유량계</text>
-<line x1="1020.0" y1="400.0" x2="1020.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="930.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
-<text x="1020.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 4 (예비)</text>
-<text x="1020.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">온습도 센서 S2</text>
-<text x="1020.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">비교·백업</text>
-<line x1="1230.0" y1="400.0" x2="1230.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="1140.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="2" opacity="1"/>
-<text x="1230.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 10</text>
-<text x="1230.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">릴레이 8채널</text>
-<text x="1230.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">환경·도징</text>
-<line x1="1440.0" y1="400.0" x2="1440.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
-<rect x="1350.0" y="450.0" width="180.0" height="80.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="2" opacity="1"/>
-<text x="1440.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 11</text>
-<text x="1440.0" y="495.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">릴레이 4채널</text>
-<text x="1440.0" y="515.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">NFT 양액</text>
-<line x1="1230.0" y1="530.0" x2="1230.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
-<line x1="1440.0" y1="530.0" x2="1440.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
-<line x1="300.0" y1="580.0" x2="1230.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
-<text x="300.0" y="572.0" font-size="12" font-weight="600" fill="#6d4c41" text-anchor="start">주소 10 릴레이 출력</text>
-<line x1="400.0" y1="580.0" x2="400.0" y2="590.0" stroke="#6d4c41" stroke-width="1.2" marker-end="url(#rel)"/>
-<rect x="300.0" y="590.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="312.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-0</text>
-<text x="362.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">배기 환기팬 2대</text>
-<text x="312.0" y="640.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 팬 모터</text>
-<line x1="630.0" y1="580.0" x2="630.0" y2="590.0" stroke="#6d4c41" stroke-width="1.2" marker-end="url(#rel)"/>
-<rect x="530.0" y="590.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="542.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-1</text>
-<text x="592.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">냉난방기 냉방</text>
-<text x="542.0" y="640.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">히트펌프 외부 접점</text>
-<line x1="860.0" y1="580.0" x2="860.0" y2="590.0" stroke="#6d4c41" stroke-width="1.2" marker-end="url(#rel)"/>
-<rect x="760.0" y="590.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="772.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-2</text>
-<text x="822.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">냉난방기 난방</text>
-<text x="772.0" y="640.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">히트펌프 외부 접점</text>
-<line x1="1090.0" y1="580.0" x2="1090.0" y2="590.0" stroke="#6d4c41" stroke-width="1.2" marker-end="url(#rel)"/>
-<rect x="990.0" y="590.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1002.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-3</text>
-<text x="1052.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">포그 펌프</text>
-<text x="1002.0" y="640.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 고압 펌프</text>
-<rect x="300.0" y="685.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="312.0" y="709.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-4</text>
-<text x="362.0" y="709.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">A 원액 펌프</text>
-<text x="312.0" y="735.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
-<rect x="530.0" y="685.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="542.0" y="709.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-5</text>
-<text x="592.0" y="709.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">B 원액 펌프</text>
-<text x="542.0" y="735.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
-<rect x="760.0" y="685.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="772.0" y="709.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-6</text>
-<text x="822.0" y="709.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">산 펌프</text>
-<text x="772.0" y="735.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
-<rect x="990.0" y="685.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1002.0" y="709.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-7</text>
-<text x="1052.0" y="709.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">알칼리 펌프</text>
-<text x="1002.0" y="735.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
-<text x="1270.0" y="572.0" font-size="12" font-weight="600" fill="#6d4c41" text-anchor="start">주소 11 릴레이 출력</text>
-<line x1="1270.0" y1="580.0" x2="1560.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
-<rect x="1270.0" y="590.0" width="290.0" height="52.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1282.0" y="612.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-0</text>
-<text x="1332.0" y="612.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">순환 펌프</text>
-<text x="1282.0" y="633.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 펌프 (최저수위 차단 직렬)</text>
-<rect x="1270.0" y="648.0" width="290.0" height="52.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1282.0" y="670.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-1</text>
-<text x="1332.0" y="670.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">원수 보충 밸브</text>
-<text x="1282.0" y="691.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">전자밸브 AC 220 V</text>
-<rect x="1270.0" y="706.0" width="290.0" height="52.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1282.0" y="728.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-2</text>
-<text x="1332.0" y="728.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">양액 칠러</text>
-<text x="1282.0" y="749.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC / 운전 접점</text>
-<rect x="1270.0" y="764.0" width="290.0" height="52.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
-<text x="1282.0" y="786.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-3</text>
-<text x="1332.0" y="786.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">수온 히터</text>
-<text x="1282.0" y="807.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 히터</text>
-<rect x="40.0" y="850.0" width="1520.0" height="120.0" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5" opacity="1"/>
-<text x="60.0" y="878.0" font-size="14" font-weight="700" fill="#263238" text-anchor="start">제어반 구성 원칙</text>
-<text x="60.0" y="902.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">1. 장비마다 수동/자동 전환 스위치 — 수동이면 제어 PC 와 무관하게 운전 (PC 고장 시 현장 운전 보장)</text>
-<text x="60.0" y="920.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">2. 릴레이는 신호만, 모터·히터 전원은 전자접촉기(MC)+열동계전기로 — 냉방·난방 접점은 히트펌프 자체 인터록과 함께 사용</text>
-<text x="60.0" y="938.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">3. 순환펌프는 최저 수위 플로트를 MC 코일에 직렬로 연결(공회전 하드 보호), 유량 스위치 → 경광등 직결</text>
-<text x="60.0" y="956.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">4. RS485 는 데이지체인(한 줄 연결), 별 모양 분기 금지 · 동력선과 30 cm 이상 이격 · 실드는 한쪽만 접지</text>
+<line x1="300.0" y1="400.0" x2="1570.0" y2="400.0" stroke="#3949ab" stroke-width="4"/>
+<text x="1570.0" y="390.0" font-size="12" font-weight="600" fill="#3949ab" text-anchor="end">RS485 버스 (A/B 2선 + GND, 실드선, 양 끝 120Ω 종단저항)</text>
+<line x1="375.0" y1="400.0" x2="375.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="300.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
+<text x="375.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 1</text>
+<text x="375.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">온습도 센서 S1</text>
+<text x="375.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">온도·습도 x0.1</text>
+<line x1="535.0" y1="400.0" x2="535.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="460.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
+<text x="535.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 2</text>
+<text x="535.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">EC·pH·수온</text>
+<text x="535.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">EC·pH x0.01</text>
+<line x1="695.0" y1="400.0" x2="695.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="620.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
+<text x="695.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 3</text>
+<text x="695.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">입력 모듈</text>
+<text x="695.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">플로트 3 · 유량계</text>
+<line x1="855.0" y1="400.0" x2="855.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="780.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
+<text x="855.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 4 (예비)</text>
+<text x="855.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">온습도 센서 S2</text>
+<text x="855.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">비교·백업</text>
+<line x1="1015.0" y1="400.0" x2="1015.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="940.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="2" opacity="1"/>
+<text x="1015.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 5</text>
+<text x="1015.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">외부 기상대</text>
+<text x="1015.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">풍속 x0.1 · 감우</text>
+<line x1="1175.0" y1="400.0" x2="1175.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="1100.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="2" opacity="1"/>
+<text x="1175.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 10</text>
+<text x="1175.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">릴레이 8채널</text>
+<text x="1175.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">환경·도징</text>
+<line x1="1335.0" y1="400.0" x2="1335.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="1260.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="2" opacity="1"/>
+<text x="1335.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 11</text>
+<text x="1335.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">릴레이 8채널</text>
+<text x="1335.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">양액·표시등·천창</text>
+<line x1="1495.0" y1="400.0" x2="1495.0" y2="450.0" stroke="#3949ab" stroke-width="2"/>
+<rect x="1420.0" y="450.0" width="150.0" height="80.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="2" opacity="1"/>
+<text x="1495.0" y="472.0" font-size="12" font-weight="700" fill="#3949ab" text-anchor="middle">주소 12</text>
+<text x="1495.0" y="495.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">릴레이 8채널</text>
+<text x="1495.0" y="515.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">측창 · 예비 6</text>
+<line x1="1175.0" y1="530.0" x2="1175.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
+<line x1="60.0" y1="580.0" x2="1175.0" y2="580.0" stroke="#6d4c41" stroke-width="2"/>
+<text x="60.0" y="572.0" font-size="12" font-weight="600" fill="#6d4c41" text-anchor="start">주소 10 릴레이 출력</text>
+<rect x="60.0" y="590.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="72.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-0</text>
+<text x="122.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">배기팬 4대</text>
+<text x="72.0" y="638.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 팬 (2단계 환기)</text>
+<rect x="290.0" y="590.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="302.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-1</text>
+<text x="352.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">히트펌프 냉방</text>
+<text x="302.0" y="638.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">RY-C → 외부 접점</text>
+<rect x="520.0" y="590.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="532.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-2</text>
+<text x="582.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">히트펌프 난방</text>
+<text x="532.0" y="638.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">RY-H → 외부 접점</text>
+<rect x="750.0" y="590.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="762.0" y="614.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-3</text>
+<text x="812.0" y="614.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">포그 펌프</text>
+<text x="762.0" y="638.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC → 고압 펌프</text>
+<rect x="60.0" y="670.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="72.0" y="694.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-4</text>
+<text x="122.0" y="694.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">A 원액 펌프</text>
+<text x="72.0" y="718.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
+<rect x="290.0" y="670.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="302.0" y="694.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-5</text>
+<text x="352.0" y="694.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">B 원액 펌프</text>
+<text x="302.0" y="718.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
+<rect x="520.0" y="670.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="532.0" y="694.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-6</text>
+<text x="582.0" y="694.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">산 펌프</text>
+<text x="532.0" y="718.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
+<rect x="750.0" y="670.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="762.0" y="694.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">10-7</text>
+<text x="812.0" y="694.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">알칼리 펌프</text>
+<text x="762.0" y="718.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">도징 펌프</text>
+<line x1="1335.0" y1="530.0" x2="1335.0" y2="770.0" stroke="#6d4c41" stroke-width="2"/>
+<line x1="60.0" y1="770.0" x2="1335.0" y2="770.0" stroke="#6d4c41" stroke-width="2"/>
+<text x="60.0" y="762.0" font-size="12" font-weight="600" fill="#6d4c41" text-anchor="start">주소 11 릴레이 출력</text>
+<rect x="60.0" y="780.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="72.0" y="804.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-0</text>
+<text x="122.0" y="804.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">순환 펌프</text>
+<text x="72.0" y="828.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">b접점 → MC (페일세이프)</text>
+<rect x="290.0" y="780.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="302.0" y="804.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-1</text>
+<text x="352.0" y="804.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">원수 보충 밸브</text>
+<text x="302.0" y="828.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">전자밸브 AC 220 V</text>
+<rect x="520.0" y="780.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="532.0" y="804.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-2</text>
+<text x="582.0" y="804.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">양액 칠러</text>
+<text x="532.0" y="828.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC</text>
+<rect x="750.0" y="780.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="762.0" y="804.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-3</text>
+<text x="812.0" y="804.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">수온 히터</text>
+<text x="762.0" y="828.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC</text>
+<rect x="60.0" y="860.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="72.0" y="884.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-4</text>
+<text x="122.0" y="884.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">경보등·부저</text>
+<text x="72.0" y="908.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">DC 24 V</text>
+<rect x="290.0" y="860.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="302.0" y="884.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-5</text>
+<text x="352.0" y="884.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">자동운전등</text>
+<text x="302.0" y="908.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">DC 24 V (10초마다 갱신)</text>
+<rect x="520.0" y="860.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="532.0" y="884.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-6</text>
+<text x="582.0" y="884.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">천창 열림</text>
+<text x="532.0" y="908.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC-RO (정회전)</text>
+<rect x="750.0" y="860.0" width="210.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="762.0" y="884.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">11-7</text>
+<text x="812.0" y="884.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">천창 닫힘</text>
+<text x="762.0" y="908.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">MC-RC (역회전)</text>
+<line x1="1495.0" y1="530.0" x2="1495.0" y2="960.0" stroke="#6d4c41" stroke-width="2"/>
+<line x1="1000.0" y1="960.0" x2="1495.0" y2="960.0" stroke="#6d4c41" stroke-width="2"/>
+<text x="1000.0" y="952.0" font-size="12" font-weight="600" fill="#6d4c41" text-anchor="start">주소 12 릴레이 출력</text>
+<rect x="1000.0" y="970.0" width="170.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="1012.0" y="994.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">12-0</text>
+<text x="1062.0" y="994.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">측창 열림</text>
+<text x="1012.0" y="1018.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">RY-SO → 개폐기 DC 24 V</text>
+<rect x="1190.0" y="970.0" width="170.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="1202.0" y="994.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">12-1</text>
+<text x="1252.0" y="994.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">측창 닫힘</text>
+<text x="1202.0" y="1018.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">RY-SC (극성 반전)</text>
+<rect x="1380.0" y="970.0" width="170.0" height="66.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="1392.0" y="994.0" font-size="13" font-weight="700" fill="#6d4c41" text-anchor="start">12-2~7</text>
+<text x="1442.0" y="994.0" font-size="13" font-weight="600" fill="#263238" text-anchor="start">예비</text>
+<text x="1392.0" y="1018.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">보온·차광 커튼 증설</text>
+<rect x="40.0" y="1060.0" width="1520.0" height="140.0" rx="8" fill="#fff8e1" stroke="#f9a825" stroke-width="1.5" opacity="1"/>
+<text x="60.0" y="1088.0" font-size="14" font-weight="700" fill="#263238" text-anchor="start">제어반 구성 원칙</text>
+<text x="60.0" y="1112.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">1. 장비마다 수동/자동 전환 스위치 — 수동이면 제어 PC 와 무관하게 운전 (PC 고장 시 현장 운전 보장)</text>
+<text x="60.0" y="1130.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">2. 릴레이는 신호만, 모터·히터 전원은 전자접촉기(MC)+열동계전기로 — 냉방·난방 접점은 히트펌프 자체 인터록과 함께 사용</text>
+<text x="60.0" y="1148.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">3. 순환펌프는 최저 수위 플로트를 MC 코일에 직렬로 연결(공회전 하드 보호), 유량 스위치 → 경광등 직결</text>
+<text x="60.0" y="1166.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">4. RS485 는 데이지체인(한 줄 연결), 별 모양 분기 금지 · 동력선과 30 cm 이상 이격 · 실드는 한쪽만 접지</text>
+<text x="60.0" y="1184.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">5. 천창·측창 열림/닫힘은 MC 기계식 인터록 + b접점 전기 인터록으로 동시 투입 불가, 모터 내장 리밋으로 끝에서 정지</text>
 </svg>

@@ -1,4 +1,5 @@
 # 스마트팜 제어 설정
+# 기준 온실: 500평(1,664 ㎡) 4연동 비닐온실 32 m × 52 m, 천창·측창 자동 개폐, NFT 거터 120개, 양액 3,000 L
 # 기본값: 상추(엽채류) NFT 재배 예시 — 품종·계절·생육 단계에 맞게 조정하세요.
 # 수치는 일반적인 참고 범위이며 현장 재배 기준으로 확인이 필요합니다.
 zone: zone1
@@ -14,8 +15,9 @@ climate:
   setpoints:
     heat_on: 12.0            # 이하이면 난방 ON (℃)
     heat_off: 14.0           # 이상이면 난방 OFF
-    fan_on: 22.0             # 이상이면 환기팬 ON
-    fan_off: 20.0
+    vent_on: 20.0            # 이 온도부터 천창을 열기 시작 (아래 vents.span_c 만큼 오르면 100 %)
+    fan_on: 26.0             # 이상이면 배기팬 ON (창을 다 열어도 더울 때 2단계)
+    fan_off: 24.0
     cool_on: 25.0            # 이상이면 냉방 ON (상추는 고온에 추대·팁번 위험)
     cool_off: 23.0
     hd_fog_on: 7.0           # HD(g/m³) 이상이면 건조 → 포그 ON
@@ -24,6 +26,24 @@ climate:
     hd_humid_off: 3.5
     dew_margin: 2.0          # 온도-이슬점 차가 이보다 작으면 결로 위험
     fog_min_temp: 15.0       # 이 온도 미만에서는 포그 금지
+  vents:                     # 천창·측창 자동 개폐 (창이 없는 온실은 enabled: false)
+    enabled: true
+    roof_travel_sec: 180     # 천창 완전 닫힘→열림 시간 (현장에서 초시계로 재서 입력)
+    side_travel_sec: 240     # 측창(권취식) 완전 닫힘→열림 시간
+    span_c: 4.0              # vent_on 에서 이만큼 오르면 100 % 개방
+    side_offset_c: 2.0       # 측창은 천창보다 이만큼 높은 온도에서 열기 시작
+    humid_pct: 10            # 과습 시 천창 개도 % (밤 제습 환기는 5~10 % 가 일반적)
+    humid_hold_sec: 600      # 제습 환기를 시작하면 최소 유지 시간 (난방과 번갈아 여닫힘 방지)
+    target_step_pct: 10      # 목표 개도 단위 (잦은 미세 동작 방지)
+    min_move_pct: 5
+    overrun_sec: 10          # 완전 닫힘·열림 때 더 돌려 리밋에 닿게 함 (위치 오차 보정)
+    reverse_delay_sec: 3     # 방향 전환 전 쉬는 시간 (모터 보호)
+    hold_sec: 180            # 멈춘 뒤 다음 이동까지 최소 대기 (비·강풍 닫힘은 예외)
+    temp_filter_sec: 300     # 창 개도 계산용 온도 평균 시간
+    rain_side_max: 30        # 비 올 때 측창 최대 개도 %
+    wind_limit_ms: 6.0       # 이 풍속 이상이면 천창 개도 제한
+    wind_roof_max: 30
+    wind_close_ms: 10.0      # 이 풍속 이상이면 천창·측창 모두 닫음 (파손 방지)
   timing:
     fan_min_on: 60           # 초
     fan_min_off: 60
@@ -37,6 +57,7 @@ climate:
     heater: false
     fog: false
   alarms:
+    wind_high: 10.0          # 강풍 경보 m/s
     temp_high: 30.0
     temp_low: 6.0
 
@@ -57,7 +78,7 @@ nutrient:
     circulation_mode: continuous   # continuous(상시) | interval(간헐)
     interval_on_min: 15            # interval 모드일 때 순환 시간
     interval_off_min: 15           # interval 모드일 때 정지 시간 (길게 두지 말 것)
-    flow_min_lpm: 3.0              # 최소 순환 유량 (베드 수 × 거터당 1~2 L/min 기준으로 설정)
+    flow_min_lpm: 126.0            # 최소 순환 유량 = 정상 유량(거터 120개 × 1.5 L/min = 180)의 70 %
     flow_grace_sec: 30             # 펌프 기동 후 유량 판단 유예
     refill_until_full: true        # 저수위에서 시작해 만수위까지 보충
     refill_max_sec: 2400           # 원수 보충 최대 시간 (밸브 유량·탱크 크기에 맞게, 초과 시 밸브 잠금)
@@ -85,6 +106,9 @@ modbus:
   level_low:     {unit: 3, address: 1, scale: 1}
   level_full:    {unit: 3, address: 2, scale: 1}
   flow:          {unit: 3, address: 3, scale: 0.1}  # 유량계 없으면 이 줄 삭제
+  # 외부 기상대(풍속계·감우기). 없으면 두 줄 삭제 → 온도·습도만으로 창 제어
+  wind:          {unit: 5, address: 0, scale: 0.1}  # 풍속 m/s
+  rain:          {unit: 5, address: 1, scale: 1}    # 감우기 1=비
   relays:
     fan:          {unit: 10, coil: 0}
     cooler:       {unit: 10, coil: 1}
@@ -101,5 +125,10 @@ modbus:
     water_heater: {unit: 11, coil: 3}   # 양액 수온 히터
     alarm_lamp:   {unit: 11, coil: 4}   # 제어반 문짝 경보등·부저 (중대 경보 시 ON)
     run_lamp:     {unit: 11, coil: 5}   # 제어반 문짝 자동운전등 (프로그램 정상 동작 중 ON)
-    # 릴레이 모듈 #10·#11 은 통신 감시(watchdog) 기능을 켜서
+    roof_open:    {unit: 11, coil: 6}   # 천창 열림 (MC-RO)
+    roof_close:   {unit: 11, coil: 7}   # 천창 닫힘 (MC-RC)
+    side_open:    {unit: 12, coil: 0}   # 측창 열림 (RY-SO, DC24V 권취 개폐기)
+    side_close:   {unit: 12, coil: 1}   # 측창 닫힘 (RY-SC)
+    # #12 coil 2–7: 예비 (보온커튼·차광커튼 개폐 등 증설용)
+    # 릴레이 모듈 #10·#11·#12 는 통신 감시(watchdog) 기능을 켜서
     # 통신이 30초 이상 끊기면 모든 코일을 OFF 하도록 모듈 쪽에서 설정할 것

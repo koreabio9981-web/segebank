@@ -36,6 +36,14 @@ class SimDriver:
         self._advance()
         return self.model.nutrient()
 
+    def read_weather(self) -> dict | None:
+        w = self.model.weather(self.model.ts)
+        return {"rain": w.rain, "wind": round(w.wind, 1)}
+
+    def clock(self) -> float:
+        """제어 타이머가 시뮬레이션 시간(배속)을 따르도록."""
+        return self.t0 + (time.time() - self.t0) * self.speed
+
     def write_outputs(self, outputs: dict[str, bool]) -> None:
         self.model.set_outputs(outputs)
 
@@ -99,6 +107,18 @@ class ModbusDriver:
                                refill_needed=vals["level_low"] <= 0,
                                tank_full=vals["level_full"] > 0,
                                flow_lpm=flow)
+
+    def read_weather(self) -> dict | None:
+        """기상 센서(감우기·풍속계). 설정에 없으면 None → 날씨 조건 없이 온도·습도로만 창 제어."""
+        out = {}
+        if "rain" in self.m:
+            v = self._read_scaled(self.m["rain"])
+            out["rain"] = bool(v) if v is not None else True   # 읽기 실패 → 비 오는 것으로(안전 쪽)
+        if "wind" in self.m:
+            v = self._read_scaled(self.m["wind"])
+            if v is not None:
+                out["wind"] = v
+        return out or None
 
     def write_outputs(self, outputs: dict[str, bool]) -> None:
         """릴레이 출력. 설정에 없는 장비는 건너뛰고, invert: true 면 신호를 반전한다.

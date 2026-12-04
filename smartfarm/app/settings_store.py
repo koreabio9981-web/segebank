@@ -29,6 +29,7 @@ class Greenhouse(BaseModel):
     width_m: float = Field(gt=0, le=500)          # 폭
     eave_height_m: float = Field(gt=0, le=20)     # 측고
     ridge_height_m: float = Field(gt=0, le=25)    # 동고
+    spans: int = Field(1, ge=1, le=50)             # 연동 수 (단동 = 1)
     gutters: int = Field(ge=1, le=2000)           # NFT 베드(거터) 수
     gutter_length_m: float = Field(gt=0, le=200)
     plant_spacing_cm: float = Field(gt=0, le=200)  # 거터 내 주간 거리
@@ -49,8 +50,9 @@ class Crop(BaseModel):
     recipe_id: int | None = None
     heat_on: float = 12.0
     heat_off: float = 14.0
-    fan_on: float = 22.0
-    fan_off: float = 20.0
+    vent_on: float = 20.0      # 천창 열기 시작 온도
+    fan_on: float = 26.0       # 배기팬 (창을 다 열어도 더울 때)
+    fan_off: float = 24.0
     cool_on: float = 25.0
     cool_off: float = 23.0
     hd_fog_on: float = 7.0
@@ -68,6 +70,8 @@ class Crop(BaseModel):
             errs.append("난방 켜짐 < 난방 꺼짐")
         if not self.fan_off < self.fan_on:
             errs.append("환기 꺼짐 < 환기 켜짐")
+        if not self.heat_off < self.vent_on:
+            errs.append("난방 꺼짐 < 창 열림 시작")
         if not self.cool_off < self.cool_on:
             errs.append("냉방 꺼짐 < 냉방 켜짐")
         if not self.heat_off < self.cool_off:
@@ -114,6 +118,7 @@ def greenhouse_summary(g: Greenhouse) -> dict:
     return {
         "area_m2": round(area, 1),
         "area_pyeong": round(area / 3.3058, 1),
+        "span_width_m": round(g.width_m / g.spans, 2),
         "volume_m3": round(volume, 1),
         "plants_per_gutter": per_gutter,
         "plants_total": per_gutter * g.gutters,
@@ -252,6 +257,8 @@ def apply_profile(cfg: dict, profile: dict | None) -> dict:
         for k in ("heat_on", "heat_off", "fan_on", "fan_off", "cool_on", "cool_off",
                   "hd_fog_on", "hd_fog_off"):
             sp[k] = crop[k]
+        if "vent_on" in crop:
+            sp["vent_on"] = crop["vent_on"]
         n = out["nutrient"]
         n["ec_target"], n["ph_target"] = crop["ec_target"], crop["ph_target"]
         nft = n["nft"]

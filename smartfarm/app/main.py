@@ -35,7 +35,7 @@ def load_profile(settings: SettingsStore | None, base: dict, zone: str):
     return apply_profile(base, profile), profile
 
 
-ALARM_PREFIXES = ("고온", "저온", "센서")   # 경보등을 켜는 환경 경보
+ALARM_PREFIXES = ("고온", "저온", "센서", "강풍")   # 경보등을 켜는 환경 경보
 
 
 def alarm_lamp_state(nutrient_critical: bool, climate_alarm: bool) -> bool:
@@ -54,8 +54,9 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
         log.info("작업장 '%s' / 작물 '%s' 설정 적용", profile["greenhouse"]["name"], profile["crop"]["name"])
     reload_every = max(1, int(cfg.get("settings_reload_sec", 60) / cfg["interval_sec"]))
     driver = SimDriver(cfg) if cfg["driver"] == "sim" else ModbusDriver(cfg)
-    climate = ClimateController(cfg["climate"])
-    nutrient = NutrientController(cfg["nutrient"])
+    clock = getattr(driver, "clock", time.monotonic)
+    climate = ClimateController(cfg["climate"], clock)
+    nutrient = NutrientController(cfg["nutrient"], clock)
     store = Storage()
     interval = cfg["interval_sec"]
     nutrient_every = max(1, int(cfg["nutrient"]["interval_sec"] / interval))
@@ -92,7 +93,12 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
         # 일시적 통신 실패는 직전 출력 유지, 연속 실패 시 안전 상태
         # (환경 센서가 실패해도 양액 순환 감시는 계속 돈다)
         if air is not None or fails >= stale_limit:
-            decision = climate.step(air, sensor_ok=air is not None)
+            weather = None
+            try:
+                weather = driver.read_weather()
+            except Exception as e:
+                log.error("기상 센서 읽기 오류: %s", e)
+            decision = climate.step(air, sensor_ok=air is not None, weather=weather)
             climate_alarm = any(a.startswith(ALARM_PREFIXES) for a in decision.alarms)
             try:
                 driver.write_outputs(decision.outputs)
@@ -102,8 +108,14 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
             if air:
                 store.write("climate", air.as_dict(), {"zone": zone})
             store.write("actuator", {k: int(v) for k, v in decision.outputs.items()}, {"zone": zone})
+            if decision.positions:
+                store.write("vent", decision.positions, {"zone": zone})
+            if weather:
+                store.write("weather", {k: float(v) for k, v in weather.items()}, {"zone": zone})
             for a in decision.alarms:
-                store.write("alarm", {"message": a}, {"zone": zone, "kind": "climate"})
+                store.write("alarm", {"message": a}, {"zone": zone, "kind": "climate",
+                                                      "level": "critical" if a.startswith(ALARM_PREFIXES)
+                                                      else "warning"})
             log.info("%s | %s | %s", air.as_dict() if air else "센서없음",
                      decision.outputs, "; ".join(decision.reasons + decision.alarms))
 
@@ -130,7 +142,7 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                 for a in cmd.alarms:
                     store.write("alarm", {"message": a},
                                 {"zone": zone, "kind": "nutrient",
-                                 "level": "critical" if cmd.critical else "warning"})
+                                 "level": "critical" if a in cmd.critical_alarms else "warning"})
                 log.info("양액 | %s | %s", cmd.states, "; ".join(cmd.reasons + cmd.alarms))
                 nutrient_critical = cmd.critical
             except Exception as e:

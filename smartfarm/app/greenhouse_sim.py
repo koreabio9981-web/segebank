@@ -6,9 +6,11 @@
 - 실내 습도(절대습도): 작물 증산 + 포그 가습 - 환기 - 냉방 제습, 결로 상한
 - 양액: 작물 흡수(일사 비례)로 수위 감소·EC 상승·pH 상승, 원수 보충·원액 투입 반영
 - 수온: 실내 온도 따라 변화 + 칠러/히터
+- 천창·측창: 개폐 모터 출력에 따라 실제 개도가 움직이고, 개도에 비례해 환기량 증가
+- 날씨 이벤트: 지정 시간에 비(감우), 강풍
 - 고장 이벤트: 지정 시간에 순환 유량 저하(배관 막힘)
 
-계수는 400 ㎡ 비닐온실·상추 1,200주·양액 1,000 L 정도를 가정해
+계수는 500평(1,664 ㎡) 4연동 비닐온실·상추 7,200주·양액 3,000 L 정도를 가정해
 제어 동작이 잘 보이도록 맞춘 값으로, 실제 온실 열수지 설계용이 아니다.
 """
 from __future__ import annotations
@@ -31,15 +33,23 @@ class Weather:
     t_out: float
     rh_out: float
     solar: float  # W/m²
+    wind: float = 1.0   # m/s
+    rain: bool = False
 
 
 @dataclass
 class GreenhouseModel:
     start_ts: float
     tz_offset_h: float = 9.0          # 한국 시간
-    tank_l: float = 1000.0
+    tank_l: float = 3000.0
     seed: int = 7
     fault_windows: list[tuple[float, float]] = field(default_factory=list)  # (시작 h, 끝 h) 시뮬 경과시간
+    rain_windows: list[tuple[float, float]] = field(default_factory=list)
+    gust_windows: list[tuple[float, float]] = field(default_factory=list)
+    area_m2: float = 1664.0           # 재배 면적 → 작물 흡수량 비례
+    flow_lpm: float = 180.0           # 정상 순환 유량
+    roof_travel_sec: float = 180.0    # 실제 창 이동 시간 (제어기 설정과 같게)
+    side_travel_sec: float = 240.0
 
     def __post_init__(self):
         self.rng = random.Random(self.seed)
@@ -50,6 +60,7 @@ class GreenhouseModel:
         self.volume = self.tank_l * 0.75
         self.ec, self.ph, self.wt = 1.25, 6.1, 18.0
         self.out: dict[str, bool] = {}
+        self.roof = self.side = 30.0      # 실제 개도 % (제어기는 모름 → 처음에 닫으며 맞춤)
 
     # ---------------------------------------------------------------- 외기
     def weather(self, ts: float) -> Weather:
@@ -60,7 +71,16 @@ class GreenhouseModel:
         t_out = mean + amp * math.sin(2 * math.pi * (h_local - 9) / 24)
         rh_out = max(30.0, min(95.0, 70 - 25 * math.sin(2 * math.pi * (h_local - 9) / 24)))
         solar = max(0.0, math.sin(math.pi * (h_local - 6) / 12)) * (650 + 200 * hot)
-        return Weather(t_out, rh_out, solar)
+        el = (ts - self.start_ts) / 3600
+        wind = 1.5 + 2.5 * max(0.0, math.sin(2 * math.pi * (h_local - 9) / 24))
+        rain = any(a <= el < b for a, b in self.rain_windows)
+        if rain:
+            solar *= 0.25
+            rh_out = 95.0
+            t_out -= 3.0
+        if any(a <= el < b for a, b in self.gust_windows):
+            wind = 12.0
+        return Weather(t_out, rh_out, solar, wind, rain)
 
     # ---------------------------------------------------------------- 진행
     def advance(self, to_ts: float, max_dt: float = 10.0) -> None:
@@ -75,9 +95,17 @@ class GreenhouseModel:
         o = self.out
         s = w.solar
 
+        # --- 창 실제 이동 ----------------------------------------------
+        for name, travel in (("roof", self.roof_travel_sec), ("side", self.side_travel_sec)):
+            d = (1 if o.get(f"{name}_open") else 0) - (1 if o.get(f"{name}_close") else 0)
+            pos = getattr(self, name) + d * dt / travel * 100
+            setattr(self, name, max(0.0, min(100.0, pos)))
+
         # --- 실내 온도 ------------------------------------------------
         leak = 0.012                       # 틈새 환기 (1/분)
-        vent = leak + (0.22 if o.get("fan") else 0.0)
+        wind_f = 0.6 + 0.15 * min(w.wind, 6)   # 바람이 셀수록 자연환기 잘 됨
+        vent = (leak + wind_f * (0.30 * self.roof + 0.22 * self.side) / 100
+                + (0.15 if o.get("fan") else 0.0))
         dT = 0.00045 * s - 0.02 * (self.t - w.t_out) - vent * (self.t - w.t_out)
         if o.get("heater"):
             dT += 0.30
@@ -98,12 +126,12 @@ class GreenhouseModel:
         self.ah = max(1.0, min(self.ah + dAH * m, 0.98 * ah_sat(self.t)))  # 결로 상한
 
         # --- 양액 -----------------------------------------------------
-        uptake = (0.10 + 0.70 * s / 800) * m                # 흡수 L
+        uptake = (0.10 + 0.70 * s / 800) * self.area_m2 / 400 * m   # 흡수 L (400 ㎡ 기준 비례)
         mass = self.ec * self.volume
         mass -= 0.85 * self.ec * uptake                      # 비료는 물보다 덜 흡수 → EC 상승
         self.volume -= uptake
         if o.get("refill_valve"):
-            q = 20.0 * m                                     # 원수 20 L/분
+            q = 40.0 * m                                     # 원수 40 L/분
             self.volume += q
             mass += 0.2 * q                                  # 원수 EC 0.2
         self.volume = max(0.0, min(self.volume, self.tank_l))
@@ -122,13 +150,14 @@ class GreenhouseModel:
     def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
         if self.volume <= 1:
             return
-        # 원액 펌프 0.3 L/초, 100배 원액 (A·B 한 쌍이 작업액 EC 1.3 에 해당)
-        mass = self.ec * self.volume + (a + b) * 0.3 * 100 * 1.3 / 2
-        water = dilute * 20 / 60
-        self.volume = min(self.tank_l, self.volume + (a + b) * 0.3 + water)
+        # 원액 펌프 0.3 L/초(400 ㎡ 기준, 면적에 비례해 큰 펌프), 100배 원액
+        k = self.area_m2 / 400
+        mass = self.ec * self.volume + (a + b) * 0.3 * k * 100 * 1.3 / 2
+        water = dilute * 40 / 60
+        self.volume = min(self.tank_l, self.volume + (a + b) * 0.3 * k + water)
         mass += 0.2 * water
         self.ec = mass / self.volume
-        self.ph += (base - acid) * 0.04 * 1000 / self.volume
+        self.ph += (base - acid) * 0.04 * k * 1000 / self.volume
 
     def elapsed_h(self) -> float:
         return (self.ts - self.start_ts) / 3600
@@ -142,7 +171,7 @@ class GreenhouseModel:
         flow = None
         if self.out.get("circulation"):
             fault = any(a <= self.elapsed_h() < b for a, b in self.fault_windows)
-            flow = (1.0 if fault else 6.0) + self.rng.gauss(0, 0.15)
+            flow = self.flow_lpm * (0.15 if fault else 1.0) + self.rng.gauss(0, self.flow_lpm * 0.02)
         return NutrientReading(
             ec=round(self.ec + self.rng.gauss(0, 0.005), 3),
             ph=round(self.ph + self.rng.gauss(0, 0.005), 2),

@@ -18,8 +18,11 @@ class Clock:
         return self.t
 
 
-def make(clock=None):
-    return ClimateController(copy.deepcopy(CFG["climate"]), clock or Clock())
+def make(clock=None, vents=False):
+    """vents=False: 창이 없는 온실(배기팬·히트펌프만) 동작 시험용."""
+    cfg = copy.deepcopy(CFG["climate"])
+    cfg["vents"]["enabled"] = vents
+    return ClimateController(cfg, clock or Clock())
 
 
 def test_hysteresis_holds_between_thresholds():
