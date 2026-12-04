@@ -35,7 +35,7 @@ h1{font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.03em;margi
 section{padding-block:clamp(32px,4vw,56px)}
 h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
 .lead{color:var(--sub);margin:0 0 22px}
-.roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .role{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid transparent;border-radius:16px;padding:18px;text-decoration:none;transition:border-color .15s,transform .15s}
 .role:hover{border-color:var(--pri);transform:translateY(-2px)}
 .role .who{font-size:13px;color:var(--sub)}
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
       <div class="logo">소개뱅크 <span>데모</span></div>
       <h1>PC와 휴대폰에서 직접 눌러 보는 소개뱅크</h1>
       <p>손님, 판매원, 입점 판매자, 운영자 화면이 모두 이어져 있습니다. 몰에서 주문하면 판매자센터에 주문이 들어오고, 관리자가 승인하면 판매자 화면이 바뀝니다.</p>
-      <div class="cta"><a class="btn o" href="mall.html">몰에서 시작하기</a><a class="btn w" href="account.html#ref">휴대폰 가입 체험</a><a class="btn g" href="#roles">전체 화면 고르기</a><a class="btn g" href="#photos">공유 사진</a></div>
+      <div class="cta"><a class="btn o" href="mall.html">몰에서 시작하기</a><a class="btn w" href="account.html#ref">휴대폰 가입 체험</a><a class="btn g" href="#roles">전체 화면 고르기</a><a class="btn g" href="#photos">공유 사진</a><a class="btn g" href="viral.html">바이럴 3단</a></div>
       <div class="note">모든 이름·금액·주문은 예시 데이터입니다. 실제 결제나 문자 발송은 일어나지 않습니다.</div>
     </div>
     <div class="fig" aria-label="노트북에는 소개뱅크 몰, 휴대폰에는 회원 개인몰이 켜진 그림">
@@ -185,6 +185,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
     ['입점 판매자', '판매자센터', 'seller.html', 'package', 'PC·휴대폰', ['입점 신청 → 승인', '상품 개별·일괄 등록', '주문·송장 · 정산']],
     ['운영자', '관리자', 'admin.html', 'layout-dashboard', 'PC', ['입점 승인 · 판매 정지', '일간 정산 · 2인 승인 출금', '수당 규정 · 유료회원 설정']],
     ['판매자 · 본사', '분양 B · C', 'franchise.html', 'building-2', 'PC', ['판매자 독립몰 꾸미기', '분양 업체 · 요금제 · 도메인', '업체 관리자 화면']],
+    ['판매원 · 마케팅', '바이럴 3단', 'viral.html', 'share', 'PC·휴대폰', ['소개 3단계 확산 그림', 'SNS 카드뉴스 3장 · QR', '공유 → 구매 → 재공유']],
     ['기획 · 디자인', '전체 화면 목록', 'hub.html', 'layout-grid', 'PC', ['영역별 화면 안내', '직접 해 보기 순서', '피그마·설계서와 같은 순서']],
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

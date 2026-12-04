@@ -22,5 +22,6 @@ admin.html      관리자
 myshop.html     회원 개인몰 (휴대폰 화면)
 account.html    가입·유료회원·포인트 (휴대폰 화면)
 franchise.html  분양 B·C
+viral.html      바이럴 3단 (확산 그림·카드뉴스·공유 흐름)
 hub.html        전체 화면 목록
 assets/         공통 스타일·스크립트
