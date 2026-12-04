@@ -20,7 +20,8 @@ CREATE TABLE settings (
 -- ========== 사용자·동의·감사 ==========
 CREATE TABLE users (
   id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
-  login_id CITEXT NOT NULL, password_hash TEXT NOT NULL,
+  login_id CITEXT, password_hash TEXT,              -- 간편 소비자 회원은 아이디·비밀번호 없이 휴대폰 인증으로 로그인 (NULL 허용)
+  member_type VARCHAR(10) NOT NULL DEFAULT 'GENERAL' CHECK (member_type IN ('GENERAL','CONSUMER')),  -- 일반 회원 / 간편 소비자 회원(판매원 아님, 2026-12-04 결정)
   name TEXT NOT NULL, phone VARCHAR(20), email CITEXT, birth DATE,
   ci CHAR(88), di CHAR(64),                       -- 본인확인 결과
   roles TEXT[] NOT NULL DEFAULT '{member}',       -- member / distributor / seller / admin / platform_admin(분양 전체)
@@ -432,11 +433,30 @@ CREATE TABLE order_item_returns (
   decided_by BIGINT REFERENCES users(id), decided_at TIMESTAMPTZ, reject_reason TEXT,
   pickup_courier VARCHAR(20), pickup_tracking_no VARCHAR(40),
   refund_id BIGINT REFERENCES refunds(id), completed_at TIMESTAMPTZ,
-  CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+  item_condition VARCHAR(8) CHECK (item_condition IN ('NORMAL','DAMAGED')),  -- 회수 상품 상태: 정상=재고 복원 / 파손=판매 금지 후 판매자 반송 (2026-12-04 결정)
+  damage_note VARCHAR(300),
+  CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL),
+  CHECK (item_condition IS DISTINCT FROM 'DAMAGED' OR damage_note IS NOT NULL)
 );
 CREATE UNIQUE INDEX order_item_returns_open_uq ON order_item_returns (order_item_id)
   WHERE status IN ('REQUESTED','APPROVED','COLLECTING');            -- 한 상품에 진행 중 요청은 1건
 CREATE INDEX order_item_returns_status_idx ON order_item_returns (tenant_id, status, requested_at);
+
+-- 파손 반품 보관 → 판매자별로 모아 반송 (ADM-20, 2026-12-04 결정: 파손품은 판매 금지)
+CREATE TABLE damaged_return_lots (
+  id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  return_id BIGINT NOT NULL UNIQUE REFERENCES order_item_returns(id),
+  seller_id BIGINT NOT NULL REFERENCES sellers(id),
+  product_id BIGINT NOT NULL REFERENCES products(id),
+  qty INT NOT NULL CHECK (qty > 0),
+  status VARCHAR(10) NOT NULL DEFAULT 'STORED' CHECK (status IN ('STORED','RETURNED')),   -- 보관중 / 반송완료
+  batch_no VARCHAR(30),                       -- 같은 판매자에게 한 번에 보낸 묶음 번호
+  return_courier VARCHAR(20), return_tracking_no VARCHAR(40),
+  returned_by BIGINT REFERENCES users(id), returned_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (status <> 'RETURNED' OR returned_at IS NOT NULL)
+);
+CREATE INDEX damaged_return_lots_seller_idx ON damaged_return_lots (tenant_id, seller_id, status);
 
 -- 충전 포인트 환불 요청 (ACC-16·17 → ADM-15). refunds 표는 주문 상품 환불용이라 따로 둔다
 CREATE TABLE point_refund_requests (
@@ -497,7 +517,7 @@ BEGIN
     'categories','products','bulk_jobs','storefronts','domains','carts','orders','settlements','membership_plans',
     'point_lots','point_tx','bonus_plans','bonus_runs','earnings_ledger','payout_batches','payout_items','withdrawals','bonus_estimates','notices','inquiries','notifications','distributor_tax_ids','sensitive_access_logs','memberships',
     -- 2026-12 B10 추가 표
-    'wishlists','member_addresses','order_item_returns','point_refund_requests','storefront_visits','storefront_drafts']
+    'wishlists','member_addresses','order_item_returns','point_refund_requests','storefront_visits','storefront_drafts','damaged_return_lots']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::bigint)', t);

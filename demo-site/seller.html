@@ -225,8 +225,9 @@ function addProduct(){
 const COLS = ['상품명', '카테고리', '판매가', '정가', '재고', '옵션', '대표이미지URL', '배송비', '상세설명'];
 const REQUIRED = ['상품명', '카테고리', '판매가', '재고'];
 let bulkRows = null;
-/* 상품 1개 판매가 상한 (MLM_COMPLIANCE R3/F4). 자료에 따라 160만/200만 원 → 확인 필요 값. 시안은 1,600,000원(부가세 포함) */
-const PRICE_CAP = 1600000; /* 확인 필요 */
+/* 상품 1개 판매가 상한 (MLM_COMPLIANCE R3/F4): 관리자가 운영 설정(ADM-19)에서 지정. 기본 2,000,000원(부가세 포함) · 2026-12-04 결정 A
+   common.js priceCap() = DB.settings.priceCap */
+const capText = () => `관리자 지정 ${priceCap().toLocaleString()}원`;
 /* 쓸 수 없는 표현 (방문판매법·표시광고법: 수익 보장·과장 효능 표현). 띄어쓰기를 빼고 비교 */
 const BANNED = ['수익 보장', '원금 보장', '월 수익', '확정 수익', '고수익', '무조건', '투자', '100% 효과', '완치', '특효'];
 const bannedIn = t => { const x = String(t || '').replace(/\s/g, ''); return BANNED.filter(w => x.includes(w.replace(/\s/g, ''))); };
@@ -241,7 +242,7 @@ function validateRow(r){
   const n = c => +String(r[c] || 0).replace(/,/g, '');
   if (r.판매가 && n('판매가') <= 0) e.push('판매가 0원');
   if (r.정가 && n('정가') && n('정가') < n('판매가')) e.push('정가가 판매가보다 낮음');
-  if (r.판매가 && n('판매가') > PRICE_CAP) e.push(`판매가 상한 초과(${PRICE_CAP.toLocaleString()}원, 확인 필요 값)`);
+  if (r.판매가 && n('판매가') > priceCap()) e.push(`판매가 상한 초과 (${capText()})`);
   const bad = [...new Set([...bannedIn(r.상품명), ...bannedIn(r.상세설명)])];
   if (bad.length) e.push(`쓸 수 없는 표현(${bad.join(', ')})`);
   if (r.대표이미지URL && !IMG_URL.test(String(r.대표이미지URL).trim())) e.push('이미지 주소 형식 오류(https://…jpg·png·gif·webp)');
@@ -371,7 +372,7 @@ function bulkView(){
     <label class="drop" id="drop">여기에 CSV·엑셀(.xlsx) 파일을 끌어다 놓거나 <b style="color:var(--pri)">눌러서 선택</b>하세요<br><span class="help">필수 열: ${REQUIRED.join(', ')} · 한 번에 최대 1,000줄 · 5MB 이하</span><br><span class="help">엑셀은 첫 번째 시트의 글자만 읽습니다(시안). 읽지 못하면 'CSV UTF-8'로 저장해 올려 주세요</span><br><span class="help">${modeLine()} · PV 열은 없습니다(자동 계산, 중개 상품은 PV·포인트 결제 없음)</span>
       <input type="file" accept=".csv,.xlsx" style="display:none" onchange="readFile(this.files[0]);this.value=''"></label>
     <details style="margin-top:12px"><summary class="help">양식 작성 규칙 보기</summary>
-      ${table([['열', r => r[0]], ['필수', r => r[1]], ['규칙', r => r[2]]], [['상품명', '필수', `60자 이내. 쓸 수 없는 표현: ${BANNED.join(', ')}`], ['카테고리', '필수', DB.categories.join(', ') + ' 중 하나'], ['판매가', '필수', `숫자만(원). 0보다 커야 함. 상한 ${PRICE_CAP.toLocaleString()}원 이하 (확인 필요 값)`], ['정가', '', '비우면 판매가와 같음. 판매가보다 낮으면 오류'], ['재고', '필수', '숫자. 0이면 품절로 등록'], ['옵션', '', '예) 색상:빨강/파랑'], ['대표이미지URL', '', 'https://로 시작하고 .jpg·.png·.gif·.webp로 끝나는 주소. 비우면 등록 후 따로 올림'], ['배송비', '', '숫자. 비우면 0원(무료)'], ['상세설명', '', '자유 입력. 상품명과 같은 금칙어 검사(수익·효능 과장 표현 불가)']])}</details>`);
+      ${table([['열', r => r[0]], ['필수', r => r[1]], ['규칙', r => r[2]]], [['상품명', '필수', `60자 이내. 쓸 수 없는 표현: ${BANNED.join(', ')}`], ['카테고리', '필수', DB.categories.join(', ') + ' 중 하나'], ['판매가', '필수', `숫자만(원). 0보다 커야 함. 상한 ${priceCap().toLocaleString()}원 이하 (관리자 지정)`], ['정가', '', '비우면 판매가와 같음. 판매가보다 낮으면 오류'], ['재고', '필수', '숫자. 0이면 품절로 등록'], ['옵션', '', '예) 색상:빨강/파랑'], ['대표이미지URL', '', 'https://로 시작하고 .jpg·.png·.gif·.webp로 끝나는 주소. 비우면 등록 후 따로 올림'], ['배송비', '', '숫자. 비우면 0원(무료)'], ['상세설명', '', '자유 입력. 상품명과 같은 금칙어 검사(수익·효능 과장 표현 불가)']])}</details>`);
   if (step === 1) return steps + upload;
   const ok = bulkRows.filter(r => !r._err).length, bad = bulkRows.length - ok;
   return steps + card(`3. 검사 결과: 전체 ${bulkRows.length}줄 · 정상 ${ok} · 오류 ${bad}`, `
@@ -401,15 +402,29 @@ function recvCell(o){
   const r = recvOf(o), m = MASK_ST.includes(o.st);
   return `<div class="recv"><b>${esc(m ? maskName(r.name) : r.name)}</b> <span>(${esc(o.buyer)})</span><br>${esc(m ? maskPhone(r.phone) : r.phone)}<br>${esc(m ? maskAddr(r.addr) : r.addr)}${m ? ' <span class="b g">가림</span>' : ''}</div>`;
 }
-/* 발송 기한 = 결제일 + 3영업일 (토·일 제외, 공휴일은 확인 필요) · 판매자 약관 제6조① */
-function addBizDays(ymd, n){ const [y, m, d] = ymd.split('-').map(Number); const t = new Date(y, m - 1, d); while (n > 0) { t.setDate(t.getDate() + 1); if (t.getDay() !== 0 && t.getDay() !== 6) n--; } return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; }
+/* 발송 기한 = 결제일 + 영업일 3일 (주말·공휴일 제외) · 판매자 약관 제6조① · 2026-12-04 결정 B
+   addBizDays·holidaysBetween = common.js (공휴일 목록은 관리자 운영 설정, 매년 관리자 확인 필요) */
 const shipDue = o => addBizDays(o.date, 3);
+const holiNote = o => { const h = holidaysBetween(o.date, shipDue(o)); return h.length ? `<div class="help" style="white-space:normal;min-width:110px">공휴일 제외: ${h.map(x => esc(x.n)).join(', ')}</div>` : ''; };
+const nextHoli = () => { const h = holidayList().find(x => x.d >= today() && ![0, 6].includes(dateOf(x.d).getDay())); return h ? ` · 다음 평일 공휴일 ${h.d} ${esc(h.n)}` : ''; };
 const WAIT_SHIP = ['결제완료', '배송준비'];
+
+/* ===== 파손 반품 (2026-12-04 결정 C) =====
+   반품 승인 때 상품 상태를 고름: 정상 → 재고 복원 / 파손 → 재고에 넣지 않고 판매 금지, 회사가 보관(DB.damagedReturns) → 관리자가 판매자별로 모아서 반송.
+   파손 반품 금액은 판매자 정산에서 빠지고 구매자에게 환불됨. 파손 비용(상품·반송비) 부담 주체는 확인 필요 */
+const myDamaged = () => (DB.damagedReturns || []).filter(d => d.seller === DB.currentSeller);
+const damagedAmt = d => (productBy(d.productNo)?.price || 0) * d.qty;
+function damagedCard(){
+  const list = myDamaged(), keep = list.filter(d => d.st === '보관중'), done = list.filter(d => d.st === '반송완료');
+  return card(`파손 반품 (반송 예정 ${keep.length}건 · 반송됨 ${done.length}건)`, `<p class="help">파손된 반품 상품은 다시 팔지 않습니다. 회사 물류센터에 보관했다가 <b>판매자별로 모아서 반송</b>합니다. 파손 반품 금액은 정산에서 빠지고 구매자에게 환불됩니다. 파손 비용(상품 대금·반송 배송비) 부담은 <b>확인 필요</b>(판매자 약관 제6조④).</p>`
+    + table([['접수번호', r => r.id], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['정산 제외액', r => won(damagedAmt(r)), 'r'], ['파손 내용', r => esc(r.reason)], ['보관 시작', r => r.date],
+      ['상태', r => badge(r.st) + (r.st === '보관중' ? '<div class="help">반송 예정</div>' : `<div class="help" style="white-space:normal;min-width:120px">${r.returnedAt} 반송${r.returnTrack ? ' · ' + esc(r.returnTrack) : ''}</div>`)]], list, '파손 반품이 없습니다'));
+}
 const isOverdue = o => WAIT_SHIP.includes(o.st) && today() > shipDue(o);
 function dueCell(o){
   if (!WAIT_SHIP.includes(o.st)) return `<span class="help">${shipDue(o)}</span>`;
   const d = shipDue(o), t = today();
-  return `${d}<br>${t > d ? '<span class="b bad">발송 지연</span>' : t === d ? '<span class="b warn">오늘까지</span>' : '<span class="b n">기한 내</span>'}`;
+  return `${d}<br>${t > d ? '<span class="b bad">발송 지연</span>' : t === d ? '<span class="b warn">오늘까지</span>' : '<span class="b n">기한 내</span>'}${holiNote(o)}`;
 }
 /* 취소·반품 요청 샘플: 처음 한 번만 넣음 (처리 결과는 그대로 유지) */
 if (!DB.crSeeded) {
@@ -427,16 +442,17 @@ function ordersView(){
   const reqs = all.filter(o => o.st === '취소요청' || o.st === '반품요청'), late = all.filter(isOverdue);
   const sts = ['결제완료', '배송준비', '배송중', '배송완료', '구매확정', '취소요청', '반품요청', '취소완료', '반품완료'];
   return (isSuspended() ? `<div class="notice-box bad">판매 정지 중입니다. 새 주문은 받지 않으며, 이미 결제된 주문의 발주 확인·송장 입력만 처리할 수 있습니다. <a href="#suspended">정지 안내 · 소명</a></div>` : '')
-    + (late.length ? `<div class="notice-box bad"><b>발송 지연 ${late.length}건</b> · 결제일로부터 3영업일(토·일 제외) 안에 발송하고 송장을 입력해야 합니다. 지연이 반복되면 판매가 정지될 수 있습니다(판매자 약관 제6조·제8조).</div>` : '')
+    + (late.length ? `<div class="notice-box bad"><b>발송 지연 ${late.length}건</b> · 결제일로부터 영업일 3일(주말·공휴일 제외) 안에 발송하고 송장을 입력해야 합니다. 지연이 반복되면 판매가 정지될 수 있습니다(판매자 약관 제6조·제8조).</div>` : '')
     + card(`취소 · 반품 요청 (${reqs.length}건)`, table([['주문번호', r => r.no], ['요청', r => badge(r.st)], ['요청일', r => r.req?.at || '-'], ['사유', r => esc(r.req?.reason || '-')], ['상품', r => esc(orderTitle(r))], ['내 판매액', r => won(mySales(r)), 'r'],
         ['처리', r => `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="sm" onclick="crApprove('${r.no}')">승인</button><button class="sm ghost" onclick="crReject('${r.no}')">거절</button></div>`]], reqs, '처리할 취소·반품 요청이 없습니다')
-      + `<p class="help">승인하면 재고가 복원되고 구매자에게 환불됩니다(시안). 거절할 때는 사유를 꼭 적어야 하며 구매자에게 전달됩니다. 반품 회수는 회사가 택배사에 요청합니다(확인 필요).</p>`)
+      + `<p class="help">승인하면 구매자에게 환불됩니다(시안). 반품은 승인할 때 <b>상품 상태</b>를 고릅니다: 정상 → 재고 복원 / 파손 → 재고에 넣지 않고 판매 금지, 회사가 보관 후 모아서 반송. 거절할 때는 사유를 꼭 적어야 하며 구매자에게 전달됩니다. 반품 회수는 회사가 택배사에 요청합니다(확인 필요).</p>`)
+    + damagedCard()
     + card('주문 목록', periodBar(`<select onchange="ORD_ST=this.value;rerender()"><option value="">전체 상태</option>${sts.map(s => `<option ${s === ORD_ST ? 'selected' : ''}>${s}</option>`).join('')}</select>`)
       + table([['주문번호', r => r.no], ['결제일', r => r.date], ['받는 사람', r => recvCell(r)], ['상품', r => esc(orderTitle(r))], ['내 판매액', r => won(mySales(r)), 'r'],
-        ['상태', r => badge(r.st) + (r.req?.done ? `<div class="help" style="margin-top:4px;white-space:normal;min-width:140px;max-width:220px">${r.req.type} ${r.req.done.result}${r.req.done.reason ? ': ' + esc(r.req.done.reason) : ''}</div>` : '')],
+        ['상태', r => badge(r.st) + (r.req?.done ? `<div class="help" style="margin-top:4px;white-space:normal;min-width:140px;max-width:220px">${r.req.type} ${r.req.done.result}${r.req.done.cond ? ` (${r.req.done.cond === '파손' ? '파손 · 재고 미복원' : '정상 · 재고 복원'})` : ''}${r.req.done.reason ? ': ' + esc(r.req.done.reason) : ''}</div>` : '')],
         ['발송 기한', r => dueCell(r)], ['송장', r => esc(r.track) || '-'],
         ['처리', r => r.st === '결제완료' ? `<button class="sm" onclick="ship('${r.no}','배송준비')">발주 확인</button>` : r.st === '배송준비' ? `<button class="sm" onclick="track('${r.no}')">송장 입력</button>` : r.st === '배송중' ? `<button class="sm ghost" onclick="track('${r.no}')">송장 수정</button>` : '-']], list, ORD_ST ? `${ORD_ST} 주문이 없습니다` : '조회 기간에 주문이 없습니다')
-      + `<p class="help">발송 기한 = 결제일 + 3영업일(토·일 제외, 공휴일 반영은 확인 필요). 받는 사람 정보는 배송·상담에만 쓰고, <b>배송 완료 후에는 가려서</b> 보입니다(판매자 약관 제7조).</p>`);
+      + `<p class="help">발송 기한 = 결제일 + 영업일 3일 (주말·공휴일 제외, 공휴일 목록은 관리자가 운영 설정에서 관리${nextHoli()}). 받는 사람 정보는 배송·상담에만 쓰고, <b>배송 완료 후에는 가려서</b> 보입니다(판매자 약관 제7조).</p>`);
 }
 /* 확인 창 (공통 modal과 같은 모양, 내용을 자유롭게 넣음) */
 function dlg(title, body, onOk, okLabel = '확인'){
@@ -466,15 +482,40 @@ function track(no){
   bg.querySelector('#t_c').onchange = e => { const etc = bg.querySelector('#t_etc'); etc.style.display = e.target.value === '기타' ? '' : 'none'; if (e.target.value === '기타') etc.focus(); };
   bg.querySelector('#t_n').focus();
 }
-/* 취소·반품 승인: 내 상품 재고 복원 → 취소완료/반품완료 */
+/* 취소·반품 승인: 취소 → 재고 복원 / 반품 → 상품 상태(정상: 재고 복원 · 파손: 판매 금지, 파손 반품 보관) → 취소완료/반품완료 */
 function crApprove(no){
-  const o = DB.orders.find(x => x.no === no), mine = o.items.filter(([p]) => productBy(p)?.seller === DB.currentSeller);
-  dlg(`${o.req.type} 승인`, `<p>${esc(o.no)} · ${esc(orderTitle(o))}<br>사유: ${esc(o.req.reason)}</p>
-    <div class="notice-box">승인하면 재고가 복원되고(${mine.map(([p, q]) => `${esc(productBy(p).name)} +${q}개`).join(', ')}) 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).</div>`, () => {
-    mine.forEach(([p, q]) => { const x = productBy(p); x.stock += q; if (x.status === '품절' && x.stock > 0) x.status = '판매중'; });
-    o.st = o.req.type === '취소' ? '취소완료' : '반품완료'; o.req.done = {result:'승인', at:today()};
-    save(); toast(`${o.req.type}를 승인했습니다. 재고를 복원했습니다`); rerender();
+  const o = DB.orders.find(x => x.no === no), mine = o.items.filter(([p]) => productBy(p)?.seller === DB.currentSeller), isRet = o.req.type === '반품';
+  const restock = `재고가 복원되고(${mine.map(([p, q]) => `${esc(productBy(p).name)} +${q}개`).join(', ')})`;
+  const bg = dlg(`${o.req.type} 승인`, `<p>${esc(o.no)} · ${esc(orderTitle(o))}<br>사유: ${esc(o.req.reason)}</p>
+    ${isRet ? `<div class="field"><label>돌아온 상품 상태 <i>*</i></label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:inherit;margin:4px 0"><input type="radio" name="cond" value="정상" style="width:auto"> 정상 — 다시 팔 수 있음 (재고 복원)</label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:inherit;margin:4px 0"><input type="radio" name="cond" value="파손" style="width:auto"> 파손 — 판매 금지 (재고에 넣지 않음, 보관 후 판매자에게 반송)</label>
+      <div class="ferr" id="e_cond"></div></div>
+      <div class="field" id="f_dmg" style="display:none"><label>파손 내용 <i>*</i></label><input id="dmg_r" maxlength="100" value="${esc(o.req.reason)}"><div class="ferr" id="e_dmg"></div></div>
+      <div class="notice-box" id="cr_note">상품 상태를 고르세요. 어느 쪽이든 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).</div>`
+    : `<div class="notice-box">승인하면 ${restock} 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).</div>`}`, bg => {
+    let cond = '정상', reason = '';
+    if (isRet) {
+      cond = (bg.querySelector('[name=cond]:checked') || {}).value;
+      bg.querySelector('#e_cond').textContent = cond ? '' : '상품 상태를 골라 주세요';
+      if (!cond) return false;
+      reason = bg.querySelector('#dmg_r').value.trim();
+      bg.querySelector('#e_dmg').textContent = cond === '파손' && reason.length < 2 ? '파손 내용을 적어 주세요' : '';
+      if (cond === '파손' && reason.length < 2) return false;
+    }
+    if (cond === '파손') {
+      DB.damagedReturns = DB.damagedReturns || [];
+      let n = Math.max(0, ...DB.damagedReturns.map(d => +String(d.id).slice(3) || 0));
+      mine.forEach(([p, q]) => DB.damagedReturns.unshift({id:'DR-' + String(++n).padStart(4, '0'), orderNo:o.no, productNo:p, seller:productBy(p).seller, qty:q, reason, date:today(), st:'보관중'}));
+    } else mine.forEach(([p, q]) => { const x = productBy(p); x.stock += q; if (x.status === '품절' && x.stock > 0) x.status = '판매중'; });
+    o.st = o.req.type === '취소' ? '취소완료' : '반품완료'; o.req.done = {result:'승인', at:today(), ...(isRet ? {cond} : {})};
+    save(); toast(cond === '파손' ? '반품을 승인했습니다. 파손 상품은 재고에 넣지 않고 보관 후 반송합니다' : `${o.req.type}를 승인했습니다. 재고를 복원했습니다`); rerender();
   }, '승인');
+  if (isRet) bg.querySelectorAll('[name=cond]').forEach(r => r.onchange = () => {
+    const dmg = r.value === '파손';
+    bg.querySelector('#f_dmg').style.display = dmg ? '' : 'none'; bg.querySelector('#e_cond').textContent = '';
+    bg.querySelector('#cr_note').innerHTML = dmg ? `파손 상품은 <b>재고에 넣지 않습니다</b>(판매 금지). 회사가 보관했다가 판매자별로 모아서 반송합니다. 구매자에게 ${won(mySales(o))}이 환불되고 이 금액은 정산에서 빠집니다.` : `승인하면 ${restock} 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).`;
+  });
 }
 function crReject(no){
   const o = DB.orders.find(x => x.no === no);
@@ -508,7 +549,7 @@ const SELLER_APP = ({
       add: ['상품 개별 등록', () => card('기본 정보', `<div class="form2">
           <div class="field"><label>상품명 <i>*</i></label><input id="p_name" maxlength="60"></div>
           <div class="field"><label>카테고리 <i>*</i></label><select id="p_cat">${DB.categories.map(c => `<option>${c}</option>`).join('')}</select></div>
-          <div class="field"><label>판매가(원) <i>*</i></label><input id="p_price" type="number" oninput="document.getElementById('p_pv').value = isMarket(sellerMode(ME())) ? '중개 상품은 PV가 없습니다 (0)' : calcPV(this.value, sellerMode(ME())).toLocaleString() + ' PV'"></div>
+          <div class="field"><label>판매가(원) <i>*</i></label><input id="p_price" type="number" oninput="document.getElementById('p_pv').value = isMarket(sellerMode(ME())) ? '중개 상품은 PV가 없습니다 (0)' : calcPV(this.value, sellerMode(ME())).toLocaleString() + ' PV'"><div class="help">상한 ${priceCap().toLocaleString()}원 이하 (부가세 포함, 관리자 지정)</div></div>
           <div class="field"><label>정가(원)</label><input id="p_list" type="number" placeholder="할인 전 가격"></div>
           <div class="field"><label>재고 <i>*</i></label><input id="p_stock" type="number"></div>
           <div class="field"><label>PV (자동 계산)</label><input id="p_pv" disabled value="${isMarket(sellerMode(ME())) ? '중개 상품은 PV가 없습니다 (0)' : '판매가 ÷ 1.1 × 70% (판매자 입력 불가)'}"></div>
@@ -518,15 +559,15 @@ const SELLER_APP = ({
           <p class="help">${PV_HELP} 판매 방식·수수료는 관리자가 판매자 단위로 정합니다.</p>`)
         + card('옵션', `<div class="field"><label>옵션 (예: 색상:빨강/파랑, 크기:S/M/L)</label><input placeholder="없으면 비워 두세요"></div>`)
         + card('이미지 · 상세설명', `<div class="form2"><div class="field"><label>대표 이미지</label><input id="p_img" type="file" accept="image/*" onchange="pickMain(this)"><div class="imgs" id="p_imgPrev">${imgStrip(NEW_IMG.main ? [NEW_IMG.main] : [], 120)}</div></div><div class="field"><label>추가 이미지 (최대 9장)</label><input id="p_imgs" type="file" accept="image/*" multiple onchange="pickMore(this)"><div class="imgs" id="p_imgsPrev">${imgStrip(NEW_IMG.more)}</div></div></div><p class="help">올린 사진은 바로 아래에 보이고, 등록하면 몰·상품 목록·상품 상세에 그대로 보입니다. (데모: 사진은 가로·세로 800px로 줄여 이 브라우저에만 저장)</p>
-          <div class="field"><label>상세 설명</label><textarea id="p_desc" rows="6" placeholder="실제 서비스에서는 이미지·글 편집기를 씁니다"></textarea><div class="help">'수익 보장', '완치' 같은 수익·효능 과장 표현은 쓸 수 없습니다. 판매가 상한 ${PRICE_CAP.toLocaleString()}원(확인 필요 값).</div></div>
+          <div class="field"><label>상세 설명</label><textarea id="p_desc" rows="6" placeholder="실제 서비스에서는 이미지·글 편집기를 씁니다"></textarea><div class="help">'수익 보장', '완치' 같은 수익·효능 과장 표현은 쓸 수 없습니다. 판매가 상한 ${priceCap().toLocaleString()}원(관리자 지정).</div></div>
           <div class="field"><label>상품 고시 정보 (전자상거래법)</label><input placeholder="품명/제조사/원산지/유통기한 등 카테고리별 항목"></div>`)
         + `<button onclick="addProduct()">상품 등록</button> <a class="btn ghost" href="#products">취소</a>`],
       bulk: ['상품 일괄 등록', bulkView],
     }],
     ['주문 · 정산', {
       orders: ['주문 · 배송 관리', ordersView],
-      settle: ['정산 내역', () => card('정산 내역 (판매 수수료 12%, 월 2회)', table([['정산 기간', r => r.period], ['판매액', r => won(r.gross), 'r'], ['수수료', r => won(r.gross * r.rate / 100), 'r'], ['정산액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]],
-        DB.settlements.filter(s => s.seller === DB.currentSeller)))],
+      settle: ['정산 내역', () => { const dm = myDamaged(); return (dm.length ? `<div class="notice-box">파손 반품 ${dm.length}건(${won(dm.reduce((a, d) => a + damagedAmt(d), 0))})은 <b>정산에서 빠지고 구매자에게 환불</b>되었습니다. 상품은 회사가 보관 후 모아서 반송합니다(<a href="#orders" style="color:var(--pri)">주문 · 배송 관리 › 파손 반품</a>). 파손 비용 부담 주체는 확인 필요.</div>` : '') + card('정산 내역 (판매 수수료 12%, 월 2회)', table([['정산 기간', r => r.period], ['판매액', r => won(r.gross), 'r'], ['수수료', r => won(r.gross * r.rate / 100), 'r'], ['정산액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]],
+        DB.settlements.filter(s => s.seller === DB.currentSeller))); }],
     }],
     ['고객 · 설정', {
       qna: ['상품 문의', () => card('상품 문의', table([['제목', r => esc(r.t)], ['회원', r => r.who], ['날짜', r => r.d], ['상태', r => badge(r.st)], ['답변', r => esc(r.a) || `<button class="sm" onclick="answer(${DB.inquiries.indexOf(r)})">답변하기</button>`]], DB.inquiries.filter(q => q.to === DB.currentSeller)))],
