@@ -6,6 +6,8 @@
   2. 농약 사용 기록부   살포일·약제·성분·희석배수·약량·안전사용기준·작기 내 사용 횟수·살포자·보호구
                         + 살포 뒤 첫 수확일과 안전사용기준 준수 여부(적합/부적합)
   3. 비료·양액 원료     사용일·제품·용도·사용량·제조번호
+  3-1. 양액 조성표      구역에서 쓰는 처방: 목표 성분(다량 mmol/L·미량 mg/L)과 계산 결과, 비료 g/1,000 L,
+                        A·B 원액 탱크 kg, 이온 균형, 예상 EC + 원액 조제 기록 빈칸 (작업장이 없으면 등록된 처방 전부)
   4. 정식(파종) 기록    정식일·작물·품종·주수·묘 출처
   5. 수확·출하 기록부   수확 로트별 수확량 → 출하일·출하처·출하량, 잔량 (이력 추적)
   6. 위생 점검표        점검일·점검자·6개 항목 O/X·조치 내용
@@ -130,8 +132,117 @@ def entry_text(e: dict) -> str:
     return t + (f" — {e['memo']}" if e.get("memo") else "")
 
 
+MACRO_NAMES = {"NO3": "질산태 질소 NO₃⁻", "NH4": "암모늄태 질소 NH₄⁺", "H2PO4": "인산 H₂PO₄⁻", "K": "칼륨 K⁺",
+               "Ca": "칼슘 Ca²⁺", "Mg": "마그네슘 Mg²⁺", "SO4": "황산 SO₄²⁻"}
+MICRO_NAMES = {"Fe": "철 Fe", "B": "붕소 B", "Mn": "망간 Mn", "Zn": "아연 Zn", "Cu": "구리 Cu", "Mo": "몰리브덴 Mo"}
+
+
+def recipe_sheet(wb: Workbook, farm: dict, period: str, recipes: list[dict]) -> None:
+    """recipes: [{"recipe": 처방, "result": calc_recipe 결과, "crop": 작물|None, "greenhouse": 작업장|None}]"""
+    ws = wb.create_sheet("양액조성")
+    widths = [24, 14, 14, 14, 14, 30]
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws.page_setup.orientation = "portrait"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_options.horizontalCentered = True
+    ws.oddFooter.center.text = "&P / &N 쪽"
+    r = 1
+
+    def title(text, size=15):
+        nonlocal r
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
+        c = ws.cell(row=r, column=1, value=text)
+        c.font, c.alignment = Font(bold=True, size=size), CENTER if size >= 15 else WRAP
+        ws.row_dimensions[r].height = 28 if size >= 15 else 20
+        r += 1
+
+    def head(*cols):
+        nonlocal r
+        for i, h in enumerate(cols, 1):
+            c = ws.cell(row=r, column=i, value=h)
+            c.font, c.fill, c.alignment, c.border = HEAD_FONT, HEAD_FILL, CENTER, BOX
+        r += 1
+
+    def row(*vals, warn=False, bold=False):
+        nonlocal r
+        for i, v in enumerate(vals, 1):
+            c = ws.cell(row=r, column=i, value=v)
+            c.border, c.alignment = BOX, WRAP
+            c.font = Font(size=10, bold=bold)
+            if warn:
+                c.fill = WARN_FILL
+        r += 1
+
+    title("양액 조성표")
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
+    ws.cell(row=r, column=1, value=f"농장명: {farm.get('farm_name') or ''}   GAP 인증번호: {farm.get('gap_no') or ''}   "
+                                   f"기간: {period}").font = Font(size=10, color="5F6F68")
+    r += 2
+    if not recipes:
+        row("등록된 양액 처방 없음 — 설정 화면 '양액 조성' 탭에서 등록하세요")
+    for k, item in enumerate(recipes):
+        rc, res, crop, gh = item["recipe"], item["result"] or {}, item.get("crop"), item.get("greenhouse")
+        if k:
+            r += 1
+            ws.row_breaks.append(__import__("openpyxl").worksheet.pagebreak.Break(id=r - 1))
+        title(f"■ {rc['name']}" + ("  (사용 중)" if gh else ""), size=12)
+        info = [("작업장·구역", f"{gh['name']} ({gh['zone']})" if gh else "-"),
+                ("작물·품종", f"{crop['name']} {crop.get('variety') or ''}".strip() if crop else "-"),
+                ("목표 EC / pH", f"{crop['ec_target']} dS/m / {crop['ph_target']}" if crop else "-"),
+                ("예상 EC (원수 포함)", f"{res.get('ec_estimate', '-')} dS/m  (원수 EC {rc.get('water_ec')})"),
+                ("원액 배율 · 탱크", f"{rc['stock_factor']:g}배 · A/B 각 {rc['stock_tank_l']:g} L"),
+                ("이온 균형 (meq/L)", f"양이온 {res.get('cation_meq', '-')} / 음이온 {res.get('anion_meq', '-')}")]
+        for a, b in info:
+            ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=6)
+            row(a, b, bold=False)
+            ws.cell(row=r - 1, column=1).fill = PatternFill("solid", fgColor=SOFT)
+            ws.cell(row=r - 1, column=1).font = Font(size=10, bold=True)
+        r += 1
+        head("다량원소", "목표 mmol/L", "계산 mmol/L", "차이", "", "비고")
+        ach, diff = res.get("achieved") or {}, res.get("diff") or {}
+        for el, nm in MACRO_NAMES.items():
+            d = diff.get(el)
+            row(nm, rc.get(el), ach.get(el), d, "", "", warn=bool(d) and abs(d) >= 0.2)
+        r += 1
+        head("미량원소", "목표 mg/L", "", "", "", "")
+        for el, nm in MICRO_NAMES.items():
+            if rc.get(el):
+                row(nm, rc.get(el), "", "", "", "")
+        r += 1
+        head("비료", "g / 1,000 L", "A 탱크 kg", "B 탱크 kg", "합계 kg", "비고")
+        st = res.get("stock") or {}
+        for f, g in (res.get("g_per_1000l") or {}).items():
+            a, b = (st.get("A") or {}).get(f), (st.get("B") or {}).get(f)
+            note = "A·B 나눠 넣음" if a and b else ""
+            row(f, g, a, b, round((a or 0) + (b or 0), 3), note)
+        for w in res.get("warnings") or []:
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
+            row("⚠ " + w, warn=True)
+        if rc.get("note"):
+            ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
+            row("비고: " + rc["note"])
+        r += 1
+        head("원액 조제일", "탱크(A/B)", "물량 L", "조제자", "확인", "비고 (제조번호 등)")
+        for _ in range(4):
+            for i in range(1, 7):
+                ws.cell(row=r, column=i).border = BOX
+            ws.row_dimensions[r].height = 22
+            r += 1
+    r += 1
+    for t in ("※ 비료 무게는 7종 기준 비료(Ca(NO3)2·4H2O 등)로 계산한 값입니다. 농업용 제품은 조성이 달라 무게가 다를 수 있습니다.",
+              "※ 예상 EC는 경험식입니다. 조제 후 실측 EC·pH를 기록하고 처방을 보정하세요."):
+        ws.cell(row=r, column=1, value=t).font = Font(size=9)
+        r += 1
+    ws.cell(row=r + 1, column=1, value="작성자:                    (서명)").font = Font(size=10)
+    ws.cell(row=r + 1, column=5, value="확인자(대표):            (서명)").font = Font(size=10)
+
+
 def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, start: str, end: str,
-                   zone: str | None, prior: list[dict] | None = None) -> bytes:
+                   zone: str | None, prior: list[dict] | None = None,
+                   recipes: list[dict] | None = None) -> bytes:
     """entries: 기간 내 기록 (zone 필터 적용), summaries: 날짜 → 자동 요약,
     prior: 기간 시작 전 수원·용도별 마지막 용수 검사와 마지막 교육 (유효 기록 확인용)."""
     prior = prior or []
@@ -159,7 +270,8 @@ def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, 
         r += 1
     r += 1
     sheets = [("영농일지(일별)", len(days)), ("농약 사용 기록부", len(by("pesticide"))),
-              ("비료·양액 원료 사용", len(by("fertilizer"))), ("정식 기록", len(by("planting"))),
+              ("비료·양액 원료 사용", len(by("fertilizer"))),
+              ("양액 조성표", len(recipes or [])), ("정식 기록", len(by("planting"))),
               ("수확·출하 기록부", len(by("harvest")) + len(by("shipping"))), ("위생 점검표", len(by("hygiene"))),
               ("용수 검사 기록", len(by("water_test"))), ("교육 기록", len(by("training"))),
               ("작업·관찰 기록", len(by("work")) + len(by("observation"))),
@@ -239,6 +351,9 @@ def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, 
         s.add([i, e["date"], e["zone"], e.get("product"), e.get("target"), e.get("amount_kg"), e.get("lot"),
                e.get("worker"), e.get("memo")])
     s.finish("기간 내 비료 사용 기록 없음")
+
+    # 3-1. 양액 조성표 -----------------------------------------------------
+    recipe_sheet(wb, farm, period, recipes or [])
 
     # 4. 정식 기록 ---------------------------------------------------------
     s = Sheet(wb, "정식", "정식(파종) 기록", [

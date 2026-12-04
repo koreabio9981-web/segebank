@@ -133,6 +133,23 @@ def create_app(db_path: str | None = None) -> FastAPI:
     def farm_put(body: dict):
         return journal.put_farm(body)
 
+    def recipe_list(zone: str | None) -> list[dict]:
+        """구역 작업장의 사용 중인 처방. 작업장·작물·처방이 연결돼 있지 않으면 등록된 처방 전부."""
+        out = []
+        for gh in [g for g in store.list("greenhouse") if zone is None or g["zone"] == zone]:
+            crop = store.get("crop", gh["active_crop_id"]) if gh.get("active_crop_id") else None
+            rc = store.get("recipe", crop["recipe_id"]) if crop and crop.get("recipe_id") else None
+            if rc and all(x["recipe"]["id"] != rc["id"] for x in out):
+                out.append({"recipe": rc, "crop": crop, "greenhouse": gh})
+        if not out:
+            out = [{"recipe": rc, "crop": None, "greenhouse": None} for rc in store.list("recipe")]
+        for x in out:
+            try:
+                x["result"] = calc_recipe(x["recipe"])
+            except (ValueError, ValidationError) as e:
+                x["result"] = {"warnings": [f"계산 오류: {e}"]}
+        return out
+
     @app.get("/api/journal-export.xlsx")
     def journal_xlsx(start: str, end: str, zone: str | None = None):
         """GAP 기록 양식 엑셀 (시트 9개)."""
@@ -147,7 +164,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
             elif e["kind"] == "training":
                 prior[("t",)] = e
         data = build_workbook(journal.list(zone, start, end), sums, journal.get_farm(), start, end, zone,
-                              sorted(prior.values(), key=lambda e: e["date"]))
+                              sorted(prior.values(), key=lambda e: e["date"]), recipe_list(zone))
         name = f"GAP-record_{zone or 'all'}_{start}_{end}.xlsx"
         return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})

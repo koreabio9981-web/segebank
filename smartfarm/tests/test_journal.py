@@ -165,7 +165,7 @@ def test_xlsx_gap_forms(client):
     r = client.get("/api/journal-export.xlsx", params={"start": "2026-11-01", "end": "2026-11-17", "zone": "zone1"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/vnd.openxml")
     wb = load_workbook(io.BytesIO(r.content))
-    assert wb.sheetnames == ["표지", "영농일지", "농약", "비료", "정식", "수확출하", "위생", "용수검사", "교육",
+    assert wb.sheetnames == ["표지", "영농일지", "농약", "비료", "양액조성", "정식", "수확출하", "위생", "용수검사", "교육",
                              "작업관찰", "환경자동기록"]
     assert "시험농장" in wb["농약"]["A2"].value and "GAP-0000" in wb["농약"]["A2"].value
     daily = [row[0] for row in wb["영농일지"].iter_rows(min_row=4, values_only=True) if row[0]]
@@ -234,3 +234,27 @@ def test_xlsx_water_and_training_sheets_include_prior_records(client):
     assert w[0] == "2026-06-20" and w[9] == "적합" and w[10] == "2026-12-20" and "기간 전" in w[11]
     rows = list(wb["교육"].iter_rows(min_row=4, max_row=5, values_only=True))
     assert rows[0][2] == "농약 안전 사용" and rows[0][6] == "김농부" and rows[1][6] == "이작업" and rows[1][0] is None
+
+
+def test_xlsx_recipe_sheet_uses_active_recipe(client):
+    import io
+
+    from openpyxl import load_workbook
+
+    def sheet_text(params):
+        r = client.get("/api/journal-export.xlsx", params=params)
+        ws = load_workbook(io.BytesIO(r.content))["양액조성"]
+        return "\n".join(str(c) for row in ws.iter_rows(values_only=True) for c in row if c is not None)
+
+    # 작업장이 없으면 등록된 처방(기본 2개) 전부
+    t = sheet_text({"start": "2026-11-01", "end": "2026-11-02", "zone": "zone1"})
+    assert "엔시 표준 처방" in t and "상추 NFT" in t and "Ca(NO3)2·4H2O" in t and "원액 조제일" in t
+    # 작업장 + 작물(상추 → 엔시 1/2) 연결 → 그 처방만, 사용 중 표시
+    crop = next(c for c in client.get("/api/crop").json() if c["name"] == "상추")
+    client.post("/api/greenhouse", json={"name": "1동", "zone": "zone1", "length_m": 50, "width_m": 8,
+                                         "eave_height_m": 3, "ridge_height_m": 5, "gutters": 20,
+                                         "gutter_length_m": 12, "plant_spacing_cm": 20, "tank_volume_l": 1000,
+                                         "active_crop_id": crop["id"]})
+    t = sheet_text({"start": "2026-11-01", "end": "2026-11-02", "zone": "zone1"})
+    assert "상추 NFT (엔시 1/2)  (사용 중)" in t and "엔시 표준 처방" not in t
+    assert "472.3" in t                                            # 질산칼슘 g/1,000 L
