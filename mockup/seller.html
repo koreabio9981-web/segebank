@@ -25,6 +25,21 @@
 .recv b{color:var(--ink);font-weight:600}
 .modal select{width:100%}
 </style>
+<style>
+  .otab{display:none}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .mg{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border-radius:16px;background:rgba(47,107,255,.06);text-align:center;font-size:14px}
+  .mg:hover{background:rgba(47,107,255,.12)}
+  .mgi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2f6bff,#7c4dff);color:#fff}
+  .mgi .sgi{width:22px;height:22px}
+  @media (max-width:800px){
+    .otab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(60,60,67,.29);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+    .otab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8e8e93}
+    .otab a .sgi{width:22px;height:22px}
+    .otab a.on{color:#2f6bff;font-weight:700}
+    .main{padding-bottom:84px}
+  }
+</style>
 </head>
 <body>
 <script src="assets/common.js"></script>
@@ -48,7 +63,7 @@ const PV_HELP = 'PV는 판매가 ÷ 1.1 × 70%로 시스템이 자동 계산합�
 
 /* 판매 정지 (판매자 약관 제8조②: 처분 전 사유 통지 + [7]일 이상 소명 기회) */
 const isSuspended = () => ME()?.status === '정지';
-const SUSP_OK = ['orders', 'suspended'];
+const SUSP_OK = ['orders', 'suspended', 'menu', 'lang', 'logout'];
 function suspInfo(s){
   const x = s.suspend || {};
   return {reason: x.reason || s.reason || '-', notified: x.notified || '-', days: x.days || 7, deadline: x.deadline || '-', stopped: x.stopped || '-', appeal: x.appeal};
@@ -577,12 +592,29 @@ const SELLER_APP = ({
     }],
   ],
 });
+/* ===== 전체 메뉴 · 언어 변환 · 로그아웃 (오피스·관리자와 같은 방식, 2026-12-04) ===== */
+if (!DB.lang) DB.lang = 'ko';
+const SEN = {'판매 현황':'Overview','상품':'Products','주문 · 정산':'Orders & Settlement','고객 · 설정':'Customers & Settings','계정':'Account','기타':'More',
+  '판매자 홈':'Seller Home','상품 목록':'Product List','상품 개별 등록':'Add Product','상품 일괄 등록':'Bulk Upload','주문 · 배송 관리':'Orders & Shipping','정산 내역':'Settlements',
+  '상품 문의':'Product Q&A','판매자 정보':'Seller Info','판매자 공지':'Notices','정지 안내 · 소명':'Suspension Notice','전체 메뉴':'All Menus','언어 변환':'Language','로그아웃':'Sign Out',
+  '홈':'Home','주문':'Orders','메뉴':'Menu','정산':'Settle'};
+const str = t => DB.lang === 'en' ? (SEN[t] || t) : t;
+const SICON = {dash:'layout-dashboard',products:'package',add:'square-plus',bulk:'upload',orders:'truck',settle:'banknote',qna:'message-circle',info:'store',notice:'megaphone',suspended:'shield-alert',menu:'layout-grid',lang:'globe',logout:'log-out'};
+SELLER_APP.menus.push(['기타', {
+  menu: ['전체 메뉴', () => SELLER_APP.menus.filter(([g]) => g !== str('계정') && g !== '계정').map(([g, m]) => card(g, `<div class="mgrid">${Object.entries(m).map(([k, [t]]) => `<a href="#${k}" class="mg"><span class="mgi" data-k="${k}"></span><b>${esc(t)}</b></a>`).join('')}</div>`)).join('')
+    + `<p class="help">휴대폰에서는 주문 확인·송장 입력 위주로 쓰고, 상품 일괄 등록은 PC를 권장합니다.</p>`],
+  lang: ['언어 변환', () => card(str('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangS('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangS('en')"> English</label></div><p class="help">시안에서는 메뉴·제목·하단 탭만 바뀝니다. 오피스·관리자와 같은 설정을 씁니다.</p>`)],
+  logout: ['로그아웃', () => { setTimeout(() => location.href = 'index.html', 500); return card(str('로그아웃'), '<p>로그아웃했습니다. 처음 화면으로 이동합니다…</p>'); }],
+}]);
+function setLangS(l){ DB.lang = l; save(); location.reload(); }
 /* 정지 처리: '정지 안내 · 소명' 메뉴 추가, 정지 중에는 주문·배송 관리와 정지 안내만 열림. 정지 예고 중에는 모든 화면 위에 예고 안내 */
 SELLER_APP.menus.push(['계정', {suspended: ['정지 안내 · 소명', () => ME() && (ME().status === '정지' || ME().status === '정지 예고') ? (ME().status === '정지' ? suspendedView() : suspBanner()) : card('', '<div class="empty">정지 처분이 없습니다</div>')]}]);
 SELLER_APP.menus.forEach(([, m]) => Object.keys(m).forEach(k => {
   const [t, fn] = m[k];
   m[k] = [t, () => isSuspended() && !SUSP_OK.includes(k) ? suspendedView() : (k === 'suspended' ? '' : suspBanner()) + fn()];
 }));
+/* 제목 번역 (언어 변환) */
+SELLER_APP.menus = SELLER_APP.menus.map(([g, m]) => [str(g), Object.fromEntries(Object.entries(m).map(([k, [t, f]]) => [k, [str(t), f]]))]);
 function sellerPostRender(){
   if (document.getElementById('a_cat')) licenseToggle();
   const s = ME(), sus = isSuspended(), warn = s && s.status === '정지 예고';
@@ -593,12 +625,21 @@ function sellerPostRender(){
     a.style.opacity = closed ? '.4' : ''; a.title = closed ? '판매 정지 중에는 사용할 수 없습니다' : '';
     if (closed && !a.textContent.includes('🔒')) a.textContent = '🔒 ' + a.textContent;
   });
-  const grp = [...document.querySelectorAll('#side .grp')].find(g => g.textContent === '계정');
+  const grp = [...document.querySelectorAll('#side .grp')].find(g => g.textContent === str('계정'));
   if (grp) grp.style.display = sus || warn ? '' : 'none';
   const page = location.hash.slice(1).split('/')[0];
   if (sus && !SUSP_OK.includes(page) && !document.querySelector('.modal-bg')) document.getElementById('title').textContent = '판매 정지';
 }
 sideApp(SELLER_APP);
+/* 휴대폰 하단 탭 (홈 · 상품 · 주문 · 메뉴 · 정산) */
+(function(){
+  const tabs = [['dash','layout-dashboard','홈'],['products','package','상품'],['orders','truck','주문'],['menu','layout-grid','메뉴'],['settle','banknote','정산']];
+  const nav = document.createElement('nav'); nav.className = 'otab'; nav.setAttribute('aria-label', '하단 메뉴');
+  const draw = () => { const k = location.hash.slice(1) || 'dash'; const hide = !document.querySelector('#side a[href="#dash"]'); nav.style.visibility = hide ? 'hidden' : '';
+    nav.innerHTML = tabs.map(([h, i, t]) => `<a href="#${h}" class="${k === h ? 'on' : ''}">${window.ic ? ic(i) : ''}<span>${esc(str(t))}</span></a>`).join('');
+    document.querySelectorAll('.mgi[data-k]').forEach(el => { if (!el.innerHTML && window.ic) el.innerHTML = ic(SICON[el.dataset.k] || 'circle'); }); };
+  document.body.appendChild(nav); draw(); window.addEventListener('hashchange', () => setTimeout(draw, 30)); window.addEventListener('load', draw);
+})();
 { const _render = window.rerender; window.rerender = () => { _render(); sellerPostRender(); }; }
 window.addEventListener('hashchange', sellerPostRender);
 sellerPostRender();
