@@ -41,6 +41,8 @@ KINDS = {
 }
 WATER_SOURCES = ["지하수", "상수도", "하천·저수지", "빗물", "기타"]
 WATER_USES = ["양액·관수", "세척", "음용·손 씻기", "농약 희석", "기타"]
+WATER_TEST_MONTHS = 6            # 용수 검사 주기 기본값 (개월)
+WATER_TEST_ITEMS = "수질검사"     # 검사 항목 기본값
 TRAINING_INTERVAL_DAYS = 365      # 작업자 교육 주기 (인증기관 기준 확인 필요)
 DUE_SOON_DAYS = 30                # 검사·교육 예정일 이만큼 전부터 알림
 
@@ -94,7 +96,7 @@ class Entry(BaseModel):
     report_no: str = Field("", max_length=50)        # 성적서 번호
     test_items: str = Field("", max_length=300)      # 검사 항목 (성적서 기준)
     result: Literal["", "적합", "부적합"] = ""
-    interval_months: int | None = Field(None, ge=1, le=60)   # 다음 검사까지 개월 (비우면 12)
+    interval_months: int | None = Field(None, ge=1, le=60)   # 다음 검사까지 개월 (비우면 WATER_TEST_MONTHS)
     # 교육
     topic: str = Field("", max_length=100)           # 주제
     instructor: str = Field("", max_length=100)      # 강사·교육기관
@@ -138,7 +140,7 @@ def add_months(day: str, months: int) -> str:
 
 def next_water_test(e: dict) -> str | None:
     if e.get("kind") == "water_test":
-        return add_months(e["date"], e.get("interval_months") or 12)
+        return add_months(e["date"], e.get("interval_months") or WATER_TEST_MONTHS)
     return None
 
 
@@ -212,6 +214,8 @@ class JournalStore:
 
     def _prepare(self, data: dict, item_id: int | None = None) -> dict:
         e = Entry(**data).model_dump(mode="json")
+        if e["kind"] == "water_test" and not e["test_items"]:
+            e["test_items"] = WATER_TEST_ITEMS
         if e["kind"] == "harvest" and not e["lot"]:
             n = sum(1 for x in self.list(e["zone"], e["date"], e["date"], "harvest") if x["id"] != item_id)
             e["lot"] = f"{e['date'].replace('-', '')}-{e['zone']}-{n + 1}"

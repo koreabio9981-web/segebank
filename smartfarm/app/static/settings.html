@@ -361,8 +361,8 @@ const JF = {
   water_test: [F("water_source","수원","",{type:"select", opts:["지하수","상수도","하천·저수지","빗물","기타"]}),
                F("water_use","용도","",{type:"select", opts:["양액·관수","세척","음용·손 씻기","농약 희석","기타"]}),
                F("sample_point","채수 지점"), F("test_org","검사기관"), F("report_no","성적서 번호"),
-               F("test_items","검사 항목 (성적서대로)"), F("result","판정","",{type:"select", opts:["","적합","부적합"]}),
-               F("interval_months","다음 검사까지","개월",{type:"number"})],
+               F("test_items","검사 항목","",{def:"수질검사"}), F("result","판정","",{type:"select", opts:["","적합","부적합"]}),
+               F("interval_months","다음 검사까지","개월",{type:"number", def:6})],
   training: [F("topic","교육 주제","",{type:"select", opts:["위생 관리","농약 안전 사용","GAP 기준","응급처치·안전","장비 사용","기타"]}),
              F("instructor","강사·교육기관"), F("hours","교육 시간","h",{type:"number"}),
              F("attendees","참석자 (쉼표로 구분)","",{type:"area"})],
@@ -443,7 +443,7 @@ function jField(f, v) {
   if (f.type === "check") return `<label class="chk"><input type="checkbox" name="${f.key}" ${(v ?? f.def) ? "checked" : ""}> ${f.label}</label>`;
   if (f.type === "area") return `<label style="grid-column:1/-1">${f.label}<textarea name="${f.key}" rows="2">${esc(v ?? "")}</textarea></label>`;
   if (f.type === "select") return `<label>${f.label}<select name="${f.key}">${f.opts.map(o => `<option ${o === (v ?? "") ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
-  return `<label>${f.label}${f.unit ? ` <span class="unit">(${f.unit})</span>` : ""}<input name="${f.key}" type="${f.type || "text"}" step="any" value="${esc(v ?? "")}"></label>`;
+  return `<label>${f.label}${f.unit ? ` <span class="unit">(${f.unit})</span>` : ""}<input name="${f.key}" type="${f.type || "text"}" step="any" value="${esc(v ?? f.def ?? "")}"></label>`;
 }
 function jRender(d = {}) {
   const amount = jKind === "pesticide" ? `<p class="note" id="jAmt"></p>` : "";

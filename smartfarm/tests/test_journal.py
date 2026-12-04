@@ -181,13 +181,14 @@ def test_xlsx_gap_forms(client):
     assert wb["농약"].page_setup.orientation == "landscape"
 
 
-WATER = {"date": "2025-12-20", "zone": "zone1", "kind": "water_test", "water_source": "지하수",
+WATER = {"date": "2026-06-20", "zone": "zone1", "kind": "water_test", "water_source": "지하수",
          "water_use": "양액·관수", "test_org": "○○검사기관", "report_no": "R-1", "result": "적합", "worker": "김"}
 
 
 def test_water_test_next_due_and_failed_result(client):
     e = post(client, **WATER)
-    assert e["next_due"] == "2026-12-20" and e["warnings"] == []
+    assert e["next_due"] == "2026-12-20" and e["warnings"] == []       # 기본 6개월
+    assert e["test_items"] == "수질검사"                                  # 항목 기본값
     assert post(client, **{**WATER, "date": "2026-01-31", "interval_months": 1})["next_due"] == "2026-02-28"
     bad = post(client, **{**WATER, "date": "2026-03-01", "water_use": "세척", "result": "부적합"})
     assert any("용수 검사 부적합" in w for w in bad["warnings"])
@@ -230,6 +231,6 @@ def test_xlsx_water_and_training_sheets_include_prior_records(client):
     r = client.get("/api/journal-export.xlsx", params={"start": "2026-11-01", "end": "2026-11-10", "zone": "zone1"})
     wb = load_workbook(io.BytesIO(r.content))
     w = list(wb["용수검사"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
-    assert w[0] == "2025-12-20" and w[9] == "적합" and w[10] == "2026-12-20" and "기간 전" in w[11]
+    assert w[0] == "2026-06-20" and w[9] == "적합" and w[10] == "2026-12-20" and "기간 전" in w[11]
     rows = list(wb["교육"].iter_rows(min_row=4, max_row=5, values_only=True))
     assert rows[0][2] == "농약 안전 사용" and rows[0][6] == "김농부" and rows[1][6] == "이작업" and rows[1][0] is None
