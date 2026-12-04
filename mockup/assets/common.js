@@ -2,6 +2,7 @@
 
 /* ===== 샘플 데이터 ===== */
 const SEED = {
+  binary: {kim01:{L:'lee22',R:'yoon4'}, lee22:{L:'choi3',R:'jung5'}, yoon4:{L:'seo8',R:'kang2'}, choi3:{L:'park7'}, kang2:{R:'han9'}},
   categories: ['식품', '건강', '생활', '뷰티', '가전'],
   members: [
     {id:'kim01',name:'김민수',grade:'골드',sponsor:'root',status:'정상',joined:'2026-03-02',sales:4200000,pv:6200000},
@@ -112,6 +113,8 @@ const DB = (() => {
   /* 브라우저 저장소가 막힌 화면(일부 미리보기·보안 설정)에서도 화면을 옮겨 다닐 때 데이터가 유지되도록 창 이름(window.name)에 함께 보관 */
   if (!data) { try { if ((window.name || '').startsWith(WN)) data = JSON.parse(window.name.slice(WN.length)); } catch (e) { data = null; } }
   if (!data) data = JSON.parse(JSON.stringify(SEED));
+  /* 후원(바이너리) 배치: 회원별 좌(L)·우(R) 자리. 오피스 바이너리 조직도와 같은 예시 (2026-12-04) */
+  if (!data.binary) data.binary = JSON.parse(JSON.stringify(SEED.binary));
   /* 예전에 저장된 데모 데이터에도 기본 상품 사진을 채움 (직접 올린 사진은 그대로 둠) */
   (data.products || []).forEach(p => { const s = SEED.products.find(x => x.no === p.no); if (s && s.img && !p.img) p.img = s.img; });
   /* 예전에 저장된 데이터 보완: 운영 설정(판매가 상한·공휴일), 파손 반품 보관 목록 */

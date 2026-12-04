@@ -360,17 +360,49 @@ function holidayCard(){
 /* ===== 관리자 메뉴: 오피스와 같은 흐름(대시보드 → 매출 → 쇼핑몰 → 출금 → 수당 → 계보도 → 회원)으로 정리 + 전체 메뉴·하단 탭·언어 변환 (2026-12-04) ===== */
 if (!DB.lang) DB.lang = 'ko';
 const AEN = {'관리자 대시보드':'Dashboard','전체 주문 (매출)':'Orders (Sales)','쇼핑몰 상품':'Products','카테고리':'Categories','출금 승인 · 배치':'Withdrawals','수당 정산':'Bonus Settlement',
-  '추천 계보도':'Referral Tree','회원 관리':'Members','판매자 입점 승인':'Seller Approval','판매자 목록':'Sellers','판매자 정산':'Seller Settlement','파손 반품 보관':'Damaged Returns',
+  '추천 계보도':'Referral Tree','후원(바이너리) 계보도':'Sponsor (Binary) Tree','회원 관리':'Members','판매자 입점 승인':'Seller Approval','판매자 목록':'Sellers','판매자 정산':'Seller Settlement','파손 반품 보관':'Damaged Returns',
   '판매 방식 설정':'Sales Mode','수당 규정 버전':'Bonus Rules','유료회원 설정':'Membership','포인트 관리':'Points','개인몰·분양몰 관리':'Shops','운영 설정':'Settings','공지 관리':'Notices','문의 관리':'Inquiries',
   '전체 메뉴':'All Menus','언어 변환':'Language','로그아웃':'Sign Out','메뉴':'Menu','판매자':'Sellers','정책 · 설정':'Policy & Settings','게시판':'Board','기타':'More',
   '대시보드':'Home','주문':'Orders','출금':'Withdraw','회원':'Members'};
 const atr = t => DB.lang === 'en' ? (AEN[t] || t) : t;
-const AICON = {dash:'layout-dashboard',orders:'shopping-bag',products:'package',categories:'tags',withdraw:'hand-coins',bonus:'calculator',tree:'network',members:'users',sellerApprove:'badge-check',sellers:'store',settle:'banknote',damaged:'triangle-alert',salesmode:'sliders-horizontal',bonusplan:'file-text',membership:'crown',points:'coins',shops:'store',settings:'settings',notice:'megaphone',qna:'message-circle',menu:'layout-grid',lang:'globe',logout:'log-out'};
+const AICON = {dash:'layout-dashboard',orders:'shopping-bag',products:'package',categories:'tags',withdraw:'hand-coins',bonus:'calculator',tree:'network',binary:'git-fork',members:'users',sellerApprove:'badge-check',sellers:'store',settle:'banknote',damaged:'triangle-alert',salesmode:'sliders-horizontal',bonusplan:'file-text',membership:'crown',points:'coins',shops:'store',settings:'settings',notice:'megaphone',qna:'message-circle',menu:'layout-grid',lang:'globe',logout:'log-out'};
+/* ===== 후원(바이너리) 계보도 (관리자: 회원을 골라 좌·우 조직 보기, 이름 가림 없음) ===== */
+let BIN_ROOT = 'kim01', BIN_DEPTH = 3;
+const memBy = id => DB.members.find(m => m.id === id);
+const monthPV = m => m ? Math.floor((m.sales || 0) / 1.1 * 0.7) : 0;       // 예시: 회원 매출 → PV (공급가 × 70%)
+function legPV(id){ if (!id) return 0; const b = DB.binary[id] || {}; return monthPV(memBy(id)) + legPV(b.L) + legPV(b.R); }
+function legCount(id){ if (!id) return 0; const b = DB.binary[id] || {}; return 1 + legCount(b.L) + legCount(b.R); }
+/* 다음 자동 배치 위치: 소실적(작은 쪽) 라인의 가장 바깥쪽 빈자리 (기준서 제4조) */
+function nextSlot(root){ const b = DB.binary[root] || {}; const side = legPV(b.L) <= legPV(b.R) ? 'L' : 'R';
+  let cur = root; while ((DB.binary[cur] || {})[side]) cur = DB.binary[cur][side]; return [cur, side]; }
+function binNode(id, depth, side){
+  const pos = side ? `<em style="font-style:normal;font-size:11px;color:${side === 'L' ? '#2f6bff' : '#7c4dff'};font-weight:700">${side === 'L' ? '좌' : '우'}</em> ` : '';
+  if (!id) return `<li><div class="node" style="opacity:.55;border-top-color:#c7c7cc;border-style:dashed"><b>${pos}빈 자리</b><small>자동 배치 대상</small></div></li>`;
+  const m = memBy(id) || {id, name: id, grade: '-', status: '정상'}; const b = DB.binary[id] || {};
+  const kids = depth < BIN_DEPTH ? `<ul>${binNode(b.L, depth + 1, 'L')}${binNode(b.R, depth + 1, 'R')}</ul>` : '';
+  return `<li><div class="node g-${esc(m.grade)} ${m.status === '정지' ? 'stop' : ''}"><b>${pos}${esc(m.name)}</b><small>${esc(m.id)} · ${esc(m.grade)} · ${monthPV(m).toLocaleString()} PV</small><small>좌 ${legPV(b.L).toLocaleString()} / 우 ${legPV(b.R).toLocaleString()}</small></div>${kids}</li>`;
+}
+function binaryView(){
+  if (!memBy(BIN_ROOT)) BIN_ROOT = DB.members[0].id;
+  const b = DB.binary[BIN_ROOT] || {}, L = legPV(b.L), R = legPV(b.R), weak = Math.min(L, R), carry = Math.abs(L - R), [slotP, slotS] = nextSlot(BIN_ROOT);
+  return `<div class="bar"><select onchange="BIN_ROOT=this.value;rerender()">${DB.members.map(m => `<option value="${esc(m.id)}" ${m.id === BIN_ROOT ? 'selected' : ''}>${esc(m.name)} (${esc(m.id)}) · ${esc(m.grade)}</option>`).join('')}</select>
+      <select style="max-width:140px" onchange="BIN_DEPTH=+this.value;rerender()">${[2, 3, 4].map(n => `<option value="${n}" ${n === BIN_DEPTH ? 'selected' : ''}>${n}단계까지</option>`).join('')}</select></div>`
+    + kpis([['왼쪽 팀 PV', `${L.toLocaleString()} <small style="font-size:13px;color:var(--sub)">${legCount(b.L)}명</small>`], ['오른쪽 팀 PV', `${R.toLocaleString()} <small style="font-size:13px;color:var(--sub)">${legCount(b.R)}명</small>`], ['소실적 (작은 쪽)', weak.toLocaleString() + ' PV'], ['큰 쪽 이월', carry.toLocaleString() + ' PV']])
+    + card(`후원 조직 · ${esc(memBy(BIN_ROOT).name)} (${esc(BIN_ROOT)}) 기준`, `<div class="tree"><ul>${binNode(BIN_ROOT, 1, '')}</ul></div>`)
+    + card('배치 정보', table([['항목', r => r[0]], ['내용', r => r[1]]], [
+        ['다음 자동 배치 위치', `${esc(memBy(slotP) ? memBy(slotP).name : slotP)} (${esc(slotP)})의 <b>${slotS === 'L' ? '왼쪽' : '오른쪽'}</b> 자리 · 소실적 라인의 가장 바깥쪽 (기준서 제4조)`],
+        ['매칭 계산', '매일 00:30 전날 소실적의 5% · 월 상한·수당 자격 적용 (기준서 제8조)'],
+        ['이월', '큰 쪽 남는 실적은 6개월 이월, 수당 자격 없이 3개월 지나면 소멸'],
+        ['배치 변경', '본인·기존 후원인·새 후원인 3자 동의 + 회사 승인 (기준서 제4조②) · 변경 이력은 감사 기록에 남음'],
+      ]))
+    + `<p class="help">관리자 화면은 이름을 가리지 않습니다(회원 오피스에서는 이*연처럼 가림). PV는 시안용 예시 값입니다. <a href="#tree" style="color:var(--pri)">추천 계보도 보기 →</a></p>`;
+}
+
 function regroupAdmin(cfg){
   const F = {}; cfg.menus.forEach(([, m]) => Object.assign(F, m));
   const pk = (k, title) => [atr(title || F[k][0]), F[k][1]];
   const G = [
-    ['메뉴', {dash: pk('dash'), orders: pk('orders', '전체 주문 (매출)'), products: pk('products', '쇼핑몰 상품'), categories: pk('categories'), withdraw: pk('withdraw'), bonus: pk('bonus'), tree: pk('tree'), members: pk('members')}],
+    ['메뉴', {dash: pk('dash'), orders: pk('orders', '전체 주문 (매출)'), products: pk('products', '쇼핑몰 상품'), categories: pk('categories'), withdraw: pk('withdraw'), bonus: pk('bonus'), tree: pk('tree'), binary: [atr('후원(바이너리) 계보도'), binaryView], members: pk('members')}],
     ['판매자', {sellerApprove: pk('sellerApprove'), sellers: pk('sellers'), settle: pk('settle'), damaged: pk('damaged')}],
     ['정책 · 설정', {salesmode: pk('salesmode'), bonusplan: pk('bonusplan'), membership: pk('membership'), points: pk('points'), shops: pk('shops', '개인몰·분양몰 관리'), settings: pk('settings')}],
     ['게시판', {notice: pk('notice'), qna: pk('qna')}],
