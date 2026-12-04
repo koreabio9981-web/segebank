@@ -9,8 +9,11 @@
   4. 정식(파종) 기록    정식일·작물·품종·주수·묘 출처
   5. 수확·출하 기록부   수확 로트별 수확량 → 출하일·출하처·출하량, 잔량 (이력 추적)
   6. 위생 점검표        점검일·점검자·6개 항목 O/X·조치 내용
-  7. 작업·관찰 기록     청소·소독·정비·교육 / 생육·병해충 관찰
-  8. 환경 자동 기록     제어 시스템이 측정한 하루 요약 전체
+  7. 용수 검사 기록     수원·용도별 검사일·검사기관·성적서 번호·항목·판정·다음 검사일
+                        (기간 전 마지막 검사도 '유효 검사'로 함께 표시 — 연 1회 검사는 기간 밖에 있기 쉬움)
+  8. 교육 기록         교육일·주제·강사·시간 + 참석자별 서명란 (기간 전 마지막 교육도 표시)
+  9. 작업·관찰 기록     청소·소독·정비 / 생육·병해충 관찰
+ 10. 환경 자동 기록     제어 시스템이 측정한 하루 요약 전체
 
 양식은 GAP 심사에서 일반적으로 확인하는 항목을 기준으로 만든 것이다.
 인증기관마다 지정 서식이 있을 수 있으므로 심사 전에 확인할 것.
@@ -121,13 +124,17 @@ def entry_text(e: dict) -> str:
         "work": f"{e.get('work_type')}",
         "hygiene": "위생 점검",
         "observation": f"관찰 {e.get('target')} {e.get('severity') or ''}",
+        "water_test": f"용수 검사 {e.get('water_source')} {e.get('water_use') or ''} — {e.get('result')}",
+        "training": f"교육 {e.get('topic')} ({len(e.get('attendee_list') or [])}명)",
     }[k].strip()
     return t + (f" — {e['memo']}" if e.get("memo") else "")
 
 
 def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, start: str, end: str,
-                   zone: str | None) -> bytes:
-    """entries: 기간 내 기록 (zone 필터 적용), summaries: 날짜 → 자동 요약."""
+                   zone: str | None, prior: list[dict] | None = None) -> bytes:
+    """entries: 기간 내 기록 (zone 필터 적용), summaries: 날짜 → 자동 요약,
+    prior: 기간 시작 전 수원·용도별 마지막 용수 검사와 마지막 교육 (유효 기록 확인용)."""
+    prior = prior or []
     period = f"{start} ~ {end}" + (f"  구역: {zone}" if zone else "  구역: 전체")
     wb = Workbook()
     by = lambda k: [e for e in entries if e["kind"] == k]  # noqa: E731
@@ -154,6 +161,7 @@ def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, 
     sheets = [("영농일지(일별)", len(days)), ("농약 사용 기록부", len(by("pesticide"))),
               ("비료·양액 원료 사용", len(by("fertilizer"))), ("정식 기록", len(by("planting"))),
               ("수확·출하 기록부", len(by("harvest")) + len(by("shipping"))), ("위생 점검표", len(by("hygiene"))),
+              ("용수 검사 기록", len(by("water_test"))), ("교육 기록", len(by("training"))),
               ("작업·관찰 기록", len(by("work")) + len(by("observation"))),
               ("환경 자동 기록", sum(1 for d in days if summaries.get(d, {}).get("has_data")))]
     for i, h in enumerate(["시트", "기록 건수"], 1):
@@ -277,7 +285,38 @@ def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, 
                e.get("memo"), ""], warn=bool(e.get("warnings")))
     s.finish("기간 내 위생 점검 기록 없음", blanks=5)
 
-    # 7. 작업·관찰 ---------------------------------------------------------
+    # 7. 용수 검사 ---------------------------------------------------------
+    s = Sheet(wb, "용수검사", "용수 수질 검사 기록", [
+        ("검사일\n(채수일)", 11), ("구역", 7), ("수원", 10), ("용도", 11), ("채수 지점", 14), ("채수자", 9),
+        ("검사기관", 16), ("성적서 번호", 14), ("검사 항목", 28), ("판정", 7), ("다음\n검사일", 11),
+        ("비고·조치", 26)], farm, period)
+    for e in [x for x in prior if x["kind"] == "water_test"] + by("water_test"):
+        before = e["date"] < start
+        bad = e.get("result") == "부적합"
+        s.add([e["date"], e["zone"], e.get("water_source"), e.get("water_use"), e.get("sample_point"),
+               e.get("worker"), e.get("test_org"), e.get("report_no"), e.get("test_items"), e.get("result"),
+               e.get("next_due"), "\n".join(filter(None, ["(기간 전 검사 — 유효 기록)" if before else "", e.get("memo")]
+                                                + (e.get("warnings") or [])))], warn=bad)
+    s.finish("용수 검사 기록 없음 — 검사 성적서 등록 필요", blanks=2)
+    r = s.row + 3
+    s.ws.cell(row=r, column=1, value="※ 검사 성적서 원본(사본)을 이 기록부 뒤에 붙여 보관하세요. "
+              "검사 주기·항목은 인증기관 기준을 확인하세요.").font = Font(size=9)
+
+    # 8. 교육 기록 ---------------------------------------------------------
+    s = Sheet(wb, "교육", "작업자 교육 기록", [
+        ("교육일", 11), ("구역", 7), ("교육 주제", 18), ("강사·교육기관", 18), ("시간\nh", 6), ("내용 요약", 34),
+        ("참석자", 12), ("서명", 14)], farm, period)
+    for e in [x for x in prior if x["kind"] == "training"] + by("training"):
+        names = e.get("attendee_list") or [""]
+        memo = ("(기간 전 교육) " if e["date"] < start else "") + (e.get("memo") or "")
+        for j, nm in enumerate(names):
+            first = j == 0
+            s.add([e["date"] if first else "", e["zone"] if first else "", e.get("topic") if first else "",
+                   e.get("instructor") if first else "", e.get("hours") if first else "",
+                   memo if first else "", nm, ""], height=24)
+    s.finish("교육 기록 없음", blanks=4)
+
+    # 9. 작업·관찰 ---------------------------------------------------------
     s = Sheet(wb, "작업관찰", "작업·관찰 기록", [
         ("날짜", 11), ("구역", 7), ("구분", 8), ("작업 종류 / 관찰 대상", 22), ("정도", 6), ("작업자", 10),
         ("내용", 50)], farm, period)
@@ -286,7 +325,7 @@ def build_workbook(entries: list[dict], summaries: dict[str, dict], farm: dict, 
                e.get("worker"), e.get("memo")])
     s.finish()
 
-    # 8. 환경 자동 기록 ----------------------------------------------------
+    # 10. 환경 자동 기록 ----------------------------------------------------
     s = Sheet(wb, "환경자동기록", "환경 자동 기록 (제어 시스템 측정)", [
         ("날짜", 11), ("실내 최저\n℃", 8), ("실내 평균\n℃", 8), ("실내 최고\n℃", 8), ("습도 평균\n%", 8),
         ("외기 최저\n℃", 8), ("외기 최고\n℃", 8), ("일사 적산\nJ/cm²", 9), ("실내 광량\nmol/m²", 9),

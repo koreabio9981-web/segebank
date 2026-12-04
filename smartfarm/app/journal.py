@@ -37,7 +37,12 @@ KST = timezone(timedelta(hours=9))
 KINDS = {
     "planting": "정식", "harvest": "수확", "shipping": "출하", "pesticide": "농약 살포",
     "fertilizer": "비료·양액 원료", "work": "작업", "hygiene": "위생 점검", "observation": "관찰",
+    "water_test": "용수 검사", "training": "교육",
 }
+WATER_SOURCES = ["지하수", "상수도", "하천·저수지", "빗물", "기타"]
+WATER_USES = ["양액·관수", "세척", "음용·손 씻기", "농약 희석", "기타"]
+TRAINING_INTERVAL_DAYS = 365      # 작업자 교육 주기 (인증기관 기준 확인 필요)
+DUE_SOON_DAYS = 30                # 검사·교육 예정일 이만큼 전부터 알림
 
 
 # ---------------------------------------------------------------- 입력 모델
@@ -45,7 +50,7 @@ class Entry(BaseModel):
     date: Date
     zone: str = Field("zone1", pattern=r"^[A-Za-z0-9_-]{1,30}$")
     kind: Literal["planting", "harvest", "shipping", "pesticide", "fertilizer", "work", "hygiene",
-                  "observation"]
+                  "observation", "water_test", "training"]
     worker: str = Field("", max_length=30)          # 작업자 (농약은 살포자)
     crop: str = Field("", max_length=50)
     memo: str = Field("", max_length=1000)
@@ -81,6 +86,20 @@ class Entry(BaseModel):
     health_ok: bool | None = None
     # 관찰
     severity: Literal["", "없음", "약", "중", "심"] = ""
+    # 용수 검사 (worker = 채수자)
+    water_source: str = Field("", max_length=30)     # 수원: 지하수·상수도 등
+    water_use: str = Field("", max_length=30)        # 용도: 양액·관수, 세척 등
+    sample_point: str = Field("", max_length=50)     # 채수 지점
+    test_org: str = Field("", max_length=100)        # 검사기관
+    report_no: str = Field("", max_length=50)        # 성적서 번호
+    test_items: str = Field("", max_length=300)      # 검사 항목 (성적서 기준)
+    result: Literal["", "적합", "부적합"] = ""
+    interval_months: int | None = Field(None, ge=1, le=60)   # 다음 검사까지 개월 (비우면 12)
+    # 교육
+    topic: str = Field("", max_length=100)           # 주제
+    instructor: str = Field("", max_length=100)      # 강사·교육기관
+    hours: float | None = Field(None, gt=0, le=100)
+    attendees: str = Field("", max_length=1000)      # 참석자 (쉼표·줄바꿈 구분)
 
     @model_validator(mode="after")
     def _check(self):
@@ -89,12 +108,15 @@ class Entry(BaseModel):
             "pesticide": ["product", "target", "dilution", "water_l", "phi_days", "worker"],
             "fertilizer": ["product", "amount_kg"], "work": ["work_type"],
             "observation": ["target"],
+            "water_test": ["water_source", "test_org", "result"], "training": ["topic", "attendees"],
         }.get(self.kind, [])
         miss = [k for k in need if getattr(self, k) in (None, "")]
         if miss:
             names = {"crop": "작물", "qty_kg": "수량(kg)", "destination": "출하처", "product": "제품명",
                      "target": "대상", "dilution": "희석배수", "water_l": "살포 물량", "phi_days": "수확 전 사용 일수",
-                     "worker": "작업자(살포자)", "amount_kg": "사용량", "work_type": "작업 종류"}
+                     "worker": "작업자(살포자)", "amount_kg": "사용량", "work_type": "작업 종류",
+                     "water_source": "수원", "test_org": "검사기관", "result": "검사 결과", "topic": "교육 주제",
+                     "attendees": "참석자"}
             raise ValueError(f"{KINDS[self.kind]}: " + ", ".join(names[k] for k in miss) + " 을(를) 입력하세요")
         return self
 
@@ -104,6 +126,25 @@ def pesticide_amount(e: dict) -> float | None:
     if e.get("water_l") and e.get("dilution"):
         return round(e["water_l"] * 1000 / e["dilution"], 1)
     return None
+
+
+def add_months(day: str, months: int) -> str:
+    d = Date.fromisoformat(day)
+    y, m = divmod(d.month - 1 + months, 12)
+    y, m = d.year + y, m + 1
+    last = (Date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1)).day
+    return Date(y, m, min(d.day, last)).isoformat()
+
+
+def next_water_test(e: dict) -> str | None:
+    if e.get("kind") == "water_test":
+        return add_months(e["date"], e.get("interval_months") or 12)
+    return None
+
+
+def attendee_list(e: dict) -> list[str]:
+    import re
+    return [x.strip() for x in re.split(r"[,\n、]", e.get("attendees") or "") if x.strip()]
 
 
 def safe_harvest_date(e: dict) -> str | None:
@@ -146,6 +187,11 @@ class JournalStore:
         if d["kind"] == "pesticide":
             d["amount"] = pesticide_amount(d)
             d["safe_harvest_date"] = safe_harvest_date(d)
+        elif d["kind"] == "water_test":
+            d["next_due"] = next_water_test(d)
+        elif d["kind"] == "training":
+            d["attendee_list"] = attendee_list(d)
+            d["attendee_count"] = len(d["attendee_list"])
         return d
 
     def list(self, zone: str | None = None, start: str | None = None, end: str | None = None,
@@ -223,6 +269,8 @@ class JournalStore:
                                   ("health_ok", "작업자 건강")) if e.get(k) is False]
             if bad:
                 w.append("위생 점검 미흡: " + ", ".join(bad))
+        if e["kind"] == "water_test" and e.get("result") == "부적합":
+            w.append(f"용수 검사 부적합({e.get('water_source')}, {e.get('water_use') or '용도 미기재'}) — 사용 중지·원인 조치 후 재검사")
         if e["kind"] == "shipping" and e.get("lot"):
             lots = {x["lot"] for x in others if x["kind"] == "harvest"}
             if e["lot"] not in lots:
@@ -235,6 +283,35 @@ class JournalStore:
                  "phi_days": p["phi_days"], "safe_harvest_date": p["safe_harvest_date"]}
                 for p in self.list(zone, kind="pesticide")
                 if p["date"] <= on < (p["safe_harvest_date"] or "")]
+
+    def reminders(self, zone: str, on: str) -> list[dict]:
+        """용수 검사·작업자 교육 예정·경과 알림. level: overdue(지남·없음·부적합) / soon(곧)."""
+        out: list[dict] = []
+        soon = (Date.fromisoformat(on) + timedelta(days=DUE_SOON_DAYS)).isoformat()
+        tests = [x for x in self.list(zone, end=on, kind="water_test")]
+        by_src: dict[str, dict] = {}
+        for t in tests:                                  # 수원·용도별 가장 최근 검사
+            by_src[(t.get("water_source"), t.get("water_use"))] = t
+        if not tests:
+            out.append({"level": "overdue", "text": "용수 검사 기록이 없습니다 — 사용하는 수원의 검사 성적서를 등록하세요"})
+        for (src, use), t in by_src.items():
+            name = f"{src}" + (f"({use})" if use else "")
+            if t.get("result") == "부적합":
+                out.append({"level": "overdue", "text": f"용수 {name}: 최근 검사({t['date']}) 부적합 — 조치 후 재검사 필요"})
+            elif t["next_due"] < on:
+                out.append({"level": "overdue", "text": f"용수 {name}: 검사 예정일 {t['next_due']} 지남"})
+            elif t["next_due"] <= soon:
+                out.append({"level": "soon", "text": f"용수 {name}: 검사 예정일 {t['next_due']}"})
+        tr = self.list(zone, end=on, kind="training")
+        if not tr:
+            out.append({"level": "overdue", "text": "작업자 교육 기록이 없습니다"})
+        else:
+            due = (Date.fromisoformat(tr[-1]["date"]) + timedelta(days=TRAINING_INTERVAL_DAYS)).isoformat()
+            if due < on:
+                out.append({"level": "overdue", "text": f"작업자 교육: 마지막 교육 {tr[-1]['date']}, 1년 지남"})
+            elif due <= soon:
+                out.append({"level": "soon", "text": f"작업자 교육: {due} 까지 교육 필요"})
+        return out
 
     # ------------------------------------------------------------ 농장 정보 (양식 머리글)
     def get_farm(self) -> dict:
@@ -369,7 +446,9 @@ def daily_summary(store: JournalStore, day: str, zone: str, reader=None, now: fl
     try:
         s = summarize(reader, day, zone)
     except Exception as e:  # noqa: BLE001 — 요약 실패가 일지 입력을 막으면 안 됨
-        return {"date": day, "zone": zone, "has_data": False, "error": f"자동 기록 조회 실패: {e}"}
+        msg = "InfluxDB 에 연결할 수 없습니다 — influxdb 컨테이너 상태와 INFLUX_URL 을 확인하세요" \
+            if "connect" in str(e).lower() or "refused" in str(e).lower() else f"자동 기록 조회 실패: {e}"
+        return {"date": day, "zone": zone, "has_data": False, "error": msg}
     _, stop = day_range(day)
     if s["has_data"] and (now or time.time()) > stop.timestamp() + 600:
         store.put_daily(day, zone, s)
@@ -384,7 +463,11 @@ COLUMNS = [("date", "날짜"), ("kind_name", "구분"), ("crop", "작물"), ("wo
            ("water_l", "살포 물량(L)"), ("amount", "약량(mL·g)"), ("area_m2", "면적(㎡)"),
            ("phi_days", "수확 전 사용일"), ("safe_harvest_date", "수확 가능일"), ("max_uses", "최대 사용횟수"),
            ("registered", "등록 약제"), ("protective", "보호구"), ("amount_kg", "사용량(kg)"),
-           ("work_type", "작업 종류"), ("severity", "정도"), ("memo", "메모"), ("warnings", "점검 경고")]
+           ("work_type", "작업 종류"), ("severity", "정도"),
+           ("water_source", "수원"), ("water_use", "용도"), ("test_org", "검사기관"), ("report_no", "성적서 번호"),
+           ("test_items", "검사 항목"), ("result", "검사 결과"), ("next_due", "다음 검사일"),
+           ("topic", "교육 주제"), ("instructor", "강사·기관"), ("hours", "교육 시간(h)"),
+           ("attendee_count", "참석 인원"), ("attendees", "참석자"), ("memo", "메모"), ("warnings", "점검 경고")]
 SUMMARY_COLUMNS = [("temp", "실내 온도 최저/평균/최고(℃)"), ("rh", "습도 평균(%)"), ("t_out", "외기 최저/최고(℃)"),
                    ("ec", "EC 평균"), ("ph", "pH 평균"), ("water_temp", "수온 최저/최고(℃)"),
                    ("solar_j_cm2", "일사 적산(J/cm²)"), ("dli", "실내 누적광량(mol/m²)"), ("rain_mm", "강우(mm)"),

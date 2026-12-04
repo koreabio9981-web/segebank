@@ -68,7 +68,8 @@
   .entry small { color:var(--muted); }
   .k-pesticide { background:#fdecea; color:var(--danger); }
   .k-harvest, .k-shipping { background:#e8f0fb; color:#2b5aa8; }
-  .k-hygiene { background:#f3eefb; color:#6b3fa8; }
+  .k-hygiene, .k-training { background:#f3eefb; color:#6b3fa8; }
+  .k-water_test { background:#e6f4f7; color:#1d6f80; }
   .chk { flex-direction:row; align-items:center; gap:6px; color:var(--text); }
   .phi { background:#fdecea; color:var(--danger); padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:14px; }
   @media (max-width:960px) { .jgrid { grid-template-columns:1fr; } }
@@ -145,7 +146,7 @@
         <label class="chk" style="margin-top:8px"><input type="checkbox" id="xSum" checked> 날짜별 자동 기록 포함</label>
         <div class="actions"><button class="btn primary" id="xXlsx">엑셀 양식 (.xlsx)</button>
           <button class="btn" id="xBtn">CSV</button></div>
-        <p class="note">엑셀 양식: 표지·영농일지(일별)·농약·비료·정식·수확출하·위생·작업관찰·환경 자동 기록 9개 시트,
+        <p class="note">엑셀 양식: 표지·영농일지(일별)·농약·비료·정식·수확출하·위생·용수검사·교육·작업관찰·환경 자동 기록 11개 시트,
           A4 가로 인쇄·서명란 포함. CSV 는 선택한 구분만 한 표로 내보냅니다.</p>
         <details style="margin-top:10px"><summary>농장 정보 (양식 머리글)</summary>
           <div class="grid" id="farmForm" style="margin-top:8px"></div>
@@ -337,7 +338,8 @@ $("#newBtn").onclick = () => { edit(null); preview(); };
 
 // ------------------------------------------------------------ 영농일지
 const KIND = {planting:"정식", harvest:"수확", shipping:"출하", pesticide:"농약 살포",
-              fertilizer:"비료·양액 원료", work:"작업", hygiene:"위생 점검", observation:"관찰"};
+              fertilizer:"비료·양액 원료", work:"작업", hygiene:"위생 점검", observation:"관찰",
+              water_test:"용수 검사", training:"교육"};
 const JF = {
   planting: [F("crop","작물"), F("variety","품종"), F("plants","정식 주수","주",{type:"number"}),
              F("seedling_source","묘 출처 (구입처·자가 육묘)")],
@@ -356,6 +358,14 @@ const JF = {
   hygiene: [F("hand_wash","손 씻기","",{type:"check", def:true}), F("clothing","작업복·위생모","",{type:"check", def:true}),
             F("toilet","화장실 청결","",{type:"check", def:true}), F("water_ok","용수 상태","",{type:"check", def:true}),
             F("tools_clean","도구·용기 세척","",{type:"check", def:true}), F("health_ok","작업자 건강 이상 없음","",{type:"check", def:true})],
+  water_test: [F("water_source","수원","",{type:"select", opts:["지하수","상수도","하천·저수지","빗물","기타"]}),
+               F("water_use","용도","",{type:"select", opts:["양액·관수","세척","음용·손 씻기","농약 희석","기타"]}),
+               F("sample_point","채수 지점"), F("test_org","검사기관"), F("report_no","성적서 번호"),
+               F("test_items","검사 항목 (성적서대로)"), F("result","판정","",{type:"select", opts:["","적합","부적합"]}),
+               F("interval_months","다음 검사까지","개월",{type:"number"})],
+  training: [F("topic","교육 주제","",{type:"select", opts:["위생 관리","농약 안전 사용","GAP 기준","응급처치·안전","장비 사용","기타"]}),
+             F("instructor","강사·교육기관"), F("hours","교육 시간","h",{type:"number"}),
+             F("attendees","참석자 (쉼표로 구분)","",{type:"area"})],
   observation: [F("target","관찰 대상 (생육·병해충명)"), F("severity","정도","",{type:"select", opts:["","없음","약","중","심"]})],
 };
 let jItems = [], jCur = null, jKind = "work";
@@ -379,12 +389,15 @@ async function jInit() {
 }
 async function jLoad() {
   const q = `zone=${encodeURIComponent(jZone())}`;
-  const [list, phi, sum] = await Promise.all([
+  const [list, phi, sum, rem] = await Promise.all([
     api(`journal?${q}&start=${jDay()}&end=${jDay()}`), api(`journal-phi?${q}&date=${jDay()}`),
-    api(`journal-summary?${q}&date=${jDay()}`).catch(e => ({error: e.message}))]);
+    api(`journal-summary?${q}&date=${jDay()}`).catch(e => ({error: e.message})),
+    api(`journal-reminders?${q}&date=${jDay()}`).catch(() => [])]);
   jItems = list;
   $("#jPhi").innerHTML = phi.length ? `<div class="phi"><b>수확 금지 기간</b> — ` + phi.map(p =>
     `${esc(p.product)} (${p.date} 살포, ${p.phi_days}일) → <b>${p.safe_harvest_date}</b>부터 수확 가능`).join("<br>") + `</div>` : "";
+  $("#jPhi").innerHTML += rem.length ? `<div class="warn" style="margin:0 0 12px">` + rem.map(r =>
+    `${r.level === "overdue" ? "⚠" : "⏰"} ${esc(r.text)}`).join("<br>") + `</div>` : "";
   renderSum(sum); renderJList();
 }
 function renderSum(s) {
@@ -413,7 +426,9 @@ function jSub(x) {
     harvest: `${x.crop} ${fmt(x.qty_kg)} kg · 로트 ${x.lot}`, shipping: `${fmt(x.qty_kg)} kg → ${x.destination} · 로트 ${x.lot || "-"}`,
     pesticide: `${x.product} ${fmt(x.dilution, 0)}배 · 물 ${fmt(x.water_l)} L · 약량 ${fmt(x.amount)} · ${x.target} · 수확 가능 ${x.safe_harvest_date}`,
     fertilizer: `${x.product} ${fmt(x.amount_kg)} kg ${x.lot ? "· 로트 " + x.lot : ""}`, work: x.work_type,
-    hygiene: "위생 점검", observation: `${x.target} ${x.severity || ""}`}[x.kind] || "";
+    hygiene: "위생 점검", observation: `${x.target} ${x.severity || ""}`,
+    water_test: `${x.water_source} ${x.water_use || ""} · ${x.test_org} · ${x.result} · 다음 검사 ${x.next_due}`,
+    training: `${x.topic} · ${x.instructor || ""} ${x.hours ? x.hours + "h" : ""} · ${x.attendee_count}명`}[x.kind] || "";
 }
 function renderJList() {
   $("#jListTitle").textContent = `작업 기록 (${jDay()})`;
@@ -426,6 +441,7 @@ function renderJList() {
 }
 function jField(f, v) {
   if (f.type === "check") return `<label class="chk"><input type="checkbox" name="${f.key}" ${(v ?? f.def) ? "checked" : ""}> ${f.label}</label>`;
+  if (f.type === "area") return `<label style="grid-column:1/-1">${f.label}<textarea name="${f.key}" rows="2">${esc(v ?? "")}</textarea></label>`;
   if (f.type === "select") return `<label>${f.label}<select name="${f.key}">${f.opts.map(o => `<option ${o === (v ?? "") ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
   return `<label>${f.label}${f.unit ? ` <span class="unit">(${f.unit})</span>` : ""}<input name="${f.key}" type="${f.type || "text"}" step="any" value="${esc(v ?? "")}"></label>`;
 }

@@ -165,7 +165,8 @@ def test_xlsx_gap_forms(client):
     r = client.get("/api/journal-export.xlsx", params={"start": "2026-11-01", "end": "2026-11-17", "zone": "zone1"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/vnd.openxml")
     wb = load_workbook(io.BytesIO(r.content))
-    assert wb.sheetnames == ["표지", "영농일지", "농약", "비료", "정식", "수확출하", "위생", "작업관찰", "환경자동기록"]
+    assert wb.sheetnames == ["표지", "영농일지", "농약", "비료", "정식", "수확출하", "위생", "용수검사", "교육",
+                             "작업관찰", "환경자동기록"]
     assert "시험농장" in wb["농약"]["A2"].value and "GAP-0000" in wb["농약"]["A2"].value
     daily = [row[0] for row in wb["영농일지"].iter_rows(min_row=4, values_only=True) if row[0]]
     assert daily[0] == "2026-11-01" and "2026-11-17" in daily             # 기록 없는 날도 한 줄씩
@@ -178,3 +179,57 @@ def test_xlsx_gap_forms(client):
     env = list(wb["환경자동기록"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
     assert env[1] == 15.0 and env[16] == 6.0                             # 가짜 측정값: 실내 최저·난방 시간
     assert wb["농약"].page_setup.orientation == "landscape"
+
+
+WATER = {"date": "2025-12-20", "zone": "zone1", "kind": "water_test", "water_source": "지하수",
+         "water_use": "양액·관수", "test_org": "○○검사기관", "report_no": "R-1", "result": "적합", "worker": "김"}
+
+
+def test_water_test_next_due_and_failed_result(client):
+    e = post(client, **WATER)
+    assert e["next_due"] == "2026-12-20" and e["warnings"] == []
+    assert post(client, **{**WATER, "date": "2026-01-31", "interval_months": 1})["next_due"] == "2026-02-28"
+    bad = post(client, **{**WATER, "date": "2026-03-01", "water_use": "세척", "result": "부적합"})
+    assert any("용수 검사 부적합" in w for w in bad["warnings"])
+    r = client.post("/api/journal", json={**WATER, "result": ""})
+    assert r.status_code == 422 and "검사 결과" in r.json()["detail"]
+
+
+def test_training_attendees(client):
+    e = post(client, date="2026-03-02", zone="zone1", kind="training", topic="위생 관리", hours=1,
+             attendees="김농부, 이작업\n박인턴")
+    assert e["attendee_list"] == ["김농부", "이작업", "박인턴"] and e["attendee_count"] == 3
+    assert client.post("/api/journal", json={"date": "2026-03-02", "kind": "training", "topic": "x"}).status_code == 422
+
+
+def test_reminders_for_water_test_and_training(client):
+    rem = lambda d: client.get("/api/journal-reminders", params={"zone": "zone1", "date": d}).json()  # noqa: E731
+    texts = [r["text"] for r in rem("2026-12-01")]
+    assert any("용수 검사 기록이 없습니다" in t for t in texts) and any("교육 기록이 없습니다" in t for t in texts)
+    post(client, **WATER)                                                 # 다음 검사 2026-12-20
+    post(client, date="2026-01-10", zone="zone1", kind="training", topic="위생 관리", attendees="김")
+    r = rem("2025-12-25")                                                 # 교육은 아직 전 → 기록 없음
+    assert any("교육 기록이 없습니다" in x["text"] for x in r)
+    r = rem("2026-12-01")
+    assert {x["level"] for x in r} == {"soon"}                            # 검사 12-20, 교육 2027-01-10 곧
+    r = rem("2027-01-15")
+    assert [x["level"] for x in r] == ["overdue", "overdue"]
+    post(client, **{**WATER, "date": "2027-01-12", "result": "부적합"})
+    assert any("부적합" in x["text"] for x in rem("2027-01-15"))
+    post(client, **{**WATER, "date": "2027-01-14"})                     # 재검사 적합 → 해소
+    assert not any("용수" in x["text"] for x in rem("2027-01-15"))
+
+
+def test_xlsx_water_and_training_sheets_include_prior_records(client):
+    import io
+
+    from openpyxl import load_workbook
+    post(client, **WATER)                                                 # 기간 전 검사
+    post(client, date="2026-11-05", zone="zone1", kind="training", topic="농약 안전 사용", instructor="농업기술센터",
+         hours=2, attendees="김농부, 이작업")
+    r = client.get("/api/journal-export.xlsx", params={"start": "2026-11-01", "end": "2026-11-10", "zone": "zone1"})
+    wb = load_workbook(io.BytesIO(r.content))
+    w = list(wb["용수검사"].iter_rows(min_row=4, max_row=4, values_only=True))[0]
+    assert w[0] == "2025-12-20" and w[9] == "적합" and w[10] == "2026-12-20" and "기간 전" in w[11]
+    rows = list(wb["교육"].iter_rows(min_row=4, max_row=5, values_only=True))
+    assert rows[0][2] == "농약 안전 사용" and rows[0][6] == "김농부" and rows[1][6] == "이작업" and rows[1][0] is None

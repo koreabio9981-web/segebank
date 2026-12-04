@@ -139,10 +139,22 @@ def create_app(db_path: str | None = None) -> FastAPI:
         from .journal_forms import build_workbook
         days = period(start, end)
         sums = {d: jr.daily_summary(journal, d, zone, app.state.journal_reader) for d in days} if zone else {}
-        data = build_workbook(journal.list(zone, start, end), sums, journal.get_farm(), start, end, zone)
+        before = jr.Date.fromisoformat(start) - jr.timedelta(days=1)
+        prior: dict = {}
+        for e in journal.list(zone, end=before.isoformat()):   # 기간 전 마지막 용수 검사(수원·용도별)·교육
+            if e["kind"] == "water_test":
+                prior[("w", e.get("water_source"), e.get("water_use"))] = e
+            elif e["kind"] == "training":
+                prior[("t",)] = e
+        data = build_workbook(journal.list(zone, start, end), sums, journal.get_farm(), start, end, zone,
+                              sorted(prior.values(), key=lambda e: e["date"]))
         name = f"GAP-record_{zone or 'all'}_{start}_{end}.xlsx"
         return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.get("/api/journal-reminders")
+    def journal_reminders(zone: str = "zone1", date: str | None = None):
+        return journal.reminders(zone, date or jr.today_kst())
 
     @app.get("/api/journal-export.csv")
     def journal_export(start: str, end: str, zone: str | None = None, kind: str | None = None,
