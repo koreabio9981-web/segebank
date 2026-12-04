@@ -105,7 +105,10 @@ CREATE TABLE sellers (
 );
 CREATE TABLE seller_documents (
   id BIGSERIAL PRIMARY KEY, seller_id BIGINT NOT NULL REFERENCES sellers(id),
-  kind VARCHAR(20) NOT NULL, file_key TEXT NOT NULL, uploaded_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  kind VARCHAR(20) NOT NULL CHECK (kind IN ('BIZ_REG','MAIL_ORDER','BANKBOOK','PERMIT','ETC')),
+        -- 2026-12 B10: 사업자등록증 / 통신판매업 신고증 / 통장 사본(정산 계좌) / 인허가 서류(해당 업종) / 기타
+  file_key TEXT NOT NULL, uploaded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  replaced_by BIGINT REFERENCES seller_documents(id)   -- 다시 올리면 새 줄, 예전 줄은 보관(심사 기록)
 );
 
 -- ========== 상품 ==========
@@ -180,13 +183,17 @@ CREATE TABLE carts (
 CREATE TABLE orders (
   id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
   order_no VARCHAR(20) NOT NULL, buyer_id BIGINT REFERENCES users(id),
-  guest_name TEXT, guest_phone VARCHAR(20), guest_pw_hash TEXT,  -- 비회원 주문(조회용 비밀번호)
+  -- 비회원 주문(2026-12 B10): 조회는 주문번호 + 전화번호 + 조회 비밀번호(숫자 4~6자리). 전화번호 원문은 알림 발송용으로만 암호화 보관
+  guest_name TEXT, guest_phone_hash CHAR(64),      -- HMAC-SHA256(숫자만 남긴 전화번호, 서버 비밀값)
+  guest_phone_enc BYTEA, guest_pin_hash TEXT,      -- 전화번호 암호문(KMS) · 조회 비밀번호 argon2id
+  guest_lookup_fails SMALLINT NOT NULL DEFAULT 0, guest_locked_until TIMESTAMPTZ,  -- 조회 5회 실패 시 30분 잠금
   storefront_id BIGINT REFERENCES storefronts(id),-- 어느 분양몰에서 팔렸나
   ref_member_id BIGINT REFERENCES members(user_id),-- 실적 귀속: 비회원·소비자 구매는 개인몰 주인 PV로 귀속(기준서 v0.3.1)
   items_total BIGINT NOT NULL, ship_total BIGINT NOT NULL, paid_cash BIGINT NOT NULL DEFAULT 0, paid_points BIGINT NOT NULL DEFAULT 0,
   paid_bonus_points BIGINT NOT NULL DEFAULT 0,      -- 수당 포인트 결제액(원천징수 별도 기록)
   receiver JSONB NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','PAID','PARTIAL','CANCELLED')),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (tenant_id, order_no)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (tenant_id, order_no),
+  CHECK (buyer_id IS NOT NULL OR (guest_name IS NOT NULL AND guest_phone_hash IS NOT NULL AND guest_pin_hash IS NOT NULL))
 );
 CREATE TABLE order_items (
   id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id),
@@ -196,7 +203,11 @@ CREATE TABLE order_items (
   pv BIGINT NOT NULL,                             -- supply_amount × pv_ratio (할인 후 기준)
   pv_eligible BOOLEAN NOT NULL, mutual_aid BOOLEAN NOT NULL, paid_points BIGINT NOT NULL DEFAULT 0,
   status VARCHAR(16) NOT NULL DEFAULT 'PAID' CHECK (status IN ('PAID','PREPARING','SHIPPING','DELIVERED','CONFIRMED','CANCELLED','RETURN_REQUESTED','RETURNED')),
-  courier VARCHAR(20), tracking_no VARCHAR(40), delivered_at TIMESTAMPTZ, confirmed_at TIMESTAMPTZ
+  courier VARCHAR(20), tracking_no VARCHAR(40), delivered_at TIMESTAMPTZ, confirmed_at TIMESTAMPTZ,
+  -- 2026-12 B10: 구매 확정은 주문 상품 단위(주문 안 상품마다 따로). 주문 상태(orders.status)는 상품 상태를 모아 보여 주는 값
+  confirmed_by VARCHAR(6) CHECK (confirmed_by IN ('BUYER','AUTO','ADMIN')),   -- 구매자 [구매 확정] / 배송 완료 7일 자동 / 관리자
+  ship_deadline DATE,                               -- 발송 기한(결제일 + 영업일 3일, SEL-07)
+  CHECK (status <> 'CONFIRMED' OR (confirmed_at IS NOT NULL AND confirmed_by IS NOT NULL))
 );
 CREATE INDEX order_items_confirmed_idx ON order_items (confirmed_at) WHERE status = 'CONFIRMED';
 CREATE TABLE payments (
@@ -384,6 +395,97 @@ CREATE TABLE notifications (
   sent_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ========== 2026-12 추가 (ISSUES B10: 상세 화면 설계에서 필요한 표) ==========
+-- 회원 쇼핑: 찜 (MALL-03·08)
+CREATE TABLE wishlists (
+  tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  user_id BIGINT NOT NULL REFERENCES users(id), product_id BIGINT NOT NULL REFERENCES products(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, product_id)
+);
+CREATE INDEX wishlists_user_idx ON wishlists (user_id, created_at DESC);
+
+-- 회원 쇼핑: 배송지 (MALL-06·08, 1인 최대 10개는 앱에서 검사)
+CREATE TABLE member_addresses (
+  id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  user_id BIGINT NOT NULL REFERENCES users(id),
+  label VARCHAR(20),                                -- 집 / 회사 등 별칭
+  receiver_name VARCHAR(30) NOT NULL, phone VARCHAR(20) NOT NULL,
+  zip CHAR(5) NOT NULL CHECK (zip ~ '^[0-9]{5}$'), addr1 TEXT NOT NULL, addr2 TEXT,
+  memo VARCHAR(50),                                 -- 배송 요청 사항
+  is_default BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX member_addresses_default_uq ON member_addresses (user_id) WHERE is_default;  -- 기본 배송지는 1개
+
+-- 주문 상품 취소·반품(청약철회) 요청 (MALL-08 구매자 요청 → SEL-07 판매자 승인·거절)
+CREATE TABLE order_item_returns (
+  id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  order_item_id BIGINT NOT NULL REFERENCES order_items(id),
+  kind VARCHAR(8) NOT NULL CHECK (kind IN ('CANCEL','RETURN','EXCHANGE')),   -- 발송 전 취소 / 배송 후 반품 / 교환
+  qty INT NOT NULL CHECK (qty > 0),
+  reason_code VARCHAR(20) NOT NULL CHECK (reason_code IN ('CHANGE_MIND','WRONG_ORDER','DEFECT','WRONG_ITEM','DAMAGED','LATE','OTHER')),
+  reason_text VARCHAR(500), photo_keys TEXT[] NOT NULL DEFAULT '{}',
+  fault VARCHAR(6) CHECK (fault IN ('BUYER','SELLER')),    -- 반품 배송비 부담 판단(단순 변심 = BUYER)
+  return_ship_fee BIGINT NOT NULL DEFAULT 0,
+  status VARCHAR(12) NOT NULL DEFAULT 'REQUESTED'
+    CHECK (status IN ('REQUESTED','APPROVED','REJECTED','COLLECTING','COMPLETED','WITHDRAWN')),
+        -- 요청 → 승인(반품은 회수 중) → 완료(환불 refunds 생성) ; 요청 → 거절(사유 필수) ; 요청 → 구매자 철회
+  requested_by BIGINT REFERENCES users(id),         -- NULL = 비회원 주문
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  decided_by BIGINT REFERENCES users(id), decided_at TIMESTAMPTZ, reject_reason TEXT,
+  pickup_courier VARCHAR(20), pickup_tracking_no VARCHAR(40),
+  refund_id BIGINT REFERENCES refunds(id), completed_at TIMESTAMPTZ,
+  CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX order_item_returns_open_uq ON order_item_returns (order_item_id)
+  WHERE status IN ('REQUESTED','APPROVED','COLLECTING');            -- 한 상품에 진행 중 요청은 1건
+CREATE INDEX order_item_returns_status_idx ON order_item_returns (tenant_id, status, requested_at);
+
+-- 충전 포인트 환불 요청 (ACC-16·17 → ADM-15). refunds 표는 주문 상품 환불용이라 따로 둔다
+CREATE TABLE point_refund_requests (
+  id BIGSERIAL PRIMARY KEY, tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  user_id BIGINT NOT NULL REFERENCES users(id), membership_id BIGINT REFERENCES memberships(id),
+  type VARCHAR(16) NOT NULL CHECK (type IN ('FULL_WITHDRAWAL','BALANCE')),  -- 청약철회(7일 이내 전액) / 남은 충전 포인트 환불
+  charge_remaining BIGINT NOT NULL CHECK (charge_remaining >= 0),          -- 신청 시점 남은 충전 포인트
+  bonus_deduct BIGINT NOT NULL DEFAULT 0,          -- 이미 쓴 보너스 포인트 차감액
+  fee BIGINT NOT NULL DEFAULT 0,                   -- 환불 수수료(약관 기준)
+  amount BIGINT NOT NULL CHECK (amount >= 0),      -- 실제 환불액 = 남은 충전 − 차감 − 수수료
+  quote JSONB NOT NULL,                            -- 계산 근거(GET /api/points/refund/quote 결과 스냅샷)
+  reason VARCHAR(200),
+  bank_name VARCHAR(30), bank_account_enc BYTEA, bank_holder TEXT,   -- 카드 결제분은 카드 취소, 그 밖은 계좌 환불
+  status VARCHAR(10) NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','PROCESSING','PAID','REJECTED','CANCELLED')),
+  idempotency_key VARCHAR(64) NOT NULL,
+  requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  decided_by BIGINT REFERENCES users(id), decided_at TIMESTAMPTZ, reject_reason TEXT, paid_at TIMESTAMPTZ,
+  cancelled_at TIMESTAMPTZ,                        -- 회원 취소는 REQUESTED 상태에서만(잠근 포인트 풀림)
+  UNIQUE (tenant_id, idempotency_key),
+  CHECK (amount = charge_remaining - bonus_deduct - fee),
+  CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+);
+CREATE UNIQUE INDEX point_refund_requests_open_uq ON point_refund_requests (user_id)
+  WHERE status IN ('REQUESTED','PROCESSING');      -- 진행 중 요청은 1건
+
+-- 회원 개인몰(분양 A) 방문 수 (일별 집계, SHOP-10, 문서의 storefront_visits_daily). 원본 방문 기록은 저장하지 않고 하루 단위로 더함
+CREATE TABLE storefront_visits (
+  tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  storefront_id BIGINT NOT NULL REFERENCES storefronts(id), day DATE NOT NULL,
+  visits INT NOT NULL DEFAULT 0 CHECK (visits >= 0),                    -- 페이지 방문 수
+  visitors INT NOT NULL DEFAULT 0 CHECK (visitors >= 0),                -- 하루 순 방문자(쿠키 기준 추정)
+  product_views INT NOT NULL DEFAULT 0, cart_adds INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (storefront_id, day)
+);
+
+-- 개인몰 개설 중 임시 저장(초안, SHOP-02~05). [내 쇼핑몰 열기]에서 storefronts 를 한 번에 만든 뒤 삭제
+CREATE TABLE storefront_drafts (
+  user_id BIGINT PRIMARY KEY REFERENCES users(id), tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  data JSONB NOT NULL DEFAULT '{}',                -- {"slug":"kim01","title":"…","intro":"…","theme":{"template":"basic"}}
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()    -- 30일 지나면 삭제
+);
+
+-- (분양 B·C 전용 표 — 분양 청구서·계약·본사 접속 기록·업체 PG 설정·오픈 체크리스트, B 독립몰 승인/반려 상태 —
+--  는 2026-12-04 분양 기능 보류로 이번 추가에서 제외. 재개 시 07_FRANCHISE.md "(제안)" 표 기준으로 추가)
+
 -- ========== 35% 감시 뷰 ==========
 CREATE VIEW bonus_cap_yearly AS
 SELECT r.tenant_id, date_trunc('year', r.period_from)::date AS year,
@@ -397,7 +499,9 @@ DECLARE t TEXT;
 BEGIN
   FOREACH t IN ARRAY ARRAY['settings','users','terms_versions','consents','audit_logs','policy_unlocks','members','sellers',
     'categories','products','bulk_jobs','storefronts','domains','carts','orders','settlements','membership_plans',
-    'point_lots','point_tx','bonus_plans','bonus_runs','earnings_ledger','payout_batches','payout_items','withdrawals','bonus_estimates','notices','inquiries','notifications','distributor_tax_ids','sensitive_access_logs','memberships']
+    'point_lots','point_tx','bonus_plans','bonus_runs','earnings_ledger','payout_batches','payout_items','withdrawals','bonus_estimates','notices','inquiries','notifications','distributor_tax_ids','sensitive_access_logs','memberships',
+    -- 2026-12 B10 추가 표
+    'wishlists','member_addresses','order_item_returns','point_refund_requests','storefront_visits','storefront_drafts']
   LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::bigint)', t);

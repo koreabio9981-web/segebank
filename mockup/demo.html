@@ -176,13 +176,13 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
     ['판매원', '내 쇼핑몰 (분양 A)', 'myshop.html', 'store', '휴대폰', ['개설 4단계 · 공유', '손님 화면 · 진열 상품', '실적 (비회원 구매)']],
     ['입점 판매자', '판매자센터', 'seller.html', 'package', 'PC·휴대폰', ['입점 신청 → 승인', '상품 개별·일괄 등록', '주문·송장 · 정산']],
     ['운영자', '관리자', 'admin.html', 'layout-dashboard', 'PC', ['입점 승인 · 판매 정지', '일간 정산 · 2인 승인 출금', '수당 규정 · 유료회원 설정']],
-    ['판매자 · 본사', '분양 B · C', 'franchise.html', 'building-2', 'PC', ['판매자 독립몰 꾸미기', '분양 업체 · 요금제 · 도메인', '업체 관리자 화면']],
+    ['판매자 · 본사', '분양 B · C (보류)', 'franchise.html', 'building-2', '보류', ['판매자 독립몰 꾸미기', '분양 업체 · 요금제 · 도메인', '업체 관리자 화면']],
     ['판매원 · 마케팅', '바이럴 3단', 'viral.html', 'share', 'PC·휴대폰', ['소개 3단계 확산 그림', 'SNS 카드뉴스 3장 · QR', '공유 → 구매 → 재공유']],
     ['기획 · 디자인', '전체 화면 목록', 'hub.html', 'layout-grid', 'PC', ['영역별 화면 안내', '직접 해 보기 순서', '피그마·설계서와 같은 순서']],
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.getElementById('roleGrid').innerHTML = ROLES.map(([who, name, href, icn, dev, list]) =>
-    `<a class="role" href="${href}"><span class="rico" data-i="${icn}"></span><span class="who">${esc(who)}</span><b>${esc(name)}</b><span class="tag ${dev === '휴대폰' ? 'm' : ''}">${esc(dev)}</span><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul><span class="go">열기 →</span></a>`).join('');
+    `<a class="role" href="${href}"><span class="rico" data-i="${icn}"></span><span class="who">${esc(who)}</span><b>${esc(name)}</b><span class="tag ${dev === '휴대폰' ? 'm' : ''}" style="${dev === '보류' ? 'background:rgba(142,142,147,.16);color:#636366' : ''}">${esc(dev)}</span><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul><span class="go">열기 →</span></a>`).join('');
 
   const C = ['#d9534f', '#c0392b', '#8e5b3c', '#34495e', '#e0a800', '#2e86c1'];
   const L = ['유', '유', '국', '발', '꿀', '천'];

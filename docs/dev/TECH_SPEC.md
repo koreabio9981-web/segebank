@@ -75,7 +75,7 @@ segebank/
 | consent | 약관 버전, 동의 이력 | terms_versions, consents | P0 |
 | audit | 관리자 작업 기록 | audit_logs | P0 |
 | catalog | 카테고리, 상품, 옵션, 이미지, 판매 방식 | categories, products, product_* | P1 |
-| order | 장바구니, 주문, 주문상품 상태 | carts, orders, order_items | P1 |
+| order | 장바구니, 주문(비회원 포함), 주문상품 상태, 취소·반품 요청, 찜, 배송지 | carts, orders, order_items, order_item_returns, wishlists, member_addresses | P1 |
 | payment | PG 결제·취소·부분취소 | payments, refunds | P1 |
 | member | 회원, 판매원 등록, **추천인(referrer)·후원인(placement)** 지정, 직급·자격 이력 | members, rank_history | P1 |
 | seller | 입점 신청·심사, 판매자 정보 | sellers, seller_documents | P2 |
@@ -86,8 +86,8 @@ segebank/
 | wallet | 수당 포인트 원장(**출금 가능 / 정산 대기**), 실시간 예상 수당, **회원 출금 신청**, 영업일 이체 배치, 주민번호 보관 | earnings_ledger, bonus_estimates, withdrawals, payout_batches, payout_items, distributor_tax_ids | P3 |
 | mutual-aid | 공제번호 발급·해지 | mutual_aid_records | P3 |
 | compliance | 35% 감시, 규정 변경 통지, 정보 공개 | (뷰), notifications | P3 |
-| points | 유료회원, 포인트 묶음·거래, 환불 | membership_plans, memberships, point_lots, point_tx | P4 |
-| storefront | 개인몰 개설·꾸미기·진열 | storefronts, storefront_products | P4 |
+| points | 유료회원, 포인트 묶음·거래, 환불 | membership_plans, memberships, point_lots, point_tx, point_refund_requests | P4 |
+| storefront | 개인몰 개설·꾸미기·진열, 방문 집계 | storefronts, storefront_products, storefront_drafts, storefront_visits | P4 |
 | notify | 문자·알림톡·메일 발송과 기록 | notifications | P1 |
 | cms | 공지, 문의 | notices, inquiries | P1 |
 
@@ -127,6 +127,8 @@ segebank/
 출금     REQUESTED → (HELD: 주민번호·계좌·마이너스) → IN_BATCH(영업일 16:00) → PAID ; FAILED(잔액 복원)
 포인트   ISSUE / USE / RESTORE / REFUND / EXPIRE / ADJUST (point_tx 종류)
 공제     REQUESTED → ISSUED → CANCELLED ;  FAILED(재시도)
+취소·반품 요청(order_item_returns, 2026-12 추가) REQUESTED → APPROVED → (COLLECTING) → COMPLETED(refunds 생성) ; REQUESTED → REJECTED(사유) / WITHDRAWN(구매자 철회)
+포인트 환불 요청(2026-12 추가) REQUESTED → PROCESSING → PAID ;  REQUESTED → REJECTED / CANCELLED(회원 취소)
 ```
 
 **구매 확정(CONFIRMED)이 모든 실적의 출발점**입니다. 이때 다음이 일어납니다.
@@ -153,6 +155,17 @@ segebank/
 | 개인몰 | `POST /api/storefronts` · `PATCH /api/storefronts/me` · `PUT /api/storefronts/me/products` · `GET /api/storefronts/check-slug?slug=` | 판매원 |
 | 판매자 | `POST /api/seller/apply` · `GET /api/seller/me` · `CRUD /api/seller/products` · `GET /api/seller/products/bulk/template` · `POST /api/seller/products/bulk` · `GET /bulk/:id` · `POST /bulk/:id/commit` · `GET /bulk/:id/errors` · `PATCH /api/seller/order-items/:id`(발주·송장) · `GET /api/seller/settlements` | 판매자(승인) |
 | 관리자 | `/api/admin/sellers*`(승인·반려·정지) · `/products*` · `/orders*` · `/members*` · `/bonus-runs`(계산·검토·확정) · `/bonus-plans`(버전·예약·통지) · `/bonus-runs/daily`·`/bonus-runs/trueup`(월말 확정) · `/withdrawals`·`/payout-batches`(자동 승인 규칙·2인 승인·결과) · `/settlements` · `/policy-unlocks` · `/settings` · `/compliance/cap`(35% 현황) · `/notices` · `/inquiries` | 관리자(2단계 인증) |
+| 가입·계정 (2026-12 추가) | `GET /api/signup/check-id?id=`(아이디 중복) · `GET /api/referrals/:code`(추천 코드 → 추천인 이름 가림 표시) · `POST /api/signup/consents` · `POST /api/signup/account` · `POST /api/signup/complete` · `POST /api/auth/phone/send`(인증 문자) · `POST /api/auth/find-id`(본인확인 → 가린 아이디) · `POST /api/auth/password/reset`(본인확인 → 새 비밀번호) | 공개(요청 횟수 제한) |
+| 내 계정 (2026-12 추가) | `POST /api/me/password`(현재 비밀번호 확인 후 변경, 다른 세션 로그아웃) · `POST /api/me/leave`(회원 탈퇴: 진행 중 주문·출금·환불 없을 때) · `POST /api/distributor/leave`(판매원 탈퇴, 회원은 유지) | 회원(재인증) |
+| 마이페이지 (2026-12 추가) | `GET /api/me/orders?status=&cursor=` · `GET /api/orders/:orderNo`(주문 상세·공제번호) · `POST /api/order-items/:id/cancel-request` · `POST /api/order-items/:id/return-request`(사유·사진, 청약철회 7일) · `POST /api/order-item-returns/:id/withdraw`(요청 철회) · `GET /api/me/wishlist` · `POST/DELETE /api/me/wishlist/:productId` · `GET/POST /api/me/addresses` · `PATCH/DELETE /api/me/addresses/:id` · `GET /api/me/inquiries` · `POST /api/inquiries` · `DELETE /api/inquiries/:id`(답변 전만) · `GET /api/notices?audience=` · `GET /api/notices/:id` | 회원 |
+| 비회원 주문 (2026-12 추가) | `POST /api/guest/orders`(이름·전화·조회 비밀번호 + 주문 동의, `Idempotency-Key`) · `POST /api/guest/orders/lookup`(주문번호 + 전화번호 + 조회 비밀번호 → 10분짜리 조회 토큰, 5회 실패 30분 잠금) · `GET /api/guest/orders/:orderNo`(조회 토큰) · `POST /api/guest/orders/:orderNo/cancel`(발송 전) · `POST /api/guest/order-items/:id/return-request` | 공개(조회 토큰) |
+| 오피스 (2026-12 추가) | `GET /api/office/bonuses/daily?month=`(일별 정산) · `GET /api/office/bonuses/trueup?month=`(월말 확정) · `GET /api/office/team?gen=&rank=&status=&q=&sort=&cursor=`(마이팀, 이름 가림) · `GET /api/distributor/placement-check?parent=` · `GET /api/distributor/card?format=pdf` · `POST /api/withdrawals/:id/cancel`(REQUESTED·HELD만, 잔액 복원) · `GET /api/bonus-plans/public` | 판매원 |
+| 포인트 환불 (2026-12 추가) | `GET /api/points/refund/quote`(환불 예상액 계산) · `POST /api/points/refund`(요청 생성, 충전 포인트 잠금) · `GET /api/points/refund/latest`(진행 상태) · `POST /api/points/refund/:id/cancel`(REQUESTED만) | 회원(신청은 재인증) |
+| 개인몰 (2026-12 추가) | `PUT /api/storefronts/draft`(개설 중 임시 저장) · `GET /api/storefronts/me` · `GET /api/storefronts/me/stats?period=today\|month&month=`(방문·주문·PV) · `GET /api/storefronts/me/orders?month=&cursor=` · `GET /api/storefronts/:slug/public`(손님 화면) | 판매원(public은 공개) |
+| 판매자 (2026-12 추가) | `GET /api/seller/summary`(홈 요약) · `GET /api/seller/order-items?from=&to=&status=&cursor=`(구매자 정보는 배송 완료 후 가림) · `POST /api/seller/order-item-returns/:id/approve` · `/reject`(사유 필수) · `/complete`(회수 확인 → 환불) · `GET /api/seller/inquiries?status=` · `PATCH /api/seller/inquiries/:id`(답변) · `GET /api/seller/settlements/:id`(정산 상세·주문 상품 목록) · `PATCH /api/seller/me`(연락처 등, 정산 계좌는 재인증 + 통장 사본 → 관리자 확인) · `POST /api/uploads?kind=` | 판매자(승인) |
+| 관리자 (2026-12 추가) | `GET /api/admin/order-item-returns`(취소·반품 요청 조회·중재) · `/api/admin/point-refunds`(포인트 환불 승인·반려·지급) |  관리자(2단계 인증) |
+
+> 2026-12 추가 API 중 분양 B·C 전용(본사 업체·청구·도메인·접속 기록, 업체 설정·PG 테스트 결제, B 독립몰 신청·승인)은 **분양 기능 보류(2026-12-04)**로 넣지 않았습니다. 재개 시 07_FRANCHISE.md의 "(제안)" API를 기준으로 추가합니다.
 
 **공통 규칙**
 - 입력은 zod 스키마로 검증합니다.
