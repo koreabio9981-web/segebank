@@ -55,6 +55,15 @@ class NutrientController:
         self._refill_fault = False
         self._cycle_start = clock()
 
+    def apply_config(self, cfg: dict) -> None:
+        """운전 중 목표값 변경 (투입 이력·타이머는 유지)."""
+        n = cfg["nft"]
+        chiller = Hysteresis(n["chiller_on"], n["chiller_off"], "high")
+        wheater = Hysteresis(n["water_heater_on"], n["water_heater_off"], "low")
+        self.h_chiller.on, self.h_chiller.off = chiller.on, chiller.off
+        self.h_wheater.on, self.h_wheater.off = wheater.on, wheater.off
+        self.cfg = cfg
+
     # ------------------------------------------------------------------
     def step(self, r: NutrientReading | None) -> NutrientCommand:
         now = self.clock()

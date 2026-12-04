@@ -22,6 +22,8 @@ NFT(박막 순환식) 양액 관리(순환펌프 감시·원수 자동 보충·E
 | `app/psychro.py` | 온도·습도 → VPD, 포차(HD), 이슬점, 절대습도, 혼합비, 엔탈피 |
 | `app/controller.py` | 히스테리시스, 최소 가동/정지 시간, 인터록, 포그 주기 분무, 센서 이상 시 안전 상태 |
 | `app/nutrient.py` | NFT 순환·보충·수온 관리, EC 우선 → pH 보정, 교반 대기, 시간당 투입 제한 |
+| `app/recipe.py` | 양액 조성 계산: 목표 이온 → 비료 g/1,000 L, A/B 원액 kg, 이온 균형, 예상 EC |
+| `app/settings_store.py` · `settings_api.py` | 설정 화면(작업장·작물·양액 조성) 저장·API, 제어기 자동 반영 |
 | `app/drivers.py` | `SimDriver`(장비 없이 시험), `ModbusDriver`(RTU/TCP) |
 | `config/config.yaml` | 설정값·레지스터 지도 — **작물·장비에 맞게 수정** |
 | `grafana/` | 데이터 소스·대시보드 자동 등록 |
@@ -49,18 +51,36 @@ NFT(박막 순환식) 양액 관리(순환펌프 감시·원수 자동 보충·E
 
 NFT는 펌프가 멈추면 뿌리가 빨리 마르므로, 제어기와 별도로 **유량 스위치 → 경광등·문자 알림 하드와이어링**을 권장합니다.
 
+## 2-2. 설정 화면 (http://<서버IP>:8000)
+
+| 탭 | 등록 내용 | 자동 계산 / 제어기 반영 |
+|---|---|---|
+| 작업장 | 이름, 구역 코드, 길이·폭·측고·동고, 베드(거터) 수·길이, 주간 거리, 거터당 유량, 탱크 용량, 재배 작물 | 면적(㎡·평), 체적, 정식 주수, 전체 유량, **유량 알람 기준(70%) → 제어기 적용**, 탱크 적정 여부 |
+| 작물 | 이름, 품종, 양액 조성, 난방·환기·냉방 온도, 포그 HD, EC·pH 목표, 양액 수온 범위 | **작업장에서 선택한 작물의 값이 제어기 설정을 덮어씀** (1분마다 확인, 운전 중 변경 가능) |
+| 양액 조성 | 다량원소(mmol/L), 미량원소(mg/L), 원액 배율·탱크 용량, 원수 EC | 비료 g/1,000 L, A·B 탱크별 kg, 목표 대비 차이, 이온 균형, 예상 EC, 용해도 경고 |
+
+![작업장](docs/settings_greenhouse.png)
+![양액 조성](docs/settings_recipe.png)
+
+- 처음 실행 시 참고 처방 2개(엔시 표준, 상추 NFT 엔시 1/2)와 상추 작물이 등록됩니다. **실제 사용 전 처방을 확인하세요.**
+- 비료는 `Ca(NO3)2·4H2O, KNO3, NH4NO3, NH4H2PO4, KH2PO4, MgSO4·7H2O, K2SO4` 기준입니다. 농업용 질산칼슘(5Ca(NO3)2·NH4NO3·10H2O 등) 처럼 조성이 다른 제품은 무게가 달라집니다.
+- 예상 EC는 경험식(양이온 meq/L ÷ 10 + 원수 EC)입니다. 실측 EC로 보정하세요.
+- 설정이 잘못되면(예: 난방 꺼짐 ≥ 냉방 꺼짐) 저장이 거부되고, 제어기도 적용하지 않습니다.
+- `.env` 의 `SETTINGS_USER / SETTINGS_PASSWORD` 로 로그인을 요구합니다.
+
 ## 3. 실행
 
 ```bash
 # (1) 장비 없이 로직 시험
 pip install -r requirements.txt
-python -m pytest -q                       # 단위 시험 26개
+python -m pytest -q                       # 단위 시험 42개
 python -m app.main --cycles 20            # 시뮬레이터 실행
 
 # (2) 전체 스택 (InfluxDB + Grafana + 제어기)
 cp .env.example .env                      # 비밀번호·토큰 변경
 docker compose up -d --build
 # Grafana: http://<서버IP>:3000  (admin / .env 의 비밀번호) → SmartFarm 폴더
+# 설정 화면: http://<서버IP>:8000  (.env 의 SETTINGS_USER / SETTINGS_PASSWORD)
 ```
 
 실장비 전환: `config.yaml` 에서 `driver: modbus`, 포트·장치번호·레지스터 주소·배율(scale)을
@@ -82,4 +102,4 @@ docker compose up -d --build
 
 - 기본 설정값은 **상추 NFT 예시**이며 일반 참고 범위입니다. 작물·생육 단계·계절별로 반드시 조정하세요.
 - 제어기 고장 대비: 냉난방기 자체 온도 상·하한 보호, 수동/자동 전환 스위치를 제어반에 두세요.
-- Grafana/InfluxDB 포트(3000/8086)는 외부에 직접 열지 말고 VPN 또는 리버스 프록시+HTTPS를 사용하세요.
+- Grafana/InfluxDB/설정 화면 포트(3000/8086/8000)는 외부에 직접 열지 말고 VPN 또는 리버스 프록시+HTTPS를 사용하세요.

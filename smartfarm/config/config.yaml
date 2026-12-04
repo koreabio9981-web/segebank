@@ -5,6 +5,9 @@ zone: zone1
 driver: sim          # sim(시뮬레이터) | modbus(실제 장비)
 interval_sec: 5      # 제어 주기(초)
 sim_speed: 60        # 시뮬레이터 배속
+# 설정 화면 DB (환경변수 SETTINGS_DB 가 있으면 그 값 우선). 등록한 작물 값이 아래 기본값을 덮어씀
+settings_db: data/settings.db
+settings_reload_sec: 60
 
 climate:
   sensor_stale_cycles: 3     # 연속 N회 읽기 실패 시 안전 상태

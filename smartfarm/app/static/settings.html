@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트팜 설정</title>
+<style>
+  :root { --bg:#f5f7f6; --card:#fff; --line:#dde3e0; --text:#1d2b25; --muted:#5f6f68;
+          --accent:#2f7d55; --accent-soft:#e3f1e9; --warn:#b5541b; --warn-soft:#fbeee5; --danger:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+         background:var(--bg); color:var(--text); font-size:15px; line-height:1.5; }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px;
+           display:flex; align-items:center; gap:24px; position:sticky; top:0; z-index:2; }
+  header h1 { font-size:18px; margin:0; }
+  nav { display:flex; gap:4px; }
+  nav button { border:0; background:none; padding:8px 16px; border-radius:8px; font:inherit;
+               color:var(--muted); cursor:pointer; }
+  nav button.on { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  main { max-width:1180px; margin:0 auto; padding:24px; display:grid;
+         grid-template-columns:320px 1fr; gap:20px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .list-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .list-head h2, .card h2 { font-size:16px; margin:0; }
+  .item { padding:10px 12px; border-radius:8px; cursor:pointer; border:1px solid transparent; }
+  .item:hover { background:#f0f4f2; }
+  .item.sel { border-color:var(--accent); background:var(--accent-soft); }
+  .item small { display:block; color:var(--muted); }
+  .empty { color:var(--muted); padding:12px 0; }
+  fieldset { border:0; padding:0; margin:0 0 18px; }
+  legend { font-weight:600; margin-bottom:8px; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px 14px; }
+  label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:3px; }
+  input, select, textarea { font:inherit; color:var(--text); padding:7px 9px; border:1px solid var(--line);
+                            border-radius:7px; background:#fff; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent-soft); border-color:var(--accent); }
+  .unit { color:#8a9891; }
+  .actions { display:flex; gap:8px; margin-top:6px; }
+  .btn { border:1px solid var(--line); background:#fff; padding:8px 16px; border-radius:8px;
+         font:inherit; cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .btn.danger { color:var(--danger); margin-left:auto; }
+  .btn.small { padding:4px 10px; font-size:13px; }
+  .msg { margin:10px 0 0; padding:9px 12px; border-radius:8px; display:none; }
+  .msg.err { display:block; background:var(--warn-soft); color:var(--warn); }
+  .msg.ok { display:block; background:var(--accent-soft); color:var(--accent); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:14px; }
+  .stat { background:#f7faf8; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { font-size:12px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:6px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:13px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .warn { background:var(--warn-soft); color:var(--warn); padding:8px 12px; border-radius:8px; margin-top:8px; font-size:14px; }
+  .note { color:var(--muted); font-size:13px; margin-top:10px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:20px; background:var(--accent-soft); color:var(--accent); }
+  @media (max-width:860px) { main { grid-template-columns:1fr; } .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>스마트팜 설정</h1>
+  <nav id="tabs">
+    <button data-t="greenhouse" class="on">작업장</button>
+    <button data-t="crop">작물</button>
+    <button data-t="recipe">양액 조성</button>
+  </nav>
+</header>
+<main>
+  <section class="card">
+    <div class="list-head"><h2 id="listTitle">작업장 목록</h2>
+      <button class="btn small primary" id="newBtn">+ 새로 등록</button></div>
+    <div id="list"></div>
+  </section>
+  <section>
+    <div class="card">
+      <h2 id="formTitle" style="margin-bottom:14px">작업장 등록</h2>
+      <form id="form" autocomplete="off"></form>
+      <div class="actions">
+        <button class="btn primary" id="saveBtn">저장</button>
+        <button class="btn" id="resetBtn">초기화</button>
+        <button class="btn danger" id="delBtn" hidden>삭제</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card" id="result" style="margin-top:16px" hidden></div>
+  </section>
+</main>
+
+<script>
+const F = (key, label, unit = "", opt = {}) => ({ key, label, unit, ...opt });
+const SCHEMA = {
+  greenhouse: { title: "작업장", groups: [
+    ["기본", [F("name", "작업장 이름", "", {type: "text", req: true}), F("zone", "구역 코드", "", {type: "text", def: "zone1", hint: "제어기 config 의 zone 과 같아야 함"}),
+              F("active_crop_id", "재배 중인 작물", "", {type: "ref", ref: "crop"})]],
+    ["온실 크기", [F("length_m", "길이", "m", {req: true}), F("width_m", "폭", "m", {req: true}),
+                  F("eave_height_m", "측고(처마 높이)", "m", {req: true}), F("ridge_height_m", "동고(지붕 꼭대기)", "m", {req: true})]],
+    ["NFT 베드", [F("gutters", "베드(거터) 수", "개", {req: true, step: 1}), F("gutter_length_m", "거터 길이", "m", {req: true}),
+                 F("plant_spacing_cm", "주간 거리", "cm", {req: true}), F("flow_per_gutter_lpm", "거터당 유량", "L/min", {def: 1.5}),
+                 F("tank_volume_l", "양액 탱크 용량", "L", {req: true})]],
+  ]},
+  crop: { title: "작물", groups: [
+    ["기본", [F("name", "작물 이름", "", {type: "text", req: true}), F("variety", "품종", "", {type: "text"}),
+              F("recipe_id", "양액 조성", "", {type: "ref", ref: "recipe"})]],
+    ["온실 온도 (℃)", [F("heat_on", "난방 켜짐 ≤", "℃", {def: 12}), F("heat_off", "난방 꺼짐 ≥", "℃", {def: 14}),
+                      F("fan_on", "환기 켜짐 ≥", "℃", {def: 22}), F("fan_off", "환기 꺼짐 ≤", "℃", {def: 20}),
+                      F("cool_on", "냉방 켜짐 ≥", "℃", {def: 25}), F("cool_off", "냉방 꺼짐 ≤", "℃", {def: 23})]],
+    ["습도 — 포차(HD)", [F("hd_fog_on", "포그 켜짐 HD ≥", "g/m³", {def: 7}), F("hd_fog_off", "포그 꺼짐 HD ≤", "g/m³", {def: 4.5})]],
+    ["양액 목표", [F("ec_target", "EC 목표", "dS/m", {def: 1.4}), F("ph_target", "pH 목표", "", {def: 6.0}),
+                  F("water_temp_min", "수온 최저", "℃", {def: 16}), F("water_temp_max", "수온 최고", "℃", {def: 22})]],
+    ["메모", [F("note", "메모", "", {type: "text", wide: true})]],
+  ]},
+  recipe: { title: "양액 조성", groups: [
+    ["기본", [F("name", "처방 이름", "", {type: "text", req: true}), F("water_ec", "원수 EC", "dS/m", {def: 0.2})]],
+    ["다량원소 (mmol/L)", [F("NO3", "질산태 질소 NO₃", "mmol/L", {req: true}), F("NH4", "암모늄 NH₄", "mmol/L", {def: 0}),
+                         F("H2PO4", "인산 H₂PO₄", "mmol/L", {req: true}), F("K", "칼륨 K", "mmol/L", {req: true}),
+                         F("Ca", "칼슘 Ca", "mmol/L", {req: true}), F("Mg", "마그네슘 Mg", "mmol/L", {req: true}),
+                         F("SO4", "황산 SO₄", "mmol/L", {req: true})]],
+    ["미량원소 (mg/L)", [F("Fe", "철 Fe", "mg/L", {def: 3}), F("B", "붕소 B", "mg/L", {def: 0.5}), F("Mn", "망간 Mn", "mg/L", {def: 0.5}),
+                       F("Zn", "아연 Zn", "mg/L", {def: 0.05}), F("Cu", "구리 Cu", "mg/L", {def: 0.02}), F("Mo", "몰리브덴 Mo", "mg/L", {def: 0.01})]],
+    ["원액 탱크", [F("stock_factor", "원액 배율", "배", {def: 100}), F("stock_tank_l", "A·B 탱크 용량(각)", "L", {def: 200})]],
+    ["메모", [F("note", "메모", "", {type: "text", wide: true})]],
+  ]},
+};
+
+let tab = "greenhouse", items = [], current = null, refs = {crop: [], recipe: []}, previewTimer;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v, d = 1) => v == null ? "-" : Number(v).toLocaleString("ko-KR", {maximumFractionDigits: d});
+
+async function api(path, opt = {}) {
+  const r = await fetch("/api/" + path, {headers: {"Content-Type": "application/json"}, ...opt});
+  if (r.status === 204) return null;
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+  return body;
+}
+
+function showMsg(text, ok) { const m = $("#msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+function clearMsg() { $("#msg").className = "msg"; }
+
+async function load() {
+  [refs.crop, refs.recipe] = await Promise.all([api("crop"), api("recipe")]);
+  items = tab === "crop" ? refs.crop : tab === "recipe" ? refs.recipe : await api("greenhouse");
+  renderList();
+}
+
+function subtitle(x) {
+  if (tab === "greenhouse") {
+    const c = refs.crop.find(c => c.id === x.active_crop_id);
+    return `${fmt(x.summary?.area_m2)} m² · 베드 ${x.gutters}개 · ${c ? "재배: " + esc(c.name) : "작물 미지정"}`;
+  }
+  if (tab === "crop") {
+    const r = refs.recipe.find(r => r.id === x.recipe_id);
+    return `${esc(x.variety) || "품종 미입력"} · EC ${x.ec_target} · ${r ? esc(r.name) : "처방 미지정"}`;
+  }
+  return `예상 EC ${x.result?.ec_estimate ?? "-"} dS/m · ${x.stock_factor}배 원액`;
+}
+
+function renderList() {
+  $("#listTitle").textContent = SCHEMA[tab].title + " 목록";
+  $("#list").innerHTML = items.length ? items.map(x =>
+    `<div class="item ${current?.id === x.id ? "sel" : ""}" data-id="${x.id}">
+       <b>${esc(x.name)}</b><small>${subtitle(x)}</small></div>`).join("")
+    : `<div class="empty">아직 등록된 ${SCHEMA[tab].title}이(가) 없습니다.</div>`;
+  document.querySelectorAll(".item").forEach(el => el.onclick = () => edit(items.find(x => x.id == el.dataset.id)));
+}
+
+function renderForm(data) {
+  const s = SCHEMA[tab];
+  $("#formTitle").textContent = data?.id ? `${s.title} 수정 — ${data.name}` : `${s.title} 등록`;
+  $("#delBtn").hidden = !data?.id;
+  $("#form").innerHTML = s.groups.map(([g, fields]) => `<fieldset><legend>${g}</legend><div class="grid">${
+    fields.map(f => {
+      const v = data?.[f.key] ?? f.def ?? "";
+      const lab = `<span>${f.label}${f.unit ? ` <span class="unit">(${f.unit})</span>` : ""}</span>`;
+      const style = f.wide ? ' style="grid-column:1/-1"' : "";
+      if (f.type === "ref") {
+        const opts = refs[f.ref].map(o => `<option value="${o.id}" ${o.id === data?.[f.key] ? "selected" : ""}>${esc(o.name)}</option>`).join("");
+        return `<label${style}>${lab}<select name="${f.key}"><option value="">— 선택 안 함 —</option>${opts}</select></label>`;
+      }
+      const t = f.type === "text" ? "text" : "number";
+      const step = f.step ?? "any";
+      return `<label${style} ${f.hint ? `title="${esc(f.hint)}"` : ""}>${lab}<input name="${f.key}" type="${t}" ${t === "number" ? `step="${step}"` : ""} value="${esc(v)}" ${f.req ? "required" : ""}></label>`;
+    }).join("")}</div></fieldset>`).join("");
+  $("#form").oninput = () => { clearTimeout(previewTimer); previewTimer = setTimeout(preview, 300); };
+}
+
+function formData() {
+  const out = {};
+  SCHEMA[tab].groups.forEach(([, fs]) => fs.forEach(f => {
+    const el = $(`#form [name="${f.key}"]`);
+    const v = el.value.trim();
+    if (f.type === "text") out[f.key] = v;
+    else if (v === "") { if (f.type === "ref") out[f.key] = null; }
+    else out[f.key] = Number(v);
+  }));
+  return out;
+}
+
+function edit(data) {
+  current = data || null;
+  clearMsg(); renderForm(current); renderList(); renderResult(current);
+}
+
+async function preview() {
+  if (tab === "recipe") {
+    try { renderResult({result: await api("recipe-preview", {method: "POST", body: JSON.stringify(formData())})}); }
+    catch (e) { /* 입력 중 오류는 저장할 때 표시 */ }
+  }
+}
+
+function renderResult(x) {
+  const box = $("#result");
+  if (tab === "greenhouse" && x?.summary) {
+    const s = x.summary;
+    box.innerHTML = `<h2>작업장 계산 결과</h2><div class="stats">
+      <div class="stat"><b>${fmt(s.area_m2)} m²</b><span>바닥 면적 (${fmt(s.area_pyeong)} 평)</span></div>
+      <div class="stat"><b>${fmt(s.volume_m3)} m³</b><span>온실 체적 (환기량 계산용)</span></div>
+      <div class="stat"><b>${fmt(s.plants_total, 0)} 주</b><span>정식 가능 주수 (거터당 ${s.plants_per_gutter})</span></div>
+      <div class="stat"><b>${fmt(s.total_flow_lpm)} L/min</b><span>전체 순환 유량</span></div>
+      <div class="stat"><b>${fmt(s.flow_alarm_lpm)} L/min</b><span>유량 알람 기준 (70%) — 제어기에 자동 적용</span></div>
+      <div class="stat"><b>${s.tank_ok ? "적정" : "부족"}</b><span>탱크 용량 (권장 ${fmt(s.tank_recommended_l, 0)} L 이상)</span></div>
+    </div>${s.tank_ok ? "" : `<div class="warn">양액 탱크가 작으면 수위·EC 변동이 커집니다. 권장 ${fmt(s.tank_recommended_l, 0)} L 이상.</div>`}
+    <p class="note">권장 탱크 용량은 전체 유량 15분 분량의 경험값입니다. 설비 업체 기준과 함께 확인하세요.</p>`;
+    box.hidden = false; return;
+  }
+  if (tab === "recipe" && x?.result) {
+    const r = x.result, ions = ["NO3", "NH4", "H2PO4", "K", "Ca", "Mg", "SO4"];
+    const tankRows = t => Object.entries(r.stock[t]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v, 3)}</td></tr>`).join("") || `<tr><td colspan="2" class="empty">없음</td></tr>`;
+    box.innerHTML = `<h2>양액 조성 계산 결과 <span class="tag">예상 EC ${r.ec_estimate} dS/m</span></h2>
+      <div class="two">
+        <div><b>원수 1,000 L당 비료</b><table><tr><th>비료</th><th class="num">g</th></tr>
+          ${Object.entries(r.g_per_1000l).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v, 3)}</td></tr>`).join("")}</table></div>
+        <div><b>목표 대비 실제 이온 (mmol/L)</b><table><tr><th>이온</th><th class="num">실제</th><th class="num">차이</th></tr>
+          ${ions.map(i => `<tr><td>${i}</td><td class="num">${fmt(r.achieved[i], 2)}</td><td class="num">${fmt(r.diff[i], 2)}</td></tr>`).join("")}</table>
+          <p class="note">양이온 ${r.cation_meq} / 음이온 ${r.anion_meq} meq/L</p></div>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div><b>A 탱크 (칼슘·철)</b><table><tr><th>비료</th><th class="num">kg</th></tr>${tankRows("A")}</table></div>
+        <div><b>B 탱크 (인산·황산·미량)</b><table><tr><th>비료</th><th class="num">kg</th></tr>${tankRows("B")}</table></div>
+      </div>
+      ${r.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("")}
+      <p class="note">A·B를 나누는 이유: 칼슘과 인산·황산을 고농도로 섞으면 침전이 생깁니다. 질산칼륨은 양쪽에 반씩 넣었습니다.
+      예상 EC는 경험식(양이온 meq/L ÷ 10 + 원수 EC)이므로 실제 EC 측정으로 보정하세요. 비료 순도·결정수가 다른 제품은 무게가 달라집니다.</p>`;
+    box.hidden = false; return;
+  }
+  box.hidden = true;
+}
+
+$("#saveBtn").onclick = async () => {
+  if (!$("#form").reportValidity()) return;
+  try {
+    const body = JSON.stringify(formData());
+    const saved = current?.id ? await api(`${tab}/${current.id}`, {method: "PUT", body}) : await api(tab, {method: "POST", body});
+    await load(); edit(items.find(x => x.id === saved.id)); showMsg("저장했습니다. 제어기는 1분 안에 새 설정을 적용합니다.", true);
+  } catch (e) { showMsg(e.message); }
+};
+$("#delBtn").onclick = async () => {
+  if (!current?.id || !confirm(`'${current.name}'을(를) 삭제할까요?`)) return;
+  try { await api(`${tab}/${current.id}`, {method: "DELETE"}); await load(); edit(null); showMsg("삭제했습니다.", true); }
+  catch (e) { showMsg(e.message); }
+};
+$("#resetBtn").onclick = () => edit(current ? items.find(x => x.id === current.id) : null);
+$("#newBtn").onclick = () => { edit(null); preview(); };
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = async () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  tab = b.dataset.t; current = null; await load(); edit(items[0] || null);
+});
+load().then(() => edit(items[0] || null));
+</script>
+</body>
+</html>

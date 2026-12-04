@@ -36,10 +36,24 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
       INFLUX_BUCKET: ${INFLUX_BUCKET}
-    volumes: [./config:/srv/config:ro]
+      SETTINGS_DB: /srv/data/settings.db
+    volumes:
+      - ./config:/srv/config:ro
+      - ./data:/srv/data
     # 실제 RS485 장비 사용 시 주석 해제
     # devices: ["/dev/ttyUSB0:/dev/ttyUSB0"]
     depends_on: [influxdb]
+
+  settings:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "app.settings_api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    environment:
+      SETTINGS_DB: /srv/data/settings.db
+      SETTINGS_USER: ${SETTINGS_USER}
+      SETTINGS_PASSWORD: ${SETTINGS_PASSWORD}
+    volumes: [./data:/srv/data]
 
 volumes:
   influx-data:

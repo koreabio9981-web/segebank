@@ -92,6 +92,20 @@ class ClimateController:
         }
         self._fog_cycle_start: float | None = None
 
+    def apply_setpoints(self, sp: dict) -> None:
+        """운전 중 설정값 변경 (구동기 상태·타이머는 유지)."""
+        if not sp["heat_off"] < sp["cool_off"]:
+            raise ValueError("난방 OFF 온도는 냉방 OFF 온도보다 낮아야 합니다")
+        pairs = [(self.h_heat, "heat_on", "heat_off", "low"), (self.h_cool, "cool_on", "cool_off", "high"),
+                 (self.h_fan_t, "fan_on", "fan_off", "high"),
+                 (self.h_fan_hd, "hd_humid_on", "hd_humid_off", "low"),
+                 (self.h_fog, "hd_fog_on", "hd_fog_off", "high")]
+        for h, on, off, mode in pairs:
+            Hysteresis(sp[on], sp[off], mode)  # 순서 검증
+        for h, on, off, _ in pairs:
+            h.on, h.off = sp[on], sp[off]
+        self.cfg["setpoints"] = dict(sp)
+
     # ------------------------------------------------------------------
     def safe_state(self, why: str) -> Decision:
         now = self.clock()
