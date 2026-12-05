@@ -1,0 +1,82 @@
+services:
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+    ports: ["8086:8086"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_ADMIN_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_ADMIN_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET}
+      DOCKER_INFLUXDB_INIT_RETENTION: 730d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+    volumes: [influx-data:/var/lib/influxdb2]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [influxdb]
+
+  controller:
+    build: .
+    restart: unless-stopped
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      SETTINGS_DB: /srv/data/settings.db
+    volumes:
+      - ./config:/srv/config:ro
+      - ./data:/srv/data
+    # 실제 RS485 장비 사용 시 주석 해제
+    # devices: ["/dev/ttyUSB0:/dev/ttyUSB0"]
+    depends_on: [influxdb]
+
+  # 시연용: 지난 48시간을 고속 시뮬레이션한 뒤 실시간으로 계속 (controller 대신 실행)
+  #   docker compose stop controller && docker compose --profile demo up -d simulator
+  simulator:
+    build: .
+    profiles: ["demo"]
+    restart: unless-stopped
+    command: ["python", "-m", "app.simulate", "--hours", "48", "--follow"]
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      SETTINGS_DB: /srv/data/settings.db
+    volumes:
+      - ./config:/srv/config:ro
+      - ./data:/srv/data
+    depends_on: [influxdb]
+
+  settings:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "app.settings_api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    environment:
+      SETTINGS_DB: /srv/data/settings.db
+      INFLUX_URL: http://influxdb:8086      # 영농일지 자동 기록(하루 요약)용
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      SETTINGS_USER: ${SETTINGS_USER}
+      SETTINGS_PASSWORD: ${SETTINGS_PASSWORD}
+    volumes: [./data:/srv/data]
+
+volumes:
+  influx-data:
+  grafana-data:

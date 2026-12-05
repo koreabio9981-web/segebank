@@ -1,0 +1,201 @@
+# 스마트팜 제어 설정
+# 기준 온실: 500평(1,664 ㎡) 4연동 비닐온실 32 m × 52 m, 천창·측창 자동 개폐, NFT 거터 120개, 양액 3,000 L
+# 기본값: 상추(엽채류) NFT 재배 예시 — 품종·계절·생육 단계에 맞게 조정하세요.
+# 수치는 일반적인 참고 범위이며 현장 재배 기준으로 확인이 필요합니다.
+zone: zone1
+driver: sim          # sim(시뮬레이터) | modbus(실제 장비)
+interval_sec: 5      # 제어 주기(초)
+sim_speed: 60        # 시뮬레이터 배속
+# 설정 화면 DB (환경변수 SETTINGS_DB 가 있으면 그 값 우선). 등록한 작물 값이 아래 기본값을 덮어씀
+settings_db: data/settings.db
+settings_reload_sec: 60
+
+climate:
+  sensor_stale_cycles: 3     # 연속 N회 읽기 실패 시 안전 상태
+  setpoints:
+    heat_on: 12.0            # 이하이면 난방 ON (℃)
+    heat_off: 14.0           # 이상이면 난방 OFF
+    vent_on: 20.0            # 이 온도부터 천창을 열기 시작 (아래 vents.span_c 만큼 오르면 100 %)
+    fan_on: 26.0             # 이상이면 배기팬 ON (창을 다 열어도 더울 때 2단계)
+    fan_off: 24.0
+    cool_on: 25.0            # 이상이면 냉방 ON (상추는 고온에 추대·팁번 위험)
+    cool_off: 23.0
+    hd_fog_on: 7.0           # HD(g/m³) 이상이면 건조 → 포그 ON
+    hd_fog_off: 4.5
+    hd_humid_on: 2.0         # HD 이하이면 과습 → 환기 ON
+    hd_humid_off: 3.5
+    dew_margin: 2.0          # 온도-이슬점 차가 이보다 작으면 결로 위험
+    fog_min_temp: 15.0       # 이 온도 미만에서는 포그 금지
+  vents:                     # 천창·측창 자동 개폐 (창이 없는 온실은 enabled: false)
+    enabled: true
+    roof_travel_sec: 180     # 천창 완전 닫힘→열림 시간 (현장에서 초시계로 재서 입력)
+    side_travel_sec: 240     # 측창(권취식) 완전 닫힘→열림 시간
+    span_c: 4.0              # vent_on 에서 이만큼 오르면 100 % 개방
+    side_offset_c: 2.0       # 측창은 천창보다 이만큼 높은 온도에서 열기 시작
+    humid_pct: 10            # 과습 시 천창 개도 % (밤 제습 환기는 5~10 % 가 일반적)
+    humid_hold_sec: 600      # 제습 환기를 시작하면 최소 유지 시간 (난방과 번갈아 여닫힘 방지)
+    target_step_pct: 10      # 목표 개도 단위 (잦은 미세 동작 방지)
+    min_move_pct: 5
+    overrun_sec: 10          # 완전 닫힘·열림 때 더 돌려 리밋에 닿게 함 (위치 오차 보정)
+    reverse_delay_sec: 3     # 방향 전환 전 쉬는 시간 (모터 보호)
+    hold_sec: 180            # 멈춘 뒤 다음 이동까지 최소 대기 (비·강풍 닫힘은 예외)
+    temp_filter_sec: 300     # 창 개도 계산용 온도 평균 시간
+    rain_side_max: 30        # 비 올 때 측창 최대 개도 %
+    wind_limit_ms: 6.0       # 이 풍속 이상이면 바람 받는 창 개도 제한
+    wind_roof_max: 30        # 바람이 천창 열린 쪽으로 불어올 때 최대 %
+    wind_roof_max_lee: 60    # 바람이 천창 뒤쪽에서 불 때 최대 % (반개폐 천창은 바람 등지면 덜 위험)
+    wind_side_max: 20        # 바람 받는 측창 최대 % (반대쪽 측창은 온도대로 열어 환기 유지)
+    wind_close_ms: 10.0      # 이 풍속 이상이면 천창·측창 모두 닫음 (파손 방지)
+    roof_facing: 180         # 천창이 열리는 방향 (방위각 °: 0 북, 90 동, 180 남, 270 서)
+    sides:                   # 측창 (양쪽 긴 벽을 따로 제어 → 바람 받는 쪽만 닫음)
+      side_a: {label: 북측창, facing: 0}
+      side_b: {label: 남측창, facing: 180}
+  shade:                     # 차광커튼 (천장 수평 커튼, 정·역 모터) — 없으면 enabled: false
+    enabled: true
+    travel_sec: 240          # 완전 걷힘 → 완전 펼침 시간 (현장에서 재서 입력)
+    deploy_pct: 100          # 차광할 때 펼침 %
+    ppfd_on: 900             # 커튼 없을 때 실내 광량(5분 평균) ≥ 이면 펼침 µmol/m²/s (상추 참고, 확인 필요)
+    ppfd_off: 650            # ≤ 이면 걷음
+    temp_on: 28.0            # 고온 + 광량 ≥ temp_ppfd 면 펼침 (창·팬으로 못 식힐 때 열 줄이기)
+    temp_ppfd: 400
+    dli_cap: 17.0            # 오늘 누적광량 ≥ 이면 강한 빛(≥ dli_ppfd)은 차광 (팁번 예방, 품종별 확인)
+    dli_ppfd: 500
+    avg_sec: 300             # 광량 평균 시간
+    hold_sec: 600            # 멈춘 뒤 다음 이동까지 최소 대기 (구름에 커튼이 들썩이지 않게)
+    min_move_pct: 5
+    overrun_sec: 10
+    reverse_delay_sec: 3
+  irrigation:                # 육묘 구역 관수 (평면도 15번 구역) — 자동 가압펌프 + 구역 전자밸브
+    enabled: true
+    tz_offset_h: 9
+    start_hour: 7            # 관수 시간대 (밤 관수 금지: 웃자람·병)
+    end_hour: 17
+    solar_j_cm2: 150         # 외부 일사 적산 이만큼마다 1회 (맑은 날 하루 약 1,500~2,500 J/cm² → 10~15회. 트레이·계절 따라 조정)
+    min_interval_min: 40     # 관수 사이 최소 간격
+    max_interval_min: 180    # 흐린 날에도 이 간격이면 관수
+    max_per_day: 12
+    zones:                   # 한 번에 한 구역씩 순서대로
+      - {name: 육묘1, output: irr_zone1, sec: 90}
+      - {name: 육묘2, output: irr_zone2, sec: 90}
+  weather:                   # 외부 기상대 값 처리 (app/weather.py)
+    tz_offset_h: 9           # 일 누적(우량·광량) 초기화 기준 = 한국 자정
+    dir_avg_sec: 600         # 풍향 평균 시간 (10분)
+    rain_window_sec: 600     # 강우 강도 계산 구간
+    rain_hold_sec: 600       # 우량이 마지막으로 늘고 이 시간 동안은 '비'로 봄
+    rain_counter_max_mm: 6553.6   # 우량 카운터 최대값 (16비트 × 0.1 mm) → 넘어가면 0부터
+    snow_temp_c: 1.0         # 감우기 젖음 + 외기 ≤ 이 온도 → 눈으로 판단
+    snow_rise_cm: 0.5        # 30분 동안 적설이 이만큼 늘면 강설
+    snow_heat_c: 15.0        # 강설 중 실내 온도 (지붕 눈 녹이기) — 난방 용량·피복에 따라 확인 필요
+    fog_min_solar: 50        # 일사가 이보다 약하면(밤·흐림) 포그 금지 W/m²
+    par_per_w: 2.02          # 일사 → 광합성 유효광 환산 (근사값)
+    transmission: 0.65       # 피복 투과율 시작값 (실내 광센서가 있으면 맑은 날 자동 학습)
+    shade_factor: 0.5        # 차광막 차광률 (50 % 망이면 0.5)
+  timing:
+    fan_min_on: 60           # 초
+    fan_min_off: 60
+    hvac_min_on: 300         # 냉난방기 압축기 보호
+    hvac_min_off: 300
+    fog_on_sec: 10           # 포그 분무 주기
+    fog_off_sec: 50
+  safe_state:                # 센서 이상 시 출력
+    fan: true
+    cooler: false
+    heater: false
+    fog: false
+  alarms:
+    wind_high: 10.0          # 강풍 경보 m/s
+    snow_warn_cm: 5          # 눈 쌓임 주의
+    snow_crit_cm: 15         # 적설 한계 (긴급) — 온실 설계 적설심(내재해형 기준)으로 바꿀 것
+    rain_heavy_mmh: 30       # 호우 주의 mm/h
+    temp_high: 30.0
+    temp_low: 6.0
+
+nutrient:
+  interval_sec: 10           # 양액 점검 주기 (순환 감시 때문에 짧게)
+  ec_target: 1.4             # dS/m (상추 일반 범위 1.2~1.8)
+  ec_band: 0.1               # 허용 범위(±)
+  ec_alarm_band: 0.4
+  ph_target: 6.0
+  ph_band: 0.2
+  ph_alarm_band: 0.5
+  ec_dose_sec: 3             # 1회 원액 펌프 동작 시간
+  ph_dose_sec: 1
+  dilute_sec: 10             # EC 높을 때 1회 원수 희석 시간
+  mix_wait_sec: 300          # 투입 후 교반 대기
+  max_doses_per_hour: 8
+  nft:
+    circulation_mode: solar        # continuous(상시) | interval(간헐) | solar(낮 상시, 밤·흐림 간헐)
+    solar_on_w: 100                # solar 모드: 외부 일사 ≥ 이면 상시 순환
+    solar_off_w: 60                # ≤ 이면 간헐 순환
+    interval_on_min: 15            # 간헐 순환일 때 순환 시간
+    interval_off_min: 15           # 간헐 순환일 때 정지 시간 (NFT는 길게 두지 말 것, 최대 15~20분)
+    flow_min_lpm: 126.0            # 최소 순환 유량 = 정상 유량(거터 120개 × 1.5 L/min = 180)의 70 %
+    flow_grace_sec: 30             # 펌프 기동 후 유량 판단 유예
+    refill_until_full: true        # 저수위에서 시작해 만수위까지 보충
+    refill_max_sec: 2400           # 원수 보충 최대 시간 (밸브 유량·탱크 크기에 맞게, 초과 시 밸브 잠금)
+    chiller_on: 22.0               # 양액 수온 ≥ 이면 칠러 ON
+    chiller_off: 20.5
+    water_heater_on: 16.0          # 양액 수온 ≤ 이면 수온 히터 ON
+    water_heater_off: 18.0
+    water_temp_alarm_high: 25.0
+    water_temp_alarm_low: 12.0
+
+# driver: modbus 일 때 사용 — 실제 장비 사양서의 레지스터 번호로 바꾸세요
+modbus:
+  mode: rtu                  # rtu | tcp
+  port: /dev/ttyUSB0
+  baudrate: 9600
+  parity: N
+  host: 192.168.0.50
+  tcp_port: 502
+  temp:          {unit: 1, address: 1, scale: 0.1}
+  rh:            {unit: 1, address: 0, scale: 0.1}
+  ec:            {unit: 2, address: 0, scale: 0.01}
+  ph:            {unit: 2, address: 1, scale: 0.01}
+  water_temp:    {unit: 2, address: 2, scale: 0.1}
+  level_low_low: {unit: 3, address: 0, scale: 1}   # 플로트 스위치 1=물 있음
+  level_low:     {unit: 3, address: 1, scale: 1}
+  level_full:    {unit: 3, address: 2, scale: 1}
+  flow:          {unit: 3, address: 3, scale: 0.1}  # 유량계 없으면 이 줄 삭제
+  # 외부 기상대 (RS485 주소 5). 없는 센서는 줄을 지움. 모두 지우면 온도·습도만으로 창 제어.
+  # 주소·배율은 예시 → 기상대(데이터로거) 설명서의 레지스터 표로 바꿀 것
+  weather:
+    wind:     {unit: 5, address: 0, scale: 0.1}    # 풍속 m/s
+    wind_dir: {unit: 5, address: 1, scale: 1}      # 풍향 ° (바람이 불어오는 방향, 0=북)
+    rain:     {unit: 5, address: 2, scale: 1}      # 감우기 1=비/눈 (읽기 실패 → 비로 봄)
+    rain_mm:  {unit: 5, address: 3, scale: 0.1, signed: false}  # 우량 누적 카운터 (전도형 0.1 mm/회)
+    solar:    {unit: 5, address: 4, scale: 1}      # 일사(광량) W/m²
+    snow_cm:  {unit: 5, address: 5, scale: 0.1}    # 적설 깊이 cm (초음파·레이저 적설계)
+    t_out:    {unit: 5, address: 6, scale: 0.1}    # 외기 온도 ℃
+    rh_out:   {unit: 5, address: 7, scale: 0.1}    # 외기 습도 %
+  light:                     # 실내 광센서 (PAR 광양자 센서 + RS485 변환, 주소 6) — 없으면 지움(일사로 추정)
+    par_in:   {unit: 6, address: 0, scale: 1}      # µmol/m²/s
+  relays:
+    fan:          {unit: 10, coil: 0}
+    cooler:       {unit: 10, coil: 1}
+    heater:       {unit: 10, coil: 2}
+    fog:          {unit: 10, coil: 3}
+    pump_a:       {unit: 10, coil: 4}
+    pump_b:       {unit: 10, coil: 5}
+    pump_acid:    {unit: 10, coil: 6}
+    pump_base:    {unit: 10, coil: 7}
+    # 순환펌프는 릴레이 b접점(NC)에 배선 → PC·전원 고장 시에도 계속 운전(페일세이프)
+    circulation:  {unit: 11, coil: 0, invert: true}
+    refill_valve: {unit: 11, coil: 1}   # 원수 보충·희석 밸브
+    chiller:      {unit: 11, coil: 2}   # 양액 칠러
+    water_heater: {unit: 11, coil: 3}   # 양액 수온 히터
+    alarm_lamp:   {unit: 11, coil: 4}   # 제어반 문짝 경보등·부저 (중대 경보 시 ON)
+    run_lamp:     {unit: 11, coil: 5}   # 제어반 문짝 자동운전등 (프로그램 정상 동작 중 ON)
+    roof_open:    {unit: 11, coil: 6}   # 천창 열림 (MC-RO)
+    roof_close:   {unit: 11, coil: 7}   # 천창 닫힘 (MC-RC)
+    side_a_open:  {unit: 12, coil: 0}   # 북측창 열림 (RY-AO, DC24V 권취 개폐기)
+    side_a_close: {unit: 12, coil: 1}   # 북측창 닫힘 (RY-AC)
+    side_b_open:  {unit: 12, coil: 2}   # 남측창 열림 (RY-BO)
+    side_b_close: {unit: 12, coil: 3}   # 남측창 닫힘 (RY-BC)
+    shade_deploy:  {unit: 12, coil: 4}  # 차광커튼 펼침 (MC10)
+    shade_retract: {unit: 12, coil: 5}  # 차광커튼 걷음 (MC11)
+    irr_zone1:    {unit: 12, coil: 6}   # 육묘 관수 밸브 1 (AC 220 V 전자밸브)
+    irr_zone2:    {unit: 12, coil: 7}   # 육묘 관수 밸브 2
+    # #12 은 8채널을 모두 사용 → 보온커튼 등 증설 시 릴레이 #13 추가
+    # 릴레이 모듈 #10·#11·#12 는 통신 감시(watchdog) 기능을 켜서
+    # 통신이 30초 이상 끊기면 모든 코일을 OFF 하도록 모듈 쪽에서 설정할 것
