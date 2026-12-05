@@ -71,8 +71,8 @@ const SEED = {
   ],
   /* 파손 반품 보관 (2026-12-04 결정 C): 파손된 반품은 다시 팔지 않고 회사가 보관 → 판매자별로 모아서 반송 */
   damagedReturns: [
-    {id:'DR-0002',orderNo:'O-26111812',productNo:202,seller:'S002',qty:1,reason:'포장 찢어짐 · 내용물 샘',date:'2026-11-28',st:'보관중'},
-    {id:'DR-0001',orderNo:'O-26110411',productNo:101,seller:'S001',qty:1,reason:'용기 깨짐',date:'2026-11-06',st:'반송완료',returnedAt:'2026-11-13',returnTrack:'CJ대한통운 601200001111'},
+    {id:'DR-0002',orderNo:'O-26111812',productNo:202,seller:'S002',qty:1,reason:'포장 찢어짐 · 내용물 샘',cause:'포장 불량',date:'2026-11-28',st:'보관중'},
+    {id:'DR-0001',orderNo:'O-26110411',productNo:101,seller:'S001',qty:1,reason:'용기 깨짐',cause:'배송 중 파손',date:'2026-11-06',st:'반송완료',returnedAt:'2026-11-13',returnTrack:'CJ대한통운 601200001111'},
   ],
 };
 
@@ -336,6 +336,19 @@ const holidayList = () => (DB.settings && Array.isArray(DB.settings.holidays) ? 
 const holidayOf = v => holidayList().find(h => h.d === ymdOf(v));
 function isBizDay(v){ const t = dateOf(v); return t.getDay() !== 0 && t.getDay() !== 6 && !holidayOf(t); }
 function addBizDays(v, n){ const t = dateOf(v); while (n > 0) { t.setDate(t.getDate() + 1); if (isBizDay(t)) n--; } return ymdOf(t); }
+
+/* ===== 파손 반품 비용 부담 (2026-12-05 결정, 판매자 약관 제6조④) =====
+   원칙 판매자 부담. 배송 중 파손은 판매자가 택배사에 청구(회사는 사진·보관 기록 제공). 직매입 상품은 회사가 판매자이므로 회사 부담.
+   구매자 과실은 반품 거절 사유(승인하지 않음). 보관은 30일 무료, 반송 택배비는 판매자 부담(착불), 30일 지나도 안 받으면 폐기·처분. */
+const DMG_CAUSES = ['배송 중 파손', '포장 불량'];
+const DMG_KEEP_DAYS = 30;
+function dmgBearer(d){
+  const p = DB.products.find(x => x.no === d.productNo);
+  if (p && p.mode === 'DIRECT_BUY') return '회사 (직매입)';
+  return d.cause === '배송 중 파손' ? '판매자 (택배사에 청구)' : '판매자';
+}
+function dmgExpire(d){ const t = dateOf(d.date); t.setDate(t.getDate() + DMG_KEEP_DAYS); return ymdOf(t); }
+function dmgDaysLeft(d){ return Math.round((dateOf(dmgExpire(d)) - dateOf(today())) / 86400000); }
 /* 시작일 다음 날 ~ 끝 날 사이의 평일 공휴일 (발송 기한 옆 "공휴일 제외" 안내용) */
 function holidaysBetween(from, to){ const a = ymdOf(from), b = ymdOf(to); return holidayList().filter(h => h.d > a && h.d <= b && ![0, 6].includes(dateOf(h.d).getDay())); }
 

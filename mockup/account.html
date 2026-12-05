@@ -134,7 +134,8 @@ const V = {
       <label class="chk all"><input type="checkbox" ${Object.values(A.agree).every(Boolean) ? 'checked' : ''} onchange="agreeAll(this.checked)"><span>전체 동의</span></label>
       ${[['tos', '(필수) 이용약관'], ['priv', '(필수) 개인정보 수집·이용'], ['mlm', '(필수) 다단계판매 안내 확인'], ['mkt', '(선택) 혜택·이벤트 알림 받기']].map(([k, t]) => `<label class="chk"><input type="checkbox" ${A.agree[k] ? 'checked' : ''} onchange="A.agree.${k}=this.checked;save();draw()"><span>${t}</span><a href="#" onclick="toast('약관 전문: docs/terms 참고');return false">보기</a></label>`).join('')}
     </div>
-    <p class="sub">만 19세 미만은 법정대리인 동의가 있어야 가입할 수 있고, 판매원으로는 등록할 수 없습니다(약관 제4조③, 변호사 확인 권장).</p>`,
+    <p class="sub">만 19세 미만은 법정대리인 동의가 있어야 가입할 수 있고, 판매원으로는 등록할 수 없습니다(약관 제4조③, 변호사 확인 권장).</p>
+    <p class="sub">약관과 수당 기준서는 <b>한국어본이 우선</b>합니다. 영어 화면은 참고용입니다(약관 제21조).</p>`,
     () => `<button onclick="next('terms')">다음</button>`],
   verify: ['회원가입', 'ACC-05', '② 휴대폰 본인인증', '회원가입', () => prog(2) + `
     <div class="box"><h3>휴대폰 본인인증</h3><p class="sub">한 사람이 하나의 아이디만 만들 수 있도록 확인합니다.</p>

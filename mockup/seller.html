@@ -426,13 +426,13 @@ const WAIT_SHIP = ['결제완료', '배송준비'];
 
 /* ===== 파손 반품 (2026-12-04 결정 C) =====
    반품 승인 때 상품 상태를 고름: 정상 → 재고 복원 / 파손 → 재고에 넣지 않고 판매 금지, 회사가 보관(DB.damagedReturns) → 관리자가 판매자별로 모아서 반송.
-   파손 반품 금액은 판매자 정산에서 빠지고 구매자에게 환불됨. 파손 비용(상품·반송비) 부담 주체는 확인 필요 */
+   파손 반품 금액은 판매자 정산에서 빠지고 구매자에게 환불됨. 비용: 원칙 판매자 부담(배송 중 파손은 택배사에 청구), 직매입은 회사 부담, 보관 30일·착불 반송 (2026-12-05 결정) */
 const myDamaged = () => (DB.damagedReturns || []).filter(d => d.seller === DB.currentSeller);
 const damagedAmt = d => (productBy(d.productNo)?.price || 0) * d.qty;
 function damagedCard(){
   const list = myDamaged(), keep = list.filter(d => d.st === '보관중'), done = list.filter(d => d.st === '반송완료');
-  return card(`파손 반품 (반송 예정 ${keep.length}건 · 반송됨 ${done.length}건)`, `<p class="help">파손된 반품 상품은 다시 팔지 않습니다. 회사 물류센터에 보관했다가 <b>판매자별로 모아서 반송</b>합니다. 파손 반품 금액은 정산에서 빠지고 구매자에게 환불됩니다. 파손 비용(상품 대금·반송 배송비) 부담은 <b>확인 필요</b>(판매자 약관 제6조④).</p>`
-    + table([['접수번호', r => r.id], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['정산 제외액', r => won(damagedAmt(r)), 'r'], ['파손 내용', r => esc(r.reason)], ['보관 시작', r => r.date],
+  return card(`파손 반품 (반송 예정 ${keep.length}건 · 반송됨 ${done.length}건)`, `<p class="help">파손된 반품 상품은 다시 팔지 않습니다. 회사 물류센터에 보관했다가 <b>판매자별로 모아서 반송</b>합니다. 파손 반품 금액은 정산에서 빠지고 구매자에게 환불됩니다. 비용은 <b>판매자 부담</b>이 원칙입니다(배송 중 파손은 택배사에 청구, 회사가 사진·보관 기록 제공). 보관은 <b>${DMG_KEEP_DAYS}일</b>까지 무료, 반송은 <b>착불</b>이며 기간 안에 받지 않으면 폐기합니다(판매자 약관 제6조④).</p>`
+    + table([['접수번호', r => r.id], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['정산 제외액', r => won(damagedAmt(r)), 'r'], ['파손 내용', r => esc(r.reason)], ['원인', r => esc(r.cause || '-')], ['비용 부담', r => esc(dmgBearer(r))], ['보관 시작', r => r.date], ['보관 만료', r => r.st === '보관중' ? dmgExpire(r) : '-'],
       ['상태', r => badge(r.st) + (r.st === '보관중' ? '<div class="help">반송 예정</div>' : `<div class="help" style="white-space:normal;min-width:120px">${r.returnedAt} 반송${r.returnTrack ? ' · ' + esc(r.returnTrack) : ''}</div>`)]], list, '파손 반품이 없습니다'));
 }
 const isOverdue = o => WAIT_SHIP.includes(o.st) && today() > shipDue(o);
@@ -506,22 +506,28 @@ function crApprove(no){
       <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:inherit;margin:4px 0"><input type="radio" name="cond" value="정상" style="width:auto"> 정상 — 다시 팔 수 있음 (재고 복원)</label>
       <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:inherit;margin:4px 0"><input type="radio" name="cond" value="파손" style="width:auto"> 파손 — 판매 금지 (재고에 넣지 않음, 보관 후 판매자에게 반송)</label>
       <div class="ferr" id="e_cond"></div></div>
-      <div class="field" id="f_dmg" style="display:none"><label>파손 내용 <i>*</i></label><input id="dmg_r" maxlength="100" value="${esc(o.req.reason)}"><div class="ferr" id="e_dmg"></div></div>
+      <div id="f_dmg" style="display:none">
+        <div class="field"><label>파손 원인 <i>*</i></label><select id="dmg_c"><option value="">고르세요</option>${DMG_CAUSES.map(c => `<option>${c}</option>`).join('')}</select><div class="ferr" id="e_dmgc"></div>
+          <div class="help">구매자가 망가뜨린 경우(구매자 과실)는 승인하지 말고 [거절]을 눌러 사유를 적어 주세요.</div></div>
+        <div class="field"><label>파손 내용 <i>*</i></label><input id="dmg_r" maxlength="100" value="${esc(o.req.reason)}"><div class="ferr" id="e_dmg"></div></div>
+      </div>
       <div class="notice-box" id="cr_note">상품 상태를 고르세요. 어느 쪽이든 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).</div>`
     : `<div class="notice-box">승인하면 ${restock} 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).</div>`}`, bg => {
-    let cond = '정상', reason = '';
+    let cond = '정상', reason = '', cause = '';
     if (isRet) {
       cond = (bg.querySelector('[name=cond]:checked') || {}).value;
       bg.querySelector('#e_cond').textContent = cond ? '' : '상품 상태를 골라 주세요';
       if (!cond) return false;
       reason = bg.querySelector('#dmg_r').value.trim();
       bg.querySelector('#e_dmg').textContent = cond === '파손' && reason.length < 2 ? '파손 내용을 적어 주세요' : '';
-      if (cond === '파손' && reason.length < 2) return false;
+      cause = bg.querySelector('#dmg_c').value;
+      bg.querySelector('#e_dmgc').textContent = cond === '파손' && !cause ? '파손 원인을 골라 주세요' : '';
+      if (cond === '파손' && (reason.length < 2 || !cause)) return false;
     }
     if (cond === '파손') {
       DB.damagedReturns = DB.damagedReturns || [];
       let n = Math.max(0, ...DB.damagedReturns.map(d => +String(d.id).slice(3) || 0));
-      mine.forEach(([p, q]) => DB.damagedReturns.unshift({id:'DR-' + String(++n).padStart(4, '0'), orderNo:o.no, productNo:p, seller:productBy(p).seller, qty:q, reason, date:today(), st:'보관중'}));
+      mine.forEach(([p, q]) => DB.damagedReturns.unshift({id:'DR-' + String(++n).padStart(4, '0'), orderNo:o.no, productNo:p, seller:productBy(p).seller, qty:q, reason, cause, date:today(), st:'보관중'}));
     } else mine.forEach(([p, q]) => { const x = productBy(p); x.stock += q; if (x.status === '품절' && x.stock > 0) x.status = '판매중'; });
     o.st = o.req.type === '취소' ? '취소완료' : '반품완료'; o.req.done = {result:'승인', at:today(), ...(isRet ? {cond} : {})};
     save(); toast(cond === '파손' ? '반품을 승인했습니다. 파손 상품은 재고에 넣지 않고 보관 후 반송합니다' : `${o.req.type}를 승인했습니다. 재고를 복원했습니다`); rerender();
@@ -529,7 +535,7 @@ function crApprove(no){
   if (isRet) bg.querySelectorAll('[name=cond]').forEach(r => r.onchange = () => {
     const dmg = r.value === '파손';
     bg.querySelector('#f_dmg').style.display = dmg ? '' : 'none'; bg.querySelector('#e_cond').textContent = '';
-    bg.querySelector('#cr_note').innerHTML = dmg ? `파손 상품은 <b>재고에 넣지 않습니다</b>(판매 금지). 회사가 보관했다가 판매자별로 모아서 반송합니다. 구매자에게 ${won(mySales(o))}이 환불되고 이 금액은 정산에서 빠집니다.` : `승인하면 ${restock} 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).`;
+    bg.querySelector('#cr_note').innerHTML = dmg ? `파손 상품은 <b>재고에 넣지 않습니다</b>(판매 금지). 회사가 최대 ${DMG_KEEP_DAYS}일 보관했다가 판매자별로 모아서 <b>착불로 반송</b>합니다. 구매자에게 ${won(mySales(o))}이 환불되고 이 금액은 정산에서 빠집니다(판매자 부담). 배송 중 파손이면 택배사에 배상을 청구하세요. 회사가 사진·보관 기록을 드립니다.` : `승인하면 ${restock} 구매자에게 ${won(mySales(o))}이 환불됩니다(시안).`;
   });
 }
 function crReject(no){
@@ -581,7 +587,7 @@ const SELLER_APP = ({
     }],
     ['주문 · 정산', {
       orders: ['주문 · 배송 관리', ordersView],
-      settle: ['정산 내역', () => { const dm = myDamaged(); return (dm.length ? `<div class="notice-box">파손 반품 ${dm.length}건(${won(dm.reduce((a, d) => a + damagedAmt(d), 0))})은 <b>정산에서 빠지고 구매자에게 환불</b>되었습니다. 상품은 회사가 보관 후 모아서 반송합니다(<a href="#orders" style="color:var(--pri)">주문 · 배송 관리 › 파손 반품</a>). 파손 비용 부담 주체는 확인 필요.</div>` : '') + card('정산 내역 (판매 수수료 12%, 월 2회)', table([['정산 기간', r => r.period], ['판매액', r => won(r.gross), 'r'], ['수수료', r => won(r.gross * r.rate / 100), 'r'], ['정산액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]],
+      settle: ['정산 내역', () => { const dm = myDamaged(); return (dm.length ? `<div class="notice-box">파손 반품 ${dm.length}건(${won(dm.reduce((a, d) => a + damagedAmt(d), 0))})은 <b>정산에서 빠지고 구매자에게 환불</b>되었습니다. 상품은 회사가 ${DMG_KEEP_DAYS}일까지 보관 후 모아서 착불로 반송합니다(<a href="#orders" style="color:var(--pri)">주문 · 배송 관리 › 파손 반품</a>). 배송 중 파손은 택배사에 배상을 청구하세요.</div>` : '') + card('정산 내역 (판매 수수료 12%, 월 2회)', table([['정산 기간', r => r.period], ['판매액', r => won(r.gross), 'r'], ['수수료', r => won(r.gross * r.rate / 100), 'r'], ['정산액', r => `<b>${won(r.gross * (100 - r.rate) / 100)}</b>`, 'r'], ['상태', r => badge(r.st)]],
         DB.settlements.filter(s => s.seller === DB.currentSeller))); }],
     }],
     ['고객 · 설정', {
@@ -603,7 +609,7 @@ const SICON = {dash:'layout-dashboard',products:'package',add:'square-plus',bulk
 SELLER_APP.menus.push(['기타', {
   menu: ['전체 메뉴', () => SELLER_APP.menus.filter(([g]) => g !== str('계정') && g !== '계정').map(([g, m]) => card(g, `<div class="mgrid">${Object.entries(m).map(([k, [t]]) => `<a href="#${k}" class="mg"><span class="mgi" data-k="${k}"></span><b>${esc(t)}</b></a>`).join('')}</div>`)).join('')
     + `<p class="help">휴대폰에서는 주문 확인·송장 입력 위주로 쓰고, 상품 일괄 등록은 PC를 권장합니다.</p>`],
-  lang: ['언어 변환', () => card(str('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangS('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangS('en')"> English</label></div><p class="help">시안에서는 메뉴·제목·하단 탭만 바뀝니다. 오피스·관리자와 같은 설정을 씁니다.</p>`)],
+  lang: ['언어 변환', () => card(str('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangS('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangS('en')"> English</label></div><p class="help">번역 범위(2026-12-05 결정): <b>메뉴·버튼·안내 문구</b>만 영어로 바꿉니다. 상품 설명·약관·공지는 한국어로 두며, 약관은 <b>한국어본이 우선</b>합니다(약관 제21조). 시안은 메뉴·제목·하단 탭만 바뀝니다.</p>`)],
   logout: ['로그아웃', () => { setTimeout(() => location.href = 'index.html', 500); return card(str('로그아웃'), '<p>로그아웃했습니다. 처음 화면으로 이동합니다…</p>'); }],
 }]);
 function setLangS(l){ DB.lang = l; save(); location.reload(); }

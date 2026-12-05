@@ -450,12 +450,17 @@ CREATE TABLE damaged_return_lots (
   seller_id BIGINT NOT NULL REFERENCES sellers(id),
   product_id BIGINT NOT NULL REFERENCES products(id),
   qty INT NOT NULL CHECK (qty > 0),
-  status VARCHAR(10) NOT NULL DEFAULT 'STORED' CHECK (status IN ('STORED','RETURNED')),   -- 보관중 / 반송완료
+  damage_cause VARCHAR(12) NOT NULL CHECK (damage_cause IN ('IN_TRANSIT','PACKAGING')),  -- 배송 중 파손 / 포장 불량 (구매자 과실은 반품 거절이라 여기 오지 않음)
+  cost_bearer VARCHAR(8) NOT NULL CHECK (cost_bearer IN ('SELLER','COMPANY')),           -- 원칙 판매자, 직매입 상품은 회사 (2026-12-05 결정, 판매자 약관 제6조④)
+  stored_until DATE NOT NULL,                 -- 무료 보관 만료일 = 입고일 + 30일. 지나면 7일 전 통지 후 폐기·처분
+  status VARCHAR(10) NOT NULL DEFAULT 'STORED' CHECK (status IN ('STORED','RETURNED','DISPOSED')),   -- 보관중 / 반송완료(착불) / 폐기·처분
+  disposed_at TIMESTAMPTZ, dispose_note TEXT,
   batch_no VARCHAR(30),                       -- 같은 판매자에게 한 번에 보낸 묶음 번호
   return_courier VARCHAR(20), return_tracking_no VARCHAR(40),
   returned_by BIGINT REFERENCES users(id), returned_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CHECK (status <> 'RETURNED' OR returned_at IS NOT NULL)
+  CHECK (status <> 'RETURNED' OR returned_at IS NOT NULL),
+  CHECK (status <> 'DISPOSED' OR disposed_at IS NOT NULL)
 );
 CREATE INDEX damaged_return_lots_seller_idx ON damaged_return_lots (tenant_id, seller_id, status);
 

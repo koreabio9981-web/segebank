@@ -316,7 +316,7 @@ function dmgReturn(sellerId){
   dialog(`모아서 반송 · ${sellerName(sellerId)}`, `<p><b>${sellerName(sellerId)}</b>에 보관 중인 파손 반품 <b>${items.length}건 (${qty}개)</b>을 한 번에 반송할까요? 반송 후에는 [반송완료]로 바뀌고 판매자센터에도 표시됩니다.</p>
     <div class="help" style="margin-bottom:8px">${items.map(d => `${d.id} · ${esc(productBy(d.productNo)?.name || d.productNo)} ×${d.qty}`).join('<br>')}</div>
     <div class="field"><label>택배사 · 송장번호 (선택)</label><input name="t" maxlength="60" placeholder="예: CJ대한통운 601234567890"></div>
-    <p class="help">반송 배송비 부담 주체는 확인 필요(판매자 약관 제6조④).</p>`, bg => {
+    <p class="help">반송 택배비는 <b>판매자 부담(착불)</b>입니다. 직매입 상품은 회사 물류로 처리합니다(판매자 약관 제6조④).</p>`, bg => {
     const t = bg.val('t');
     if (t && !/\d{8,}/.test(t.replace(/[-\s]/g, ''))) return bg.err('송장번호는 숫자 8자리 이상으로 적어 주세요 (비워 두어도 됩니다)');
     const at = today(), batch = 'RB-' + at.replace(/-/g, '') + '-' + sellerId;
@@ -327,13 +327,13 @@ function dmgReturn(sellerId){
 function damagedView(){
   const all = dmgList(), keep = all.filter(d => d.st === '보관중'), done = all.filter(d => d.st === '반송완료');
   const sellers = [...new Set(keep.map(d => d.seller))];
-  return kpis([['보관 중', keep.length + '건 · ' + keep.reduce((a, d) => a + d.qty, 0) + '개'], ['반송 대기 판매자', sellers.length + '곳'], ['정산 제외 금액(보관 중)', won(keep.reduce((a, d) => a + dmgAmt(d), 0))], ['반송 완료', done.length + '건']])
-    + `<div class="notice-box">파손된 반품 상품은 <b>다시 팔지 않습니다</b>(재고에 넣지 않음). 물류센터에 보관했다가 <b>판매자별로 모아서 반송</b>합니다. 파손 반품 금액은 판매자 정산에서 빠지고 구매자에게 환불됩니다. 파손 비용(상품 대금·반송비) 부담 주체는 <b>확인 필요</b>.</div>`
+  return kpis([['보관 중', keep.length + '건 · ' + keep.reduce((a, d) => a + d.qty, 0) + '개'], ['반송 대기 판매자', sellers.length + '곳'], ['7일 안에 보관 만료', keep.filter(d => dmgDaysLeft(d) <= 7).length + '건'], ['정산 제외 금액(보관 중)', won(keep.reduce((a, d) => a + dmgAmt(d), 0))], ['반송 완료', done.length + '건']])
+    + `<div class="notice-box">파손된 반품 상품은 <b>다시 팔지 않습니다</b>(재고에 넣지 않음). 물류센터에 보관했다가 <b>판매자별로 모아서 반송</b>합니다. 파손 반품 금액은 판매자 정산에서 빠지고 구매자에게 환불됩니다.<br><b>비용 부담</b>: 원칙 판매자 · 배송 중 파손은 판매자가 택배사에 청구(회사는 사진·보관 기록 제공) · 직매입 상품은 회사 · 구매자 과실은 반품 거절. <b>보관 ${DMG_KEEP_DAYS}일 무료</b>, 반송은 착불, 기간 안에 받지 않으면 폐기·처분(판매자 약관 제6조④).</div>`
     + (sellers.length ? sellers.map(id => { const it = keep.filter(d => d.seller === id);
-        return card(`${sellerName(id)} · 보관 ${it.length}건 (${it.reduce((a, d) => a + d.qty, 0)}개)`, table([['접수번호', r => r.id], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['금액', r => won(dmgAmt(r)), 'r'], ['파손 내용', r => esc(r.reason)], ['보관 시작', r => r.date], ['상태', r => badge(r.st)]], it)
+        return card(`${sellerName(id)} · 보관 ${it.length}건 (${it.reduce((a, d) => a + d.qty, 0)}개)`, table([['접수번호', r => r.id], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['금액', r => won(dmgAmt(r)), 'r'], ['파손 내용', r => esc(r.reason)], ['원인', r => esc(r.cause || '-')], ['비용 부담', r => esc(dmgBearer(r))], ['보관 시작', r => r.date], ['보관 만료', r => { const n = dmgDaysLeft(r); return dmgExpire(r) + `<div class="help" style="color:${n <= 7 ? 'var(--bad, #ef4444)' : 'inherit'}">${n < 0 ? '만료 · 폐기 대상' : n + '일 남음'}</div>`; }], ['상태', r => badge(r.st)]], it)
           + `<div class="bar" style="margin-top:10px"><button onclick="dmgReturn('${id}')">모아서 판매자에게 반송</button></div>`); }).join('')
       : card('보관 중인 파손 반품', '<div class="empty">보관 중인 파손 반품이 없습니다</div>'))
-    + card('반송 이력', table([['접수번호', r => r.id], ['판매자', r => sellerName(r.seller)], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['보관 시작', r => r.date], ['반송일', r => r.returnedAt || '-'], ['송장', r => esc(r.returnTrack) || '-'], ['상태', r => badge(r.st)]], done, '반송 이력이 없습니다'));
+    + card('반송 이력', table([['접수번호', r => r.id], ['판매자', r => sellerName(r.seller)], ['주문번호', r => r.orderNo], ['상품', r => esc(productBy(r.productNo)?.name || r.productNo)], ['수량', r => r.qty, 'r'], ['원인', r => esc(r.cause || '-')], ['비용 부담', r => esc(dmgBearer(r))], ['보관 시작', r => r.date], ['반송일', r => r.returnedAt || '-'], ['송장', r => esc(r.returnTrack) || '-'], ['상태', r => badge(r.st)]], done, '반송 이력이 없습니다'));
 }
 
 /* ===== 운영 설정: 공휴일 목록 (발송 기한 계산용, 매년 관리자 확인 필요) ===== */
@@ -411,7 +411,7 @@ function regroupAdmin(cfg){
     + `<p class="help">관리자 메뉴는 회원 오피스와 같은 흐름(매출 → 쇼핑몰 → 출금 → 수당 → 계보도 → 회원)으로 정리했습니다. 휴대폰에서는 조회 위주로 쓰고, 승인·확정 같은 중요한 처리는 PC를 권장합니다.</p>`;
   G.push(['기타', {
     menu: [atr('전체 메뉴'), all],
-    lang: [atr('언어 변환'), () => card(atr('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangA('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangA('en')"> English</label></div><p class="help">시안에서는 메뉴·제목·하단 탭만 바뀝니다. 회원 오피스와 같은 설정을 씁니다.</p>`)],
+    lang: [atr('언어 변환'), () => card(atr('언어 변환'), `<div class="bar"><label><input type="radio" name="lg" ${DB.lang === 'ko' ? 'checked' : ''} onchange="setLangA('ko')"> 한국어</label><label><input type="radio" name="lg" ${DB.lang === 'en' ? 'checked' : ''} onchange="setLangA('en')"> English</label></div><p class="help">번역 범위(2026-12-05 결정): <b>메뉴·버튼·안내 문구</b>만 영어로 바꿉니다. 상품 설명·약관·공지는 한국어로 두며, 약관은 <b>한국어본이 우선</b>합니다(약관 제21조). 시안은 메뉴·제목·하단 탭만 바뀝니다.</p>`)],
     logout: [atr('로그아웃'), () => { setTimeout(() => location.href = 'index.html', 500); return card(atr('로그아웃'), '<p>관리자 로그아웃했습니다. 처음 화면으로 이동합니다…</p>'); }],
   }]);
   cfg.menus = G.map(([g, m]) => [atr(g), m]);
