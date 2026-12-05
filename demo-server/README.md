@@ -8,7 +8,7 @@
 ## 실행 (Docker)
 ```bash
 cd demo-server
-cp .env.example .env        # 비밀번호 바꾸기 (외부 공개 시 DEMO_PASSWORD 꼭 설정)
+cp .env.example .env        # 비밀번호 바꾸기 (또는 start-windows.bat / start-mac-linux.sh 실행) (외부 공개 시 DEMO_PASSWORD 꼭 설정)
 docker compose up -d --build
 # → http://localhost:8080   (서버라면 http://서버주소:8080)
 ```
