@@ -1,0 +1,17 @@
+{
+  "name": "segebank-training",
+  "version": "0.1.0",
+  "private": true,
+  "description": "소개뱅크 법정의무교육 관리 (교육 일정, 수료 기록, 담당 관리자 재지정)",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  }
+}
