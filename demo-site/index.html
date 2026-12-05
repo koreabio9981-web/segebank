@@ -5,39 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>소개뱅크 데모</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
 /* VOICE everyday product demo for the owner, partners and designers
    IDEA the device stand at a product launch: a laptop and a phone running the real service
    PICTURE laptop showing the mall and admin, phone showing the personal shop, drawn in SVG
-   COLOUR white ground, ink #0f1730, brand blue #007aff as the big band, orange #ff7a1a accent
-   TYPE Noto Sans KR 900 for titles, 400/500 for text
+   COLOUR warm cream ground #f7f4ee, ink #26231f, deep green #2f5d50 as the band, terracotta #c8643b accent (same as theme-warm.css)
+   TYPE Noto Sans KR 800 for titles, 400/500 for text; no gradients, glass or glow
    LAYOUT laptop: band with title left + devices right, role grid below; phone: title, devices, roles in one column */
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000000);--ink:light-dark(#000000,#ffffff);--sub:light-dark(#6e6e73,#98989d);--line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.6));--card:light-dark(#ffffff,#1c1c1e);--pri:#007aff;--pri2:light-dark(#e8eefc,#1c2a4f);--acc:#ff9500;--band:light-dark(#007aff,#0a4fb8)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#171512);--ink:light-dark(#26231f,#f2eee6);--sub:light-dark(#6f685e,#a9a196);--line:light-dark(#e6e0d5,#34302a);--card:light-dark(#ffffff,#211e1a);--pri:light-dark(#2f5d50,#7fb3a2);--pri2:light-dark(#e6efeb,#1f2f2a);--acc:#c8643b;--band:light-dark(#2f5d50,#1f3d35)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
 .in{max-width:1240px;margin:0 auto}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .hero{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:40px}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
-.logo{font-weight:900;font-size:20px;letter-spacing:-.02em}.logo span{color:#ffd2ad}
-h1{font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 14px;font-weight:900}
-.hero p{margin:0 0 22px;color:#dfe7ff;max-width:34em}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.02em}.logo span{color:#f0c9a8}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.08;letter-spacing:-.03em;margin:18px 0 14px;font-weight:800}
+.hero p{margin:0 0 22px;color:#d9e6e0;max-width:34em}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
-.btn.w{background:#fff;color:var(--pri)}.btn.o{background:var(--acc);color:#fff}.btn.g{background:rgba(255,255,255,.14);color:#fff}
-.btn:focus-visible{outline:3px solid #ffd2ad;outline-offset:2px}
-.note{font-size:13px;color:#c7d4ff;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.btn.w{background:#fff;color:#2f5d50}.btn.o{background:var(--acc);color:#fff}.btn.g{background:rgba(255,255,255,.14);color:#fff}
+.btn:focus-visible{outline:3px solid #f0c9a8;outline-offset:2px}
+.note{font-size:13px;color:#b9d0c6;margin-top:14px}
 .fig{position:relative;aspect-ratio:16/10.5;width:100%}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 section{padding-block:clamp(32px,4vw,56px)}
 h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.2}
 .lead{color:var(--sub);margin:0 0 22px}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.role{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid transparent;border-radius:16px;padding:18px;text-decoration:none;transition:border-color .15s,transform .15s}
-.role:hover{border-color:var(--pri);transform:translateY(-2px)}
+.role{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;transition:border-color .15s}
+.role:hover{border-color:var(--sub)}
 .role .who{font-size:13px;color:var(--sub)}
 .role b{font-size:18px;letter-spacing:-.01em}
 .role ul{margin:0;padding-left:18px;font-size:14px;color:var(--sub)}
@@ -45,7 +45,7 @@ h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:700;width:max-content}
 .tag.m{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
 .flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.flow{border-top:4px solid var(--pri);background:var(--card);border-radius:0 0 14px 14px;padding:18px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flow{border-top:4px solid var(--pri);background:var(--card);border-radius:0 0 12px 12px;padding:18px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .flow b{display:block;font-size:17px;margin-bottom:8px}
 .flow ol{margin:0;padding-left:20px;font-size:15px}
 .flow li{margin-bottom:6px}
@@ -59,25 +59,20 @@ h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .up{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
 .up select,.up input[type=file]{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .state{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--pri2);color:var(--pri)}
-.state.off{background:color-mix(in srgb,var(--acc) 14%,transparent);color:#b4530a}
+.state.off{background:color-mix(in srgb,var(--acc) 14%,transparent);color:#9a4724}
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .ph{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ph img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#eef0f4}
+.ph img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#efeae0}
 .ph div{padding:8px 10px;font-size:14px}.ph small{display:block;color:var(--sub);font-size:13px}
 .empty{color:var(--sub);font-size:15px;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:12px}
 @media(max-width:860px){.share{grid-template-columns:minmax(0,1fr)}}
 .sgi{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
-.rico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2f6bff,#7c4dff);color:#fff;box-shadow:0 8px 18px -8px rgba(47,107,255,.7)}
+.rico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--pri2);color:var(--pri)}
 .rico .sgi{width:24px;height:24px}
-.role{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:20px!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px -12px rgba(47,107,255,.25)}
-.role:hover{box-shadow:0 2px 4px rgba(16,24,40,.06),0 20px 40px -14px rgba(47,107,255,.4)}
-.flow{border-radius:20px;border-top-width:4px}
-.hero{background:radial-gradient(900px 500px at 85% 20%,rgba(124,77,255,.55),transparent 60%),linear-gradient(135deg,#1f5bff,#5b3dff)}
 footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-block:22px}
 @media(max-width:980px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.flows{grid-template-columns:minmax(0,1fr)}.tips{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.roles{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 auto;justify-content:center}}
-@media(prefers-reduced-motion:reduce){.role{transition:none}}
 </style>
 </head>
 <body>
@@ -94,29 +89,29 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
     </div>
     <div class="fig" aria-label="노트북에는 소개뱅크 몰, 휴대폰에는 회원 개인몰이 켜진 그림">
       <svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" role="img">
-        <defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f4fb"/></linearGradient></defs>
-        <ellipse cx="300" cy="398" rx="290" ry="14" fill="#0b1f5c" opacity=".35"/>
-        <rect x="40" y="28" width="470" height="300" rx="16" fill="#0f1730"/>
+        <defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f4ee"/></linearGradient></defs>
+        <ellipse cx="300" cy="398" rx="290" ry="14" fill="#1f3d35" opacity=".35"/>
+        <rect x="40" y="28" width="470" height="300" rx="16" fill="#26231f"/>
         <rect x="54" y="42" width="442" height="272" rx="6" fill="url(#scr)"/>
-        <rect x="54" y="42" width="442" height="34" fill="#007aff"/>
-        <text x="68" y="64" fill="#fff" font-size="14" font-weight="900">소개뱅크 <tspan fill="#ffd2ad">몰</tspan></text>
-        <rect x="160" y="51" width="200" height="16" rx="4" fill="#fff"/><rect x="342" y="51" width="18" height="16" rx="3" fill="#ff7a1a"/>
-        <rect x="68" y="88" width="414" height="52" rx="8" fill="#3395ff"/>
+        <rect x="54" y="42" width="442" height="34" fill="#2f5d50"/>
+        <text x="68" y="64" fill="#fff" font-size="14" font-weight="900">소개뱅크 <tspan fill="#f0c9a8">몰</tspan></text>
+        <rect x="160" y="51" width="200" height="16" rx="4" fill="#fff"/><rect x="342" y="51" width="18" height="16" rx="3" fill="#c8643b"/>
+        <rect x="68" y="88" width="414" height="52" rx="8" fill="#2f5d50"/>
         <text x="82" y="112" fill="#fff" font-size="13" font-weight="700">소개로 함께 크는 쇼핑</text>
-        <text x="82" y="129" fill="#dfe7ff" font-size="10">회원 구매는 PV로 쌓입니다</text>
+        <text x="82" y="129" fill="#d9e6e0" font-size="10">회원 구매는 PV로 쌓입니다</text>
         <g id="cards"></g>
-        <path d="M10 330 H540 L520 352 H30 Z" fill="#1b2540"/><rect x="240" y="330" width="70" height="6" rx="3" fill="#0f1730"/>
+        <path d="M10 330 H540 L520 352 H30 Z" fill="#3a352e"/><rect x="240" y="330" width="70" height="6" rx="3" fill="#26231f"/>
         <g transform="translate(470 96)">
-          <rect width="150" height="296" rx="24" fill="#0f1730"/>
+          <rect width="150" height="296" rx="24" fill="#26231f"/>
           <rect x="8" y="10" width="134" height="276" rx="17" fill="#fff"/>
-          <rect x="8" y="10" width="134" height="58" rx="17" fill="#007aff"/><rect x="8" y="40" width="134" height="28" fill="#007aff"/>
-          <text x="18" y="38" fill="#cdd9ff" font-size="8">kim01.sogaebank.com</text>
+          <rect x="8" y="10" width="134" height="58" rx="17" fill="#2f5d50"/><rect x="8" y="40" width="134" height="28" fill="#2f5d50"/>
+          <text x="18" y="38" fill="#c9dbd3" font-size="8">kim01.sogaebank.com</text>
           <text x="18" y="56" fill="#fff" font-size="11" font-weight="700">김민수의 장바구니</text>
-          <rect x="16" y="78" width="118" height="30" rx="8" fill="#e8eefc"/><circle cx="31" cy="93" r="9" fill="#fff"/>
-          <rect x="46" y="88" width="70" height="5" rx="2" fill="#9fb4ea"/><rect x="46" y="97" width="50" height="4" rx="2" fill="#c3d0f2"/>
+          <rect x="16" y="78" width="118" height="30" rx="8" fill="#e6efeb"/><circle cx="31" cy="93" r="9" fill="#fff"/>
+          <rect x="46" y="88" width="70" height="5" rx="2" fill="#9dbcb0"/><rect x="46" y="97" width="50" height="4" rx="2" fill="#c9dbd3"/>
           <g id="pcards"></g>
-          <rect x="8" y="254" width="134" height="32" fill="#fff"/><rect x="8" y="253" width="134" height="1" fill="#e3e7f0"/>
-          <g fill="#9aa3b5"><circle cx="30" cy="268" r="4"/><circle cx="55" cy="268" r="4"/><circle cx="75" cy="268" r="5" fill="#007aff"/><circle cx="96" cy="268" r="4"/><circle cx="120" cy="268" r="4"/></g>
+          <rect x="8" y="254" width="134" height="32" fill="#fff"/><rect x="8" y="253" width="134" height="1" fill="#e6e0d5"/>
+          <g fill="#a9a196"><circle cx="30" cy="268" r="4"/><circle cx="55" cy="268" r="4"/><circle cx="75" cy="268" r="5" fill="#2f5d50"/><circle cx="96" cy="268" r="4"/><circle cx="120" cy="268" r="4"/></g>
         </g>
       </svg>
     </div>
@@ -159,9 +154,9 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
       <div class="flows">
         <div class="flow"><b>① 주문부터 배송까지</b><ol><li><a href="mall.html">몰</a>에서 상품을 장바구니에 담고 결제</li><li>결제 화면에서 포인트 사용 순서 확인 (수당 포인트 10,000원 → 10,341P)</li><li><a href="seller.html#orders">판매자센터 › 주문</a>에서 발주 확인 → 송장 입력</li><li><a href="mall.html#mypage">마이페이지</a>에서 구매 확정</li></ol></div>
         <div class="flow" style="border-top-color:var(--acc)"><b>② 판매자 입점 승인</b><ol><li><a href="seller.html">판매자센터</a> 왼쪽 위에서 "데모: 신규 사용자" 선택 → 입점 신청</li><li><a href="admin.html#sellerApprove">관리자 › 입점 승인</a>에서 승인</li><li>판매자센터로 돌아가 상품 일괄 등록 → "예시 파일로 해 보기"</li></ol></div>
-        <div class="flow" style="border-top-color:#1a8f5a"><b>③ 수당 출금 (2인 승인)</b><ol><li><a href="office.html#wallet">오피스 › 포인트 지갑</a>에서 출금 신청 (인증번호 아무 6자리)</li><li><a href="admin.html#withdraw">관리자 › 출금 승인</a>에서 김운영으로 1차 승인</li><li>왼쪽 위에서 박정산으로 바꿔 2차 승인</li></ol></div>
-        <div class="flow" style="border-top-color:#7c4dff"><b>④ 개인몰 손님 → 간편 가입</b><ol><li><a href="myshop.html">내 쇼핑몰</a> 손님 화면에서 "간편 가입" 누르기</li><li><a href="account.html#simple">간편 소비자 가입</a>: 휴대폰 인증 → 가입 완료 (추천인은 몰 주인으로 고정)</li><li><a href="admin.html#binary">관리자 › 후원 계보도</a>에서 회원을 골라 좌·우 실적 보기</li></ol></div>
-        <div class="flow" style="border-top-color:#f59e0b"><b>⑤ 파손 반품 처리</b><ol><li><a href="mall.html#mypage">마이페이지</a>에서 상품 반품 요청</li><li><a href="seller.html#orders">판매자센터 › 주문</a>에서 반품 승인 → 상태 "파손" 선택</li><li><a href="admin.html#damaged">관리자 › 파손 반품</a>에서 모아서 판매자에게 반송</li></ol></div>
+        <div class="flow" style="border-top-color:#5f7f4e"><b>③ 수당 출금 (2인 승인)</b><ol><li><a href="office.html#wallet">오피스 › 포인트 지갑</a>에서 출금 신청 (인증번호 아무 6자리)</li><li><a href="admin.html#withdraw">관리자 › 출금 승인</a>에서 김운영으로 1차 승인</li><li>왼쪽 위에서 박정산으로 바꿔 2차 승인</li></ol></div>
+        <div class="flow" style="border-top-color:#8a6a4f"><b>④ 개인몰 손님 → 간편 가입</b><ol><li><a href="myshop.html">내 쇼핑몰</a> 손님 화면에서 "간편 가입" 누르기</li><li><a href="account.html#simple">간편 소비자 가입</a>: 휴대폰 인증 → 가입 완료 (추천인은 몰 주인으로 고정)</li><li><a href="admin.html#binary">관리자 › 후원 계보도</a>에서 회원을 골라 좌·우 실적 보기</li></ol></div>
+        <div class="flow" style="border-top-color:#b58a2e"><b>⑤ 파손 반품 처리</b><ol><li><a href="mall.html#mypage">마이페이지</a>에서 상품 반품 요청</li><li><a href="seller.html#orders">판매자센터 › 주문</a>에서 반품 승인 → 상태 "파손" 선택</li><li><a href="admin.html#damaged">관리자 › 파손 반품</a>에서 모아서 판매자에게 반송</li></ol></div>
       </div>
     </div>
   </section>
@@ -194,15 +189,15 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
   document.getElementById('roleGrid').innerHTML = ROLES.map(([who, name, href, icn, dev, list]) =>
     `<a class="role" href="${href}"><span class="rico" data-i="${icn}"></span><span class="who">${esc(who)}</span><b>${esc(name)}</b><span class="tag ${dev === '휴대폰' ? 'm' : ''}" style="${dev === '보류' ? 'background:rgba(142,142,147,.16);color:#636366' : ''}">${esc(dev)}</span><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul><span class="go">열기 →</span></a>`).join('');
 
-  const C = ['#d9534f', '#c0392b', '#8e5b3c', '#34495e', '#e0a800', '#2e86c1'];
+  const C = ['#b5523b', '#9c4632', '#8e5b3c', '#4a5a52', '#c49a3a', '#5f7f4e'];
   const L = ['유', '유', '국', '발', '꿀', '천'];
   document.getElementById('cards').innerHTML = C.map((c, i) => {
     const x = 68 + i * 70;
-    return `<rect x="${x}" y="152" width="60" height="60" rx="6" fill="${c}"/><text x="${x + 30}" y="189" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${L[i]}</text><rect x="${x}" y="220" width="52" height="5" rx="2" fill="#c9d0de"/><rect x="${x}" y="230" width="36" height="6" rx="2" fill="#0f1730"/>`;
-  }).join('') + `<rect x="68" y="252" width="414" height="48" rx="6" fill="#fff" stroke="#e3e7f0"/><rect x="80" y="264" width="120" height="6" rx="3" fill="#9aa3b5"/><rect x="80" y="278" width="200" height="6" rx="3" fill="#c9d0de"/><rect x="400" y="264" width="70" height="22" rx="5" fill="#007aff"/>`;
+    return `<rect x="${x}" y="152" width="60" height="60" rx="6" fill="${c}"/><text x="${x + 30}" y="189" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">${L[i]}</text><rect x="${x}" y="220" width="52" height="5" rx="2" fill="#d9d2c5"/><rect x="${x}" y="230" width="36" height="6" rx="2" fill="#26231f"/>`;
+  }).join('') + `<rect x="68" y="252" width="414" height="48" rx="6" fill="#fff" stroke="#e6e0d5"/><rect x="80" y="264" width="120" height="6" rx="3" fill="#a9a196"/><rect x="80" y="278" width="200" height="6" rx="3" fill="#d9d2c5"/><rect x="400" y="264" width="70" height="22" rx="5" fill="#c8643b"/>`;
   document.getElementById('pcards').innerHTML = [0, 1, 2, 3].map(i => {
     const x = 16 + (i % 2) * 62, y = 118 + Math.floor(i / 2) * 66;
-    return `<rect x="${x}" y="${y}" width="56" height="44" rx="6" fill="${C[i]}"/><rect x="${x}" y="${y + 49}" width="44" height="4" rx="2" fill="#c9d0de"/><rect x="${x}" y="${y + 56}" width="30" height="5" rx="2" fill="#0f1730"/>`;
+    return `<rect x="${x}" y="${y}" width="56" height="44" rx="6" fill="${C[i]}"/><rect x="${x}" y="${y + 49}" width="44" height="4" rx="2" fill="#d9d2c5"/><rect x="${x}" y="${y + 56}" width="30" height="5" rx="2" fill="#26231f"/>`;
   }).join('');
 
   window.addEventListener('DOMContentLoaded', () => { if (typeof SV !== 'undefined' && SV.on) document.getElementById('storeNote').innerHTML = `<b>공유 모드</b>입니다. 입력한 내용은 서버에 저장되어 같은 방(<b>${esc(SV.room)}</b>)에 접속한 모든 사람이 함께 봅니다. 팀별로 따로 쓰려면 주소 끝에 <code>?room=팀이름</code>을 붙이세요. 초기화도 방 전체에 적용됩니다.`; });
@@ -262,5 +257,6 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
   wall();
 }
 </script>
+
 </body>
 </html>
