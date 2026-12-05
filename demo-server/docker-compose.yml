@@ -1,0 +1,37 @@
+# 소개뱅크 공유 데모 (화면 + 서버 + DB)
+# 실행: 이 폴더에서  docker compose up -d --build   →  http://localhost:8080
+# 비밀번호를 걸려면 같은 폴더에 .env 파일을 만들고 DEMO_PASSWORD=원하는비밀번호 (아래 README 참고)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sogaebank_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-demo-local-only}
+    volumes:
+      - demo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d sogaebank_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ..
+      dockerfile: demo-server/Dockerfile
+    image: sogaebank-demo-server:2026-12-05
+    environment:
+      DATABASE_URL: postgres://demo:${DB_PASSWORD:-demo-local-only}@db:5432/sogaebank_demo
+      DEMO_USER: ${DEMO_USER:-demo}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    ports:
+      - "${PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  demo-db:

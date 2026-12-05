@@ -169,7 +169,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
   <section class="band">
     <div class="in tips">
       <div class="tip"><h2 style="font-size:22px">휴대폰에서 보기</h2><p>이 페이지 주소를 휴대폰으로 보내 열면 같은 데모가 휴대폰 화면으로 열립니다. <b>회원 가입·포인트</b>와 <b>내 쇼핑몰</b>은 휴대폰 기준으로 만들었고, 몰·오피스·판매자센터·관리자는 화면 폭에 맞춰 바뀝니다.</p>
-      <p>입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 다른 사람과 데이터가 섞이지 않습니다.</p></div>
+      <p id="storeNote">입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 다른 사람과 데이터가 섞이지 않습니다.</p></div>
       <div class="reset"><b>데모를 처음 상태로</b><p class="tip" style="margin:6px 0 12px">주문·승인·출금 기록을 지우고 예시 데이터로 되돌립니다.</p>
         <button class="btn" id="resetBtn" type="button">예시 데이터로 되돌리기</button><div class="msg" id="msg" role="status"></div></div>
     </div>
@@ -205,8 +205,14 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
     return `<rect x="${x}" y="${y}" width="56" height="44" rx="6" fill="${C[i]}"/><rect x="${x}" y="${y + 49}" width="44" height="4" rx="2" fill="#c9d0de"/><rect x="${x}" y="${y + 56}" width="30" height="5" rx="2" fill="#0f1730"/>`;
   }).join('');
 
+  window.addEventListener('DOMContentLoaded', () => { if (typeof SV !== 'undefined' && SV.on) document.getElementById('storeNote').innerHTML = `<b>공유 모드</b>입니다. 입력한 내용은 서버에 저장되어 같은 방(<b>${esc(SV.room)}</b>)에 접속한 모든 사람이 함께 봅니다. 팀별로 따로 쓰려면 주소 끝에 <code>?room=팀이름</code>을 붙이세요. 초기화도 방 전체에 적용됩니다.`; });
   document.getElementById('resetBtn').addEventListener('click', () => {
     const msg = document.getElementById('msg');
+    if (typeof SV !== 'undefined' && SV.on) {
+      if (!confirm(`방 "${SV.room}"의 데이터를 모두 지우고 예시 데이터로 되돌릴까요? 같은 방의 모든 사람에게 적용됩니다.`)) return;
+      fetch(`/api/reset?room=${SV.room}`, {method: 'POST'}).then(r => { msg.textContent = r.ok ? '예시 데이터로 되돌렸습니다.' : '초기화하지 못했습니다.'; }).catch(() => { msg.textContent = '서버에 연결하지 못했습니다.'; });
+      return;
+    }
     try {
       try { window.name = ''; } catch (e2) {}
       Object.keys(localStorage).filter(k => k.startsWith('segebank-mock')).forEach(k => localStorage.removeItem(k));

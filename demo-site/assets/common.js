@@ -107,11 +107,71 @@ const MODE = {DIRECT_BUY:'직매입', CONSIGN:'위탁 판매', MARKETPLACE:'중�
    실제 서비스에서는 서버 DB가 이 역할을 합니다. */
 const KEY = 'segebank-mock-v5';
 const WN = 'SGB5:';
+/* ===== 공유 모드 (공유 데모 서버로 열었을 때만) =====
+   demo-server 로 열면 데이터를 서버(PostgreSQL)에 저장해 접속한 모든 사람이 같은 데이터를 봅니다.
+   정적 파일(내 컴퓨터·nginx·claude.ai 데모)로 열면 /api 가 없으므로 지금처럼 이 브라우저에만 저장합니다. */
+const SV = (() => {
+  const sv = {on: false, room: 'main', version: 0, base: null, inflight: false, dirty: false, online: 0,
+    client: Math.random().toString(36).slice(2, 12).padEnd(8, '0')};
+  if (!/^https?:$/.test(location.protocol) || window.claude) return sv;
+  try {
+    const q = new URLSearchParams(location.search).get('room');
+    if (q && /^[a-z0-9-]{1,32}$/.test(q.toLowerCase())) { sv.room = q.toLowerCase(); try { localStorage.setItem('sgb-room', sv.room); } catch (e) {} }
+    else { try { const r = localStorage.getItem('sgb-room'); if (r && /^[a-z0-9-]{1,32}$/.test(r)) sv.room = r; } catch (e) {} }
+    const x = new XMLHttpRequest(); /* 첫 화면을 그리기 전에 데이터가 있어야 하므로 동기 요청 */
+    x.open('GET', `/api/state?room=${sv.room}&client=${sv.client}`, false); x.send();
+    if (x.status !== 200) return sv;
+    const r = JSON.parse(x.responseText);
+    if (!r || r.sgbServer !== true) return sv;
+    Object.assign(sv, {on: true, version: r.version, online: r.online, doc: r.doc});
+    sv.base = r.doc ? JSON.parse(JSON.stringify(r.doc)) : null;
+  } catch (e) { sv.on = false; }
+  return sv;
+})();
+
+const sgbCanon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, q) => (o[q] = x[q], o), {}) : x);
+/* 3-way 병합 (demo-server/merge.mjs 와 같은 코드. 한쪽을 고치면 다른 쪽도 고치세요) */
+function sgbMerge(base, mine, theirs) {
+  const S = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, q) => (o[q] = x[q], o), {}) : x); /* 칸 순서와 무관하게 비교 */
+  const eq = (a, b) => a === b || S(a) === S(b);
+  const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const merge = (b, m, t) => {
+    if (eq(m, b)) return t;
+    if (eq(t, b) || eq(m, t)) return m;
+    if (isObj(m) && isObj(t)) {
+      const bo = isObj(b) ? b : {}, out = {};
+      for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) {
+        const v = merge(bo[k], m[k], t[k]);
+        if (v !== undefined) out[k] = v;
+      }
+      return out;
+    }
+    if (Array.isArray(m) && Array.isArray(t)) {
+      const ba = Array.isArray(b) ? b : [];
+      const all = [...ba, ...m, ...t];
+      const key = ['id', 'no'].find(k => all.length && all.every(x => isObj(x) && x[k] != null));
+      if (key) {
+        const idx = a => new Map(a.map(x => [S(x[key]), x]));
+        const B = idx(ba), M = idx(m), T = idx(t);
+        const out = [];
+        for (const [k, tv] of T) if (!M.has(k) && !B.has(k)) out.push(tv);
+        for (const [k, mv] of M) out.push(B.has(k) || T.has(k) ? merge(B.get(k), mv, T.get(k)) : mv);
+        for (const [k, tv] of T) if (!M.has(k) && B.has(k) && !eq(tv, B.get(k))) out.push(tv);
+        return out.filter(v => v !== undefined);
+      }
+      const bs = new Set(ba.map(S)), ms = new Set(m.map(S));
+      return [...t.filter(x => !bs.has(S(x)) && !ms.has(S(x))), ...m];
+    }
+    return m;
+  };
+  return merge(base, mine, theirs);
+}
+
 const DB = (() => {
-  let data;
-  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
+  let data = SV.on ? SV.doc : null;
+  if (!SV.on) try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
   /* 브라우저 저장소가 막힌 화면(일부 미리보기·보안 설정)에서도 화면을 옮겨 다닐 때 데이터가 유지되도록 창 이름(window.name)에 함께 보관 */
-  if (!data) { try { if ((window.name || '').startsWith(WN)) data = JSON.parse(window.name.slice(WN.length)); } catch (e) { data = null; } }
+  if (!data && !SV.on) { try { if ((window.name || '').startsWith(WN)) data = JSON.parse(window.name.slice(WN.length)); } catch (e) { data = null; } }
   if (!data) data = JSON.parse(JSON.stringify(SEED));
   /* 후원(바이너리) 배치: 회원별 좌(L)·우(R) 자리. 오피스 바이너리 조직도와 같은 예시 (2026-12-04) */
   if (!data.binary) data.binary = JSON.parse(JSON.stringify(SEED.binary));
@@ -124,7 +184,71 @@ const DB = (() => {
   if (!Array.isArray(data.damagedReturns)) data.damagedReturns = JSON.parse(JSON.stringify(SEED.damagedReturns));
   return data;
 })();
+/* 서버에서 받은 데이터로 화면의 DB 를 바꿔 끼움 (DB 는 const 라서 내용만 교체) */
+function svReplace(doc){
+  Object.keys(DB).forEach(k => delete DB[k]);
+  Object.assign(DB, JSON.parse(JSON.stringify(doc)));
+}
+function svPush(){
+  if (SV.inflight) { SV.dirty = true; return; }
+  SV.inflight = true; SV.dirty = false;
+  const sent = JSON.parse(JSON.stringify(DB));
+  fetch(`/api/state?room=${SV.room}&client=${SV.client}`, {method: 'PUT', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({base: SV.version, doc: sent, who: (document.title || '').slice(0, 40)})})
+    .then(r => r.ok ? r.json() : r.json().then(j => Promise.reject(new Error(j.error || r.status))))
+    .then(r => {
+      const cur = JSON.parse(JSON.stringify(DB));
+      /* 보내는 동안 또 고쳤으면, 그 변경을 서버 결과 위에 다시 얹음 */
+      const next = SV.dirty ? sgbMerge(sent, cur, r.doc) : r.doc;
+      SV.version = r.version; SV.base = r.doc;
+      if (sgbCanon(next) !== sgbCanon(cur)) { svReplace(next); svNotify(r.conflict ? '다른 사람의 변경과 합쳤습니다' : ''); }
+    })
+    .catch(e => { if (typeof toast === 'function') toast('서버에 저장하지 못했습니다: ' + e.message); })
+    .finally(() => { SV.inflight = false; if (SV.dirty) svPush(); });
+}
+/* 다른 사람이 바꾼 내용이 들어오면: 입력 중이 아니면 화면을 바로 다시 그리고, 입력 중이면 알림만 */
+function svNotify(msg){
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (!typing && typeof window.rerender === 'function') { try { window.rerender(); } catch (e) {} if (msg && typeof toast === 'function') toast(msg); return; }
+  let b = document.getElementById('svBar');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'svBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#111827;color:#fff;padding:10px 14px;border-radius:14px;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)';
+    document.body.appendChild(b);
+  }
+  b.innerHTML = '<span>다른 사람이 내용을 바꿨습니다</span><button type="button" style="background:#fff;color:#111827;border:0;border-radius:10px;padding:6px 10px;font-weight:700">새로 보기</button>';
+  b.querySelector('button').onclick = () => { b.remove(); if (typeof window.rerender === 'function') window.rerender(); else location.reload(); };
+}
+/* 공유 모드 표시와 4초마다 새 변경 확인 */
+if (SV.on) {
+  const badge = () => {
+    let el = document.getElementById('svBadge');
+    if (!el) { el = document.createElement('div'); el.id = 'svBadge'; el.title = '공유 데모: 같은 방에 접속한 사람은 같은 데이터를 봅니다';
+      el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9998;background:rgba(17,24,39,.82);color:#fff;font-size:12px;padding:5px 10px;border-radius:999px;pointer-events:none';
+      document.body.appendChild(el); }
+    el.textContent = `공유 모드 · 방 ${SV.room} · 접속 ${Math.max(1, SV.online)}`;
+  };
+  document.addEventListener('DOMContentLoaded', badge); if (document.body) badge();
+  setInterval(() => {
+    if (document.hidden || SV.inflight) return;
+    fetch(`/api/version?room=${SV.room}&client=${SV.client}`).then(r => r.json()).then(v => {
+      SV.online = v.online; badge();
+      if (v.version === SV.version || SV.inflight) return;
+      return fetch(`/api/state?room=${SV.room}&client=${SV.client}`).then(r => r.json()).then(r => {
+        if (SV.inflight || r.version === SV.version) return;
+        SV.version = r.version; SV.base = r.doc;
+        if (!r.doc) { location.reload(); return; } /* 누군가 초기화함 */
+        if (sgbCanon(r.doc) !== sgbCanon(DB)) { svReplace(r.doc); svNotify(''); }
+      });
+    }).catch(() => {});
+  }, 4000);
+}
+
+/* 방에 아직 데이터가 없으면 예시 데이터를 서버에 올려 둠 */
+if (SV.on && !SV.doc) setTimeout(() => svPush(), 0);
+
 function save(){
+  if (SV.on) { svPush(); return true; }
   const json = JSON.stringify(DB);
   try { window.name = WN + json; } catch (e) {}
   try { localStorage.setItem(KEY, json); return true; }
@@ -192,7 +316,7 @@ function applySharedPhoto(key, url){
 const readImages = (files, max, limit = 9) => Promise.all([...files].slice(0, limit).map(f => readImage(f, max)));
 /* 사진 미리보기 묶음 */
 const imgStrip = (arr, size = 72) => (arr || []).map(src => `<img src="${src}" alt="올린 사진" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">`).join('');
-function resetDemo(){ try { localStorage.removeItem(KEY); } catch (e) {} try { window.name = ''; } catch (e) {} location.reload(); }
+function resetDemo(){ if (SV.on) { fetch(`/api/reset?room=${SV.room}`, {method: 'POST'}).finally(() => location.reload()); return; } try { localStorage.removeItem(KEY); } catch (e) {} try { window.name = ''; } catch (e) {} location.reload(); }
 
 /* ===== 도우미 ===== */
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
