@@ -6,7 +6,7 @@
   2. 농약 사용 기록부   살포일·약제·성분·희석배수·약량·안전사용기준·작기 내 사용 횟수·살포자·보호구
                         + 살포 뒤 첫 수확일과 안전사용기준 준수 여부(적합/부적합)
   3. 비료·양액 원료     사용일·제품·용도·사용량·제조번호
-  3-1. 양액 조성표      구역에서 쓰는 처방: 목표 성분(다량 mmol/L·미량 mg/L)과 계산 결과, 비료 g/1,000 L,
+  3-1. 양액 조성표      기간 중 구역에서 실제로 쓴 처방 (변경 이력 기준 — 바뀌었으면 버전마다 한 쪽, 사용 기간·바뀐 값 표시): 목표 성분(다량 mmol/L·미량 mg/L)과 계산 결과, 비료 g/1,000 L,
                         A·B 원액 탱크 kg, 이온 균형, 예상 EC + 원액 조제 기록 빈칸 (작업장이 없으면 등록된 처방 전부)
   4. 정식(파종) 기록    정식일·작물·품종·주수·묘 출처
   5. 수확·출하 기록부   수확 로트별 수확량 → 출하일·출하처·출하량, 잔량 (이력 추적)
@@ -138,7 +138,8 @@ MICRO_NAMES = {"Fe": "철 Fe", "B": "붕소 B", "Mn": "망간 Mn", "Zn": "아연
 
 
 def recipe_sheet(wb: Workbook, farm: dict, period: str, recipes: list[dict]) -> None:
-    """recipes: [{"recipe": 처방, "result": calc_recipe 결과, "crop": 작물|None, "greenhouse": 작업장|None}]"""
+    """recipes: [{"recipe": 처방, "result": calc_recipe 결과, "crop": 작물|None, "greenhouse": 작업장|None,
+                  "valid_from"/"valid_to": 사용 기간(None = 기간 끝까지), "changes": [이전 버전 대비 바뀐 값]}]"""
     ws = wb.create_sheet("양액조성")
     widths = [24, 14, 14, 14, 14, 30]
     for i, w in enumerate(widths, 1):
@@ -188,8 +189,17 @@ def recipe_sheet(wb: Workbook, farm: dict, period: str, recipes: list[dict]) -> 
         if k:
             r += 1
             ws.row_breaks.append(__import__("openpyxl").worksheet.pagebreak.Break(id=r - 1))
-        title(f"■ {rc['name']}" + ("  (사용 중)" if gh else ""), size=12)
-        info = [("작업장·구역", f"{gh['name']} ({gh['zone']})" if gh else "-"),
+        vf, vt = item.get("valid_from"), item.get("valid_to")
+        tag = "" if not gh else ("  (사용 중)" if vt is None else "  (이전 처방)")
+        title(f"■ {rc['name']}{tag}", size=12)
+        info = []
+        if gh:
+            since = "이력 기록 이전부터" if (vf or "").startswith("1970") else (vf or "").replace("T", " ")[:16]
+            until = "현재(기간 끝)까지" if vt is None else vt.replace("T", " ")[:16] + " 까지"
+            info.append(("사용 기간", f"{since} ~ {until}"))
+            if item.get("changes"):
+                info.append(("이전 대비 변경", ", ".join(item["changes"])))
+        info += [("작업장·구역", f"{gh['name']} ({gh['zone']})" if gh else "-"),
                 ("작물·품종", f"{crop['name']} {crop.get('variety') or ''}".strip() if crop else "-"),
                 ("목표 EC / pH", f"{crop['ec_target']} dS/m / {crop['ph_target']}" if crop else "-"),
                 ("예상 EC (원수 포함)", f"{res.get('ec_estimate', '-')} dS/m  (원수 EC {rc.get('water_ec')})"),

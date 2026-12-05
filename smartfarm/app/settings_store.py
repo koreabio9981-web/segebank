@@ -2,6 +2,8 @@
 
 - 웹 설정 화면(settings_api)이 쓰고, 제어 프로그램(main)이 주기적으로 읽는다.
 - 항목 내용은 JSON 으로 저장해 필드가 늘어나도 테이블 변경이 필요 없다.
+- 등록·수정·삭제 때마다 그 시점 내용을 settings_history 에 남긴다 (양액 처방 변경 이력,
+  'GAP 기록 양식'에서 기간 중 실제로 쓴 처방을 되짚는 데 사용). 이력 시각은 한국 시각.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ import os
 import sqlite3
 import threading
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
@@ -19,6 +22,29 @@ from pydantic import BaseModel, Field, model_validator
 from . import recipe as recipe_calc
 
 TABLES = {"greenhouse": "작업장", "crop": "작물", "recipe": "양액 조성"}
+KST = timezone(timedelta(hours=9))
+BEGINNING = "1970-01-01T00:00:00"     # 이력 기능 이전부터 있던 항목의 시작 시각
+RECIPE_LABELS = {"name": "처방명", "NO3": "NO3", "NH4": "NH4", "H2PO4": "H2PO4", "K": "K", "Ca": "Ca", "Mg": "Mg",
+                 "SO4": "SO4", "Fe": "Fe", "B": "B", "Mn": "Mn", "Zn": "Zn", "Cu": "Cu", "Mo": "Mo",
+                 "stock_factor": "원액 배율", "stock_tank_l": "원액 탱크 L", "water_ec": "원수 EC", "note": "비고"}
+
+
+def now_kst() -> str:
+    return datetime.now(KST).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def diff_fields(old: dict | None, new: dict | None, labels: dict = RECIPE_LABELS) -> list[str]:
+    """두 처방(또는 항목) 사이에 바뀐 값 → ["K 4 → 4.5", ...]."""
+    if not old or not new:
+        return []
+    out = []
+    for k, name in labels.items():
+        a, b = old.get(k), new.get(k)
+        if a != b:
+            fa = "-" if a in (None, "") else (f"{a:g}" if isinstance(a, (int, float)) else str(a))
+            fb = "-" if b in (None, "") else (f"{b:g}" if isinstance(b, (int, float)) else str(b))
+            out.append(f"{name} {fa} → {fb}")
+    return out
 
 
 # ---------------------------------------------------------------- 모델
@@ -142,8 +168,20 @@ class SettingsStore:
                 c.execute(f"CREATE TABLE IF NOT EXISTS {t} ("
                           "id INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL, "
                           "updated_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+            c.execute("CREATE TABLE IF NOT EXISTS settings_history (id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                      "tbl TEXT NOT NULL, item_id INTEGER NOT NULL, data TEXT, changed_at TEXT NOT NULL)")
+            c.execute("CREATE INDEX IF NOT EXISTS settings_history_item ON settings_history(tbl, item_id, changed_at)")
+            # 이력 기능 이전부터 있던 항목: '처음부터' 유효한 것으로 한 번 기록
+            for t in TABLES:
+                c.execute(f"INSERT INTO settings_history(tbl, item_id, data, changed_at) "
+                          f"SELECT ?, id, data, ? FROM {t} WHERE id NOT IN "
+                          f"(SELECT item_id FROM settings_history WHERE tbl=?)", (t, BEGINNING, t))
         if not self.list("recipe"):
-            self._seed()
+            self._seeding = True                  # 기본 처방은 '처음부터' 유효
+            try:
+                self._seed()
+            finally:
+                self._seeding = False
 
     @contextmanager
     def _conn(self):
@@ -155,6 +193,16 @@ class SettingsStore:
                 c.commit()
             finally:
                 c.close()
+
+    now = staticmethod(now_kst)        # 시험에서 시각을 바꿔 넣을 수 있음
+
+    def _log(self, c, t: str, item_id: int, data: str | None) -> None:
+        last = c.execute("SELECT data FROM settings_history WHERE tbl=? AND item_id=? ORDER BY changed_at DESC, id DESC "
+                         "LIMIT 1", (t, item_id)).fetchone()
+        if last is not None and last["data"] == data:
+            return                                         # 내용이 같으면 이력 남기지 않음
+        c.execute("INSERT INTO settings_history(tbl, item_id, data, changed_at) VALUES (?,?,?,?)",
+                  (t, item_id, data, BEGINNING if getattr(self, "_seeding", False) else self.now()))
 
     def _check_table(self, t: str) -> None:
         if t not in TABLES:
@@ -179,6 +227,7 @@ class SettingsStore:
         with self._conn() as c:
             cur = c.execute(f"INSERT INTO {t}(data) VALUES (?)", (obj.model_dump_json(),))
             new_id = cur.lastrowid
+            self._log(c, t, new_id, obj.model_dump_json())
         return self.get(t, new_id)
 
     def update(self, t: str, item_id: int, data: dict) -> dict | None:
@@ -187,6 +236,8 @@ class SettingsStore:
         with self._conn() as c:
             n = c.execute(f"UPDATE {t} SET data=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
                           (obj.model_dump_json(), item_id)).rowcount
+            if n:
+                self._log(c, t, item_id, obj.model_dump_json())
         return self.get(t, item_id) if n else None
 
     def delete(self, t: str, item_id: int) -> bool:
@@ -196,13 +247,81 @@ class SettingsStore:
         if t == "recipe" and any(c.get("recipe_id") == item_id for c in self.list("crop")):
             raise ValueError("작물에 연결된 양액 조성은 삭제할 수 없습니다")
         with self._conn() as c:
-            return c.execute(f"DELETE FROM {t} WHERE id=?", (item_id,)).rowcount > 0
+            n = c.execute(f"DELETE FROM {t} WHERE id=?", (item_id,)).rowcount
+            if n:
+                self._log(c, t, item_id, None)
+            return n > 0
 
     def _check_refs(self, t: str, obj: BaseModel) -> None:
         if t == "greenhouse" and obj.active_crop_id is not None and not self.get("crop", obj.active_crop_id):
             raise ValueError("존재하지 않는 작물입니다")
         if t == "crop" and obj.recipe_id is not None and not self.get("recipe", obj.recipe_id):
             raise ValueError("존재하지 않는 양액 조성입니다")
+
+    # 변경 이력 ---------------------------------------------------------------
+    def history(self, t: str, item_id: int) -> list[dict]:
+        """→ [{"changed_at", "data"(삭제면 None), "changes": [바뀐 값]}] 오래된 것부터."""
+        self._check_table(t)
+        with self._conn() as c:
+            rows = c.execute("SELECT data, changed_at FROM settings_history WHERE tbl=? AND item_id=? "
+                             "ORDER BY changed_at, id", (t, item_id)).fetchall()
+        out, prev = [], None
+        for r in rows:
+            d = json.loads(r["data"]) if r["data"] else None
+            out.append({"changed_at": r["changed_at"], "data": d, "deleted": d is None,
+                        "changes": diff_fields(prev, d) if t == "recipe" else []})
+            prev = d
+        return out
+
+    def state_at(self, t: str, item_id: int, ts: str) -> tuple[dict | None, str | None]:
+        """ts 시각의 항목 내용과 그 내용이 시작된 시각."""
+        with self._conn() as c:
+            r = c.execute("SELECT data, changed_at FROM settings_history WHERE tbl=? AND item_id=? AND changed_at<=? "
+                          "ORDER BY changed_at DESC, id DESC LIMIT 1", (t, item_id, ts)).fetchone()
+        if not r or r["data"] is None:
+            return None, None
+        return {"id": item_id, **json.loads(r["data"])}, r["changed_at"]
+
+    def recipes_used(self, zone: str, start_ts: str, end_ts: str) -> list[dict]:
+        """기간 중 zone 작업장에서 실제로 쓴 처방(버전)들.
+        → [{"recipe", "crop", "greenhouse", "valid_from", "valid_to"(None = 기간 끝까지), "changes"}]"""
+        with self._conn() as c:
+            gh_ids = [r[0] for r in c.execute("SELECT DISTINCT item_id FROM settings_history WHERE tbl='greenhouse'")]
+            points = [r[0] for r in c.execute("SELECT DISTINCT changed_at FROM settings_history WHERE changed_at>? "
+                                              "AND changed_at<=? ORDER BY changed_at", (start_ts, end_ts))]
+        segs: list[dict] = []
+        for p in [start_ts] + points:
+            seen = set()
+            for gid in gh_ids:
+                gh, t_gh = self.state_at("greenhouse", gid, p)
+                if not gh or gh.get("zone") != zone or not gh.get("active_crop_id"):
+                    continue
+                crop, t_cr = self.state_at("crop", gh["active_crop_id"], p)
+                if not crop or not crop.get("recipe_id"):
+                    continue
+                rc, t_rc = self.state_at("recipe", crop["recipe_id"], p)
+                if not rc:
+                    continue
+                key = (gid, json.dumps(rc, sort_keys=True))
+                seen.add(key)
+                cur = next((s for s in segs if s["_key"] == key and s["valid_to"] is None), None)
+                if cur:
+                    cur["crop"], cur["greenhouse"] = crop, gh       # 작물 설정만 바뀐 경우 최신으로
+                    continue
+                prev = next((s for s in reversed(segs) if s["_key"][0] == gid and s["valid_to"] is None), None)
+                if prev:
+                    prev["valid_to"] = p
+                segs.append({"_key": key, "recipe": rc, "crop": crop, "greenhouse": gh,
+                             "valid_from": max(x for x in (t_gh, t_cr, t_rc) if x) if p == start_ts else p,
+                             "valid_to": None,
+                             "changes": diff_fields(prev["recipe"], rc) if prev and prev["recipe"]["id"] == rc["id"]
+                             else ([f"처방 교체: {prev['recipe']['name']} → {rc['name']}"] if prev else [])})
+            for s in segs:                                   # 이 시점에 더는 쓰이지 않는 처방은 종료
+                if s["valid_to"] is None and s["_key"] not in seen:
+                    s["valid_to"] = p
+        for s in segs:
+            s.pop("_key")
+        return segs
 
     # 계산 포함 조회 ---------------------------------------------------------
     def recipe_result(self, item_id: int) -> dict | None:

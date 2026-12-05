@@ -1,7 +1,7 @@
 """48시간 시뮬레이션 회귀 시험: 장비가 상황에 맞게 동작하고 값이 안전 범위에 머무는지."""
 import collections
 import os
-import time
+from unittest import mock
 
 import pytest
 
@@ -22,12 +22,18 @@ class Recorder:
         pass
 
 
+# 끝 시각 고정 (2026-12-04 09:00 KST): 시뮬레이션이 '지금'부터 거꾸로 48시간을 계산하므로
+# 고정하지 않으면 시험을 돌리는 시각에 따라 날씨 위상이 달라져 결과가 흔들린다.
+END = 1796335200 + 9 * 3600
+
+
 @pytest.fixture(scope="module")
 def sim(tmp_path_factory):
     os.environ["SETTINGS_DB"] = str(tmp_path_factory.mktemp("db") / "s.db")
     rec = Recorder()
-    s = Simulation(load_config("config/config.yaml"), hours=48, step=10, store=rec, fault_at_h=30)
-    end = time.time()
+    with mock.patch("time.time", return_value=END):
+        s = Simulation(load_config("config/config.yaml"), hours=48, step=10, store=rec, fault_at_h=30)
+    end = END
     while s.vt + 10 <= end:
         s.tick()
     os.environ.pop("SETTINGS_DB")
@@ -52,7 +58,11 @@ def test_climate_held_near_setpoints(sim):
     sp = s.cfg["climate"]["setpoints"]
     temps = values(rec, "climate", "temp")
     assert min(temps) > sp["heat_on"] - 2      # 밤에도 난방으로 유지
-    assert max(temps) < sp["cool_on"] + 3      # 더운 날도 냉방으로 억제
+    # 창이 열려 있을 때는 냉방(히트펌프)을 쓰지 않고 환기로만 식히므로(설계), 상한은 배기팬 기준
+    assert max(temps) < sp["fan_on"] + 3       # 더운 날도 환기·냉방으로 억제
+    acts = {ts: f for ts, f, _ in rec.rows["actuator"] if "fan" in f}
+    hot = [ts for ts, f, _ in rec.rows["climate"] if f.get("temp", 0) > sp["fan_on"] + 1 and ts in acts]
+    assert hot and all(acts[ts]["fan"] or acts[ts]["cooler"] for ts in hot)   # 더우면 팬 또는 냉방이 반드시 동작
 
 
 def test_nutrient_held_in_range(sim):

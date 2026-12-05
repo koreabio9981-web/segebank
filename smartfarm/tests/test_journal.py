@@ -255,6 +255,7 @@ def test_xlsx_recipe_sheet_uses_active_recipe(client):
                                          "eave_height_m": 3, "ridge_height_m": 5, "gutters": 20,
                                          "gutter_length_m": 12, "plant_spacing_cm": 20, "tank_volume_l": 1000,
                                          "active_crop_id": crop["id"]})
-    t = sheet_text({"start": "2026-11-01", "end": "2026-11-02", "zone": "zone1"})
+    today = jr.today_kst()                                          # 작업장은 오늘 등록 → 오늘이 든 기간
+    t = sheet_text({"start": today, "end": today, "zone": "zone1"})
     assert "상추 NFT (엔시 1/2)  (사용 중)" in t and "엔시 표준 처방" not in t
     assert "472.3" in t                                            # 질산칼슘 g/1,000 L

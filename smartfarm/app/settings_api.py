@@ -133,22 +133,24 @@ def create_app(db_path: str | None = None) -> FastAPI:
     def farm_put(body: dict):
         return journal.put_farm(body)
 
-    def recipe_list(zone: str | None) -> list[dict]:
-        """구역 작업장의 사용 중인 처방. 작업장·작물·처방이 연결돼 있지 않으면 등록된 처방 전부."""
-        out = []
-        for gh in [g for g in store.list("greenhouse") if zone is None or g["zone"] == zone]:
-            crop = store.get("crop", gh["active_crop_id"]) if gh.get("active_crop_id") else None
-            rc = store.get("recipe", crop["recipe_id"]) if crop and crop.get("recipe_id") else None
-            if rc and all(x["recipe"]["id"] != rc["id"] for x in out):
-                out.append({"recipe": rc, "crop": crop, "greenhouse": gh})
+    def recipe_list(zone: str | None, start: str, end: str) -> list[dict]:
+        """기간 중 구역에서 실제로 쓴 처방(변경 이력 기준, 버전별).
+        연결된 작업장이 없거나 구역을 고르지 않았으면 지금 등록된 처방 전부."""
+        out = store.recipes_used(zone, f"{start}T00:00:00", f"{end}T23:59:59") if zone else []
         if not out:
-            out = [{"recipe": rc, "crop": None, "greenhouse": None} for rc in store.list("recipe")]
+            out = [{"recipe": rc, "crop": None, "greenhouse": None, "valid_from": None, "valid_to": None,
+                    "changes": []} for rc in store.list("recipe")]
         for x in out:
             try:
                 x["result"] = calc_recipe(x["recipe"])
-            except (ValueError, ValidationError) as e:
+            except (ValueError, ValidationError, KeyError) as e:
                 x["result"] = {"warnings": [f"계산 오류: {e}"]}
         return out
+
+    @app.get("/api/recipe-history/{item_id}")
+    def recipe_history(item_id: int):
+        """양액 처방 변경 이력 (오래된 것부터, 바뀐 값 포함)."""
+        return store.history("recipe", item_id)
 
     @app.get("/api/journal-export.xlsx")
     def journal_xlsx(start: str, end: str, zone: str | None = None):
@@ -164,7 +166,7 @@ def create_app(db_path: str | None = None) -> FastAPI:
             elif e["kind"] == "training":
                 prior[("t",)] = e
         data = build_workbook(journal.list(zone, start, end), sums, journal.get_farm(), start, end, zone,
-                              sorted(prior.values(), key=lambda e: e["date"]), recipe_list(zone))
+                              sorted(prior.values(), key=lambda e: e["date"]), recipe_list(zone, start, end))
         name = f"GAP-record_{zone or 'all'}_{start}_{end}.xlsx"
         return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         headers={"Content-Disposition": f'attachment; filename="{name}"'})

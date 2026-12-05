@@ -314,10 +314,23 @@ function renderResult(x) {
       </div>
       ${r.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("")}
       <p class="note">A·B를 나누는 이유: 칼슘과 인산·황산을 고농도로 섞으면 침전이 생깁니다. 질산칼륨은 양쪽에 반씩 넣었습니다.
-      예상 EC는 경험식(양이온 meq/L ÷ 10 + 원수 EC)이므로 실제 EC 측정으로 보정하세요. 비료 순도·결정수가 다른 제품은 무게가 달라집니다.</p>`;
-    box.hidden = false; return;
+      예상 EC는 경험식(양이온 meq/L ÷ 10 + 원수 EC)이므로 실제 EC 측정으로 보정하세요. 비료 순도·결정수가 다른 제품은 무게가 달라집니다.</p>
+      <div id="histBox"></div>`;
+    box.hidden = false;
+    if (x.id) renderHistory(x.id);
+    return;
   }
   box.hidden = true;
+}
+
+async function renderHistory(id) {
+  const h = await api(`recipe-history/${id}`).catch(() => []);
+  const el = $("#histBox"); if (!el || current?.id !== id) return;
+  const when = t => t.startsWith("1970") ? "이력 기록 이전" : t.replace("T", " ").slice(0, 16);
+  el.innerHTML = `<b style="display:block;margin-top:14px">변경 이력</b><table><tr><th>시각 (한국)</th><th>내용</th></tr>
+    ${h.slice().reverse().map((v, i, arr) => `<tr><td>${when(v.changed_at)}</td><td>${
+      v.deleted ? "삭제" : i === arr.length - 1 ? "등록" : (v.changes.length ? esc(v.changes.join(", ")) : "변경 없음")}</td></tr>`).join("")}</table>
+    <p class="note">처방을 고치면 이전 내용이 이력으로 남고, GAP 기록 양식의 양액 조성표에 기간 중 쓴 버전이 모두 나옵니다.</p>`;
 }
 
 $("#saveBtn").onclick = async () => {
