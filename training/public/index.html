@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>법정의무교육 관리</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1b; --muted:#6b6b66; --line:#e2e2dc; --accent:#2f5d8a; --warn:#b4472b; --ok:#2f7a4b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161615; --card:#1f1f1d; --ink:#ececea; --muted:#a0a09a; --line:#33332f; --accent:#7fb0e0; --warn:#e98a6f; --ok:#7cc89a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  section { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  input, select, button { font: inherit; padding: 7px 10px; border:1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+  .row { display:flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align:left; padding: 6px 8px; border-bottom:1px solid var(--line); vertical-align: top; }
+  .warn { color: var(--warn); } .ok { color: var(--ok); }
+  .token { font-family: ui-monospace, monospace; word-break: break-all; background: var(--bg); padding: 8px; border-radius: 6px; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>법정의무교육 관리</h1>
+  <div class="muted">교육 담당 관리자 토큰으로 로그인합니다. 담당자가 바뀌면 이전 토큰은 즉시 사용할 수 없습니다.</div>
+
+  <section>
+    <div class="row">
+      <input id="token" type="password" placeholder="관리자 토큰" style="flex:1;min-width:220px">
+      <button id="login">로그인</button>
+      <span id="me" class="muted"></span>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <h2>담당자</h2>
+    <div id="designations"></div>
+    <div class="row" style="margin-top:12px">
+      <select id="dRole"><option value="training_manager">교육 담당 관리자</option><option value="privacy_officer">개인정보보호책임자</option></select>
+      <select id="dEmp"></select>
+      <input id="dReason" placeholder="재지정 사유 (예: 인사이동)" style="flex:1;min-width:180px">
+      <button id="reassign">재지정</button>
+    </div>
+    <div id="newToken"></div>
+  </section>
+
+  <section id="statusBox" hidden>
+    <div class="row" style="justify-content:space-between"><h2>이수 현황</h2><input id="year" type="number" style="width:100px"></div>
+    <div class="wrap"><table><thead><tr><th>교육</th><th>기간</th><th>이수</th><th>미이수자</th></tr></thead><tbody id="status"></tbody></table></div>
+  </section>
+
+  <section id="recordBox" hidden>
+    <h2>수료 기록 등록</h2>
+    <div class="row">
+      <select id="cEmp"></select><select id="cCourse"></select>
+      <input id="cDate" type="date"><input id="cMethod" placeholder="방법 (온라인/집합/자료배포)">
+      <input id="cEvidence" placeholder="증빙 (수료증 파일명 등)">
+      <button id="record">등록</button>
+    </div>
+    <h2 style="margin-top:16px">직원 등록</h2>
+    <div class="row">
+      <input id="eName" placeholder="이름"><input id="eDept" placeholder="부서">
+      <select id="eJob"><option value="dev">개발</option><option value="sales">판매</option><option value="office">사무</option></select>
+      <label><input id="eExec" type="checkbox"> 대표/임원</label>
+      <button id="addEmp">추가</button>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let token = '';
+try { token = sessionStorage.getItem('t') || ''; } catch (e) {}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+
+async function load() {
+  const me = await api('/api/me');
+  $('me').textContent = '접속: ' + me.name;
+  ['app', 'statusBox', 'recordBox'].forEach((id) => ($(id).hidden = false));
+  const [emps, courses, d] = await Promise.all([api('/api/employees'), api('/api/courses'), api('/api/designations')]);
+  const active = emps.filter((e) => e.active);
+  const opts = active.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.dept)})</option>`).join('');
+  $('dEmp').innerHTML = opts; $('cEmp').innerHTML = opts;
+  $('cCourse').innerHTML = courses.filter((c) => c.active).map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  $('designations').innerHTML = Object.entries(d.roles).map(([role, r]) => {
+    const c = d.current[role];
+    return `<div>${esc(r.label)}: ${c ? `<b>${esc(c.name)}</b> <span class="muted">(${esc(c.startedAt)}부터)</span>` : ''}
+      ${d.vacancies.includes(role) ? '<span class="warn"> ⚠ 공석 또는 퇴사자 — 재지정 필요</span>' : ''}</div>`;
+  }).join('') + `<details style="margin-top:8px"><summary class="muted">지정 이력 ${d.history.length}건</summary><div class="wrap"><table>
+    ${d.history.map((h) => `<tr><td>${esc(d.roles[h.role]?.label)}</td><td>${esc(emps.find((e) => e.id === h.employeeId)?.name)}</td>
+    <td>${esc(h.startedAt)} ~ ${esc(h.endedAt || '현재')}</td><td>${esc(h.reason)}</td><td class="muted">${esc(h.assignedBy)}</td></tr>`).join('')}</table></div></details>`;
+  await loadStatus();
+}
+
+async function loadStatus() {
+  const s = await api('/api/status?year=' + $('year').value);
+  $('status').innerHTML = s.courses.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.period)}</td>
+    <td class="${c.missing.length ? 'warn' : 'ok'}">${c.completedCount}/${c.targetCount}</td>
+    <td>${c.missing.map((m) => esc(m.name)).join(', ') || '-'}</td></tr>`).join('');
+}
+
+const run = (fn) => async () => { try { await fn(); } catch (e) { alert(e.message); } };
+$('year').value = new Date().getFullYear();
+$('cDate').value = new Date().toISOString().slice(0, 10);
+$('year').onchange = run(loadStatus);
+$('login').onclick = run(async () => { token = $('token').value.trim(); try { sessionStorage.setItem('t', token); } catch (e) {} await load(); });
+$('reassign').onclick = run(async () => {
+  if (!confirm('담당자를 재지정할까요? 교육 담당 관리자라면 기존 토큰은 즉시 무효가 됩니다.')) return;
+  const r = await api(`/api/designations/${$('dRole').value}/reassign`, { method: 'POST', body: JSON.stringify({ employeeId: $('dEmp').value, reason: $('dReason').value }) });
+  $('newToken').innerHTML = r.token ? `<p class="warn">${esc(r.notice)}</p><div class="token">${esc(r.token)}</div>` : '<p class="ok">재지정되었습니다.</p>';
+  $('dReason').value = '';
+  try { await load(); } catch (e) {
+    token = ''; $('me').textContent = ''; $('token').value = ''; try { sessionStorage.removeItem('t'); } catch (_) {} ['app','statusBox','recordBox'].forEach((id) => ($(id).hidden = id !== 'app')); $('designations').innerHTML = '<p class="muted">내 권한이 넘어갔습니다. 새 담당자가 위 토큰으로 로그인합니다.</p>'; }
+});
+$('record').onclick = run(async () => {
+  await api('/api/completions', { method: 'POST', body: JSON.stringify({ employeeId: $('cEmp').value, courseId: $('cCourse').value, completedAt: $('cDate').value, method: $('cMethod').value, evidence: $('cEvidence').value }) });
+  await loadStatus();
+});
+$('addEmp').onclick = run(async () => {
+  await api('/api/employees', { method: 'POST', body: JSON.stringify({ name: $('eName').value, dept: $('eDept').value, jobType: $('eJob').value, isExecutive: $('eExec').checked }) });
+  $('eName').value = ''; await load();
+});
+if (token) { $('token').value = token; run(load)(); }
+</script>
+</body>
+</html>
