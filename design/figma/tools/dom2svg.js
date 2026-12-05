@@ -3,6 +3,7 @@ window.__dom2svg = function(screenName){
   const W = document.documentElement.scrollWidth;
   const H = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
   const ids = {};
+  const GRADS = [];
   const uid = s => { s = (s||'layer').replace(/[^\w가-힣\-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40) || 'layer'; ids[s] = (ids[s]||0)+1; return ids[s] > 1 ? `${s}-${ids[s]}` : s; };
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const col = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); const a = p.length > 3 ? p[3] : 1; if (a === 0) return null; const hex = '#' + p.slice(0,3).map(v => Math.round(v).toString(16).padStart(2,'0')).join(''); return {hex, a}; };
@@ -33,12 +34,18 @@ window.__dom2svg = function(screenName){
   }
   function box(el, cs, r){
     let o = '';
-    const bg = col(cs.backgroundColor);
+    let bg = col(cs.backgroundColor);
+    let gradFill = '';
+    const gm = /linear-gradient\(([^)]*\([^)]*\)[^)]*|[^)]*)\)/.exec(cs.backgroundImage || '');
+    const clipText = (cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text');
+    if (gm && !clipText) { const cols = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(col).filter(Boolean);
+      if (cols.length >= 2) { const gid = uid('grad'); GRADS.push(`<linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${cols[0].hex}"/><stop offset="1" stop-color="${cols[cols.length - 1].hex}"/></linearGradient>`); gradFill = `url(#${gid})`; } }
     const rad = Math.min(parseFloat(cs.borderTopLeftRadius)||0, r.w/2, r.h/2);
     const bw = ['Top','Right','Bottom','Left'].map(s => parseFloat(cs['border'+s+'Width'])||0);
     const bc = ['Top','Right','Bottom','Left'].map(s => cs['border'+s+'Style'] === 'none' ? null : col(cs['border'+s+'Color']));
     const uniform = bw.every(w => w === bw[0]) && bw[0] > 0 && bc.every(c => c && bc[0] && c.hex === bc[0].hex);
     const nm = (el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : el.tagName.toLowerCase());
+    if (gradFill) { o += `<rect id="${uid('gradient-bg')}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"${Math.min(parseFloat(cs.borderTopLeftRadius)||0, r.w/2, r.h/2) ? ` rx="${Math.min(parseFloat(cs.borderTopLeftRadius)||0, r.w/2, r.h/2)}"` : ''} fill="${gradFill}"/>`; }
     if (bg || uniform){
       const st = uniform ? ` ${fillAttr(bc[0],'stroke')} stroke-width="${bw[0]}"${cs.borderTopStyle === 'dashed' ? ` stroke-dasharray="${bw[0]*3} ${bw[0]*2}"` : ''}` : '';
       const ins = uniform ? bw[0]/2 : 0;
@@ -60,6 +67,14 @@ window.__dom2svg = function(screenName){
     let o = '';
     if (r.w > 0 && r.h > 0) o += box(el, cs, r);
     const tag = el.tagName;
+    if (el instanceof SVGSVGElement && el.classList.contains('sgi') && r.w > 0) {
+      const c = col(cs.color) || {hex:'#000000', a:1};
+      return `<svg id="${uid('icon')}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" viewBox="0 0 24 24" fill="none" stroke="${c.hex}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${el.innerHTML}</svg>`;
+    }
+    if (tag === 'IMG' && r.w > 0 && r.h > 0 && el.currentSrc) {
+      o += `<image id="${uid('photo-' + (el.alt || 'image'))}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="xMidYMid slice" href="${esc(el.currentSrc)}"/>`;
+      return o;
+    }
     if (tag === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')){
       const c = el.checked ? '#2457d6' : '#ffffff';
       o += el.type === 'radio' ? `<circle id="${uid('radio')}" cx="${r.x+r.w/2}" cy="${r.y+r.h/2}" r="${Math.min(r.w,r.h)/2-1}" fill="${c}" stroke="#8a96a8"/>` : `<rect id="${uid('checkbox')}" x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${r.h-2}" rx="3" fill="${c}" stroke="#8a96a8"/>`;
@@ -74,7 +89,11 @@ window.__dom2svg = function(screenName){
       }
     } else {
       for (const n of el.childNodes){
-        if (n.nodeType === 3){ textRuns(n, cs).forEach(l => { o += textEl(l.s, l.left, l.top, l.h, cs); }); }
+        if (n.nodeType === 3){
+          let tcs = cs;
+          if ((cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text')) { const c0 = (cs.backgroundImage.match(/rgba?\([^)]+\)/) || [cs.color])[0]; tcs = {color: c0, fontSize: cs.fontSize, fontWeight: cs.fontWeight, textDecorationLine: cs.textDecorationLine}; }
+          textRuns(n, cs).forEach(l => { o += textEl(l.s, l.left, l.top, l.h, tcs); });
+        }
         else if (n.nodeType === 1) o += walk(n);
       }
     }
@@ -108,5 +127,5 @@ window.__dom2svg = function(screenName){
   }
   const bodyBg = col(getComputedStyle(document.body).backgroundColor) || col(getComputedStyle(document.documentElement).backgroundColor) || {hex:'#ffffff',a:1};
   const inner = [...document.body.children].map(walk).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g id="${esc(screenName)}"><rect id="background" x="0" y="0" width="${W}" height="${H}" ${fillAttr(bodyBg)}/>${inner}</g></svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${GRADS.join('')}</defs><g id="${esc(screenName)}"><rect id="background" x="0" y="0" width="${W}" height="${H}" ${fillAttr(bodyBg)}/>${inner}</g></svg>`;
 };
