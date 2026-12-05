@@ -2,84 +2,132 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c3a">
 <title>스마트팜 설정</title>
 <style>
-  :root { --bg:#f5f7f6; --card:#fff; --line:#dde3e0; --text:#1d2b25; --muted:#5f6f68;
-          --accent:#2f7d55; --accent-soft:#e3f1e9; --warn:#b5541b; --warn-soft:#fbeee5; --danger:#b3261e; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  body { margin:0; font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-         background:var(--bg); color:var(--text); font-size:15px; line-height:1.5; }
-  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 24px;
-           display:flex; align-items:center; gap:24px; position:sticky; top:0; z-index:2; }
-  header h1 { font-size:18px; margin:0; }
-  nav { display:flex; gap:4px; }
-  nav button { border:0; background:none; padding:8px 16px; border-radius:8px; font:inherit;
-               color:var(--muted); cursor:pointer; }
-  nav button.on { background:var(--accent-soft); color:var(--accent); font-weight:600; }
-  main { max-width:1180px; margin:0 auto; padding:24px; display:grid;
-         grid-template-columns:320px 1fr; gap:20px; align-items:start; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
-  .list-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  .list-head h2, .card h2 { font-size:16px; margin:0; }
-  .item { padding:10px 12px; border-radius:8px; cursor:pointer; border:1px solid transparent; }
-  .item:hover { background:#f0f4f2; }
-  .item.sel { border-color:var(--accent); background:var(--accent-soft); }
-  .item small { display:block; color:var(--muted); }
-  .empty { color:var(--muted); padding:12px 0; }
-  fieldset { border:0; padding:0; margin:0 0 18px; }
-  legend { font-weight:600; margin-bottom:8px; color:var(--accent); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px 14px; }
-  label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:3px; }
-  input, select, textarea { font:inherit; color:var(--text); padding:7px 9px; border:1px solid var(--line);
-                            border-radius:7px; background:#fff; }
-  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent-soft); border-color:var(--accent); }
-  .unit { color:#8a9891; }
-  .actions { display:flex; gap:8px; margin-top:6px; }
-  .btn { border:1px solid var(--line); background:#fff; padding:8px 16px; border-radius:8px;
-         font:inherit; cursor:pointer; }
-  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-  .btn.danger { color:var(--danger); margin-left:auto; }
-  .btn.small { padding:4px 10px; font-size:13px; }
-  .msg { margin:10px 0 0; padding:9px 12px; border-radius:8px; display:none; }
-  .msg.err { display:block; background:var(--warn-soft); color:var(--warn); }
-  .msg.ok { display:block; background:var(--accent-soft); color:var(--accent); }
-  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:14px; }
-  .stat { background:#f7faf8; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .stat b { display:block; font-size:20px; }
-  .stat span { font-size:12px; color:var(--muted); }
-  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:6px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
-  th { color:var(--muted); font-weight:500; font-size:13px; }
-  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .warn { background:var(--warn-soft); color:var(--warn); padding:8px 12px; border-radius:8px; margin-top:8px; font-size:14px; }
-  .note { color:var(--muted); font-size:13px; margin-top:10px; }
-  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:20px; background:var(--accent-soft); color:var(--accent); }
-  #jmain { max-width:1180px; margin:0 auto; padding:24px; }
-  .jbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
-  .jbar input, .jbar select { padding:6px 9px; }
-  .jgrid { display:grid; grid-template-columns:1fr 400px; gap:20px; align-items:start; }
-  .entry { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; cursor:pointer; }
-  .entry:hover { background:#f7faf8; }
-  .entry.sel { border-color:var(--accent); background:var(--accent-soft); }
-  .entry .w { color:var(--warn); font-size:13px; margin-top:4px; }
-  .entry small { color:var(--muted); }
-  .k-pesticide { background:#fdecea; color:var(--danger); }
-  .k-harvest, .k-shipping { background:#e8f0fb; color:#2b5aa8; }
-  .k-hygiene, .k-training { background:#f3eefb; color:#6b3fa8; }
-  .k-water_test { background:#e6f4f7; color:#1d6f80; }
-  .chk { flex-direction:row; align-items:center; gap:6px; color:var(--text); }
-  .phi { background:#fdecea; color:var(--danger); padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:14px; }
-  @media (max-width:960px) { .jgrid { grid-template-columns:1fr; } }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } .two { grid-template-columns:1fr; } }
+/* VOICE work tool for a greenhouse crew — calm, dense, readable with wet hands on a tablet
+   IDEA the green plant tag / field logbook: deep leaf band on top, white working sheets below
+   PICTURE the working forms and the day's record themselves (no decoration)
+   COLOUR leaf green ground band #1f5c3a, white sheets, leaf accent #3f8f4e, amber warn, red danger; night = same at dusk
+   TYPE system Korean sans (Pretendard → Apple SD Gothic Neo → Noto Sans KR → Malgun Gothic), no web font (farm LAN may be offline)
+   LAYOUT laptop: list | form two columns; journal: record | entry form. phone: one column, tabs scroll sideways */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f5f1,#0f1512);--card:light-dark(#ffffff,#18211c);--sunk:light-dark(#f6f8f4,#121a16);
+  --line:light-dark(#d9e0d9,#2b3830);--ink:light-dark(#17241c,#e5ece6);--muted:light-dark(#56665c,#a3b2a8);
+  --band:light-dark(#1f5c3a,#163f29);--band-ink:#f2f7f2;--band-soft:light-dark(#2c7149,#1e5236);
+  --accent:light-dark(#2f7d45,#5fb873);--accent-ink:light-dark(#ffffff,#0b1a10);--accent-soft:light-dark(#e3f1e5,#1d3324);
+  --warn:light-dark(#9a4a0c,#f0a865);--warn-soft:light-dark(#fdf0e3,#33241a);
+  --danger:light-dark(#b3261e,#ff8a80);--danger-soft:light-dark(#fdeceb,#3a1d1b);
+  --water:light-dark(#1d6f80,#7cc8d8);--water-soft:light-dark(#e3f3f6,#16303a);
+  --violet:light-dark(#6b3fa8,#c3a6ef);--violet-soft:light-dark(#f2edfb,#2a2238);
+  --blue:light-dark(#2b5aa8,#9dbcf0);--blue-soft:light-dark(#e8f0fb,#1c2740)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:var(--band-ink);position:sticky;top:0;z-index:5;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.hbar{max-width:1240px;margin:0 auto;padding:14px max(24px,env(safe-area-inset-left,0px)) 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:22px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+header .sub{font-size:14px;opacity:.8}
+nav{max-width:1240px;margin:0 auto;padding:6px 16px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;white-space:nowrap;border:0;background:none;color:var(--band-ink);opacity:.78;font:inherit;font-weight:600;padding:10px 16px 12px;min-height:44px;cursor:pointer;border-radius:10px 10px 0 0}
+nav button:hover{opacity:1;background:var(--band-soft)}
+nav button.on{opacity:1;background:var(--bg);color:var(--accent)}
+nav button:focus-visible{outline:3px solid #b9e3c2;outline-offset:-3px}
+main,#jmain{max-width:1240px;margin:0 auto;padding:20px max(16px,2vw) 40px}
+main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card+.card,section>.card+.card,#result{margin-top:16px}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:0 0 12px;font-weight:700}
+.list-head h2{margin:0}
+.item{padding:11px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;min-height:44px}
+.item:hover{background:var(--sunk)}
+.item.sel{border-color:var(--accent);background:var(--accent-soft)}
+.item small{display:block;color:var(--muted);font-size:14px}
+.empty{color:var(--muted);padding:12px 0}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;margin-bottom:10px;color:var(--accent);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);padding:9px 11px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--card);width:100%}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:none}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.unit{color:var(--muted);opacity:.8}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;min-height:44px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--sunk)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger);margin-left:auto}
+.btn.small{padding:6px 14px;font-size:15px}
+.msg{margin:12px 0 0;padding:10px 13px;border-radius:9px;display:none;font-size:15px}
+.msg.err{display:block;background:var(--warn-soft);color:var(--warn)}
+.msg.ok{display:block;background:var(--accent-soft);color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.stat b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+.two>div,#histBox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.warn{background:var(--warn-soft);color:var(--warn);padding:10px 13px;border-radius:9px;margin-top:8px;font-size:15px}
+.note{color:var(--muted);font-size:14px;margin-top:10px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.jbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.jbar input[type=date]{width:auto;min-width:170px}
+.jbar select{width:auto;min-width:110px}
+.jbar .note{margin:0 0 0 auto;max-width:420px}
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+.entry{border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-top:8px;cursor:pointer}
+.entry:hover{background:var(--sunk)}
+.entry.sel{border-color:var(--accent);background:var(--accent-soft)}
+.entry .w{color:var(--warn);font-size:14px;margin-top:4px}
+.entry small{color:var(--muted);font-size:14px}
+.k-pesticide{background:var(--danger-soft);color:var(--danger)}
+.k-harvest,.k-shipping{background:var(--blue-soft);color:var(--blue)}
+.k-hygiene,.k-training{background:var(--violet-soft);color:var(--violet)}
+.k-water_test{background:var(--water-soft);color:var(--water)}
+.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.phi{background:var(--danger-soft);color:var(--danger);padding:12px 14px;border-radius:11px;margin-bottom:12px;font-size:15px;border-left:4px solid var(--danger)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media (max-width:960px){.jgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .hbar{padding:12px 16px 0}
+  header h1{font-size:20px}
+  header .sub{display:none}
+  nav{padding:4px 8px 0}
+  nav button{padding:10px 13px 12px}
+  main,#jmain{padding:14px 12px 32px}
+  .card{padding:15px 14px;border-radius:12px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:9px 10px}
+  .stat b{font-size:18px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .jbar .note{display:none}
+  .jbar input[type=date]{flex:1;min-width:0}
+  table{font-size:14px}
+  th,td{padding:6px 4px}
+}
+@media (max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>스마트팜 설정</h1>
-  <nav id="tabs">
+  <div class="hbar"><h1>스마트팜 설정</h1><span class="sub" id="farmSub"></span></div>
+  <nav id="tabs" aria-label="설정 항목">
     <button data-t="greenhouse" class="on">작업장</button>
     <button data-t="crop">작물</button>
     <button data-t="recipe">양액 조성</button>
@@ -94,7 +142,7 @@
   </section>
   <section>
     <div class="card">
-      <h2 id="formTitle" style="margin-bottom:14px">작업장 등록</h2>
+      <h2 id="formTitle">작업장 등록</h2>
       <form id="form" autocomplete="off"></form>
       <div class="actions">
         <button class="btn primary" id="saveBtn">저장</button>
@@ -103,7 +151,7 @@
       </div>
       <div class="msg" id="msg"></div>
     </div>
-    <div class="card" id="result" style="margin-top:16px" hidden></div>
+    <div class="card" id="result" hidden></div>
   </section>
 </main>
 
@@ -114,13 +162,13 @@
     <button class="btn small" id="jNext">▶</button>
     <button class="btn small" id="jToday">오늘</button>
     <label class="chk">구역 <select id="jZone"></select></label>
-    <span style="margin-left:auto" class="note">기록은 사실대로 저장되며, 안전사용기준 위반 등은 경고로 표시됩니다.</span>
+    <span class="note">기록은 사실대로 저장되며, 안전사용기준 위반 등은 경고로 표시됩니다.</span>
   </div>
   <div class="jgrid">
     <section>
       <div id="jPhi"></div>
       <div class="card"><h2>자동 기록 <span class="tag">제어 시스템</span></h2><div id="jSum"></div></div>
-      <div class="card" style="margin-top:16px">
+      <div class="card">
         <div class="list-head"><h2 id="jListTitle">작업 기록</h2>
           <button class="btn small primary" id="jNew">+ 새 기록</button></div>
         <div id="jList"></div>
@@ -128,7 +176,7 @@
     </section>
     <section>
       <div class="card">
-        <h2 id="jFormTitle" style="margin-bottom:14px">새 기록</h2>
+        <h2 id="jFormTitle">새 기록</h2>
         <form id="jForm" autocomplete="off"></form>
         <div class="actions">
           <button class="btn primary" id="jSave">저장</button>
@@ -136,8 +184,8 @@
         </div>
         <div class="msg" id="jMsg"></div>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h2 style="margin-bottom:10px">GAP 기록 양식 내보내기</h2>
+      <div class="card">
+        <h2>GAP 기록 양식 내보내기</h2>
         <div class="grid">
           <label>시작일<input type="date" id="xFrom"></label>
           <label>종료일<input type="date" id="xTo"></label>
@@ -519,7 +567,7 @@ async function farmLoad() {
 }
 $("#farmSave").onclick = async () => {
   const d = {}; $("#farmForm").querySelectorAll("input").forEach(el => d[el.name] = el.value.trim());
-  try { await api("journal-farm", {method: "PUT", body: JSON.stringify(d)}); jMsg("농장 정보를 저장했습니다.", true); }
+  try { await api("journal-farm", {method: "PUT", body: JSON.stringify(d)}); jMsg("농장 정보를 저장했습니다.", true); headerSub(); }
   catch (e) { jMsg(e.message); }
 };
 $("#xXlsx").onclick = () => {
@@ -539,6 +587,11 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = async () => {
   if (j) return jInit();
   tab = b.dataset.t; current = null; await load(); edit(items[0] || null);
 });
+async function headerSub() {
+  const [f, gh] = await Promise.all([api("journal-farm").catch(() => ({})), api("greenhouse").catch(() => [])]);
+  $("#farmSub").textContent = [f.farm_name, gh.map(g => g.name).join(", ")].filter(Boolean).join(" · ");
+}
+headerSub();
 load().then(() => edit(items[0] || null));
 </script>
 </body>
