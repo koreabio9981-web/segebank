@@ -69,6 +69,22 @@ h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 6px;line-he
 .sgi{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
 .rico{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--pri2);color:var(--pri)}
 .rico .sgi{width:24px;height:24px}
+.about{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.ab{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ab .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--pri2);color:var(--pri);font-weight:800;font-size:14px;margin-bottom:8px}
+.ab b{display:block;font-size:17px;margin-bottom:6px}
+.ab p{margin:0;font-size:15px;color:var(--sub)}
+.facts{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px;align-items:start}
+.box2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.box2 h3{margin:0 0 10px;font-size:17px}
+.rule{width:100%;border-collapse:collapse;font-size:15px}
+.rule th,.rule td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rule th{width:24%;font-weight:600;color:var(--ink)}.rule td{color:var(--sub)}
+.gl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;font-size:15px}
+.gl dt{font-weight:700}.gl dd{margin:0;color:var(--sub)}
+@media(max-width:980px){.about{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.about{grid-template-columns:minmax(0,1fr)}.rule th{width:40%}}
 footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-block:22px}
 @media(max-width:980px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.flows{grid-template-columns:minmax(0,1fr)}.tips{grid-template-columns:minmax(0,1fr)}}
@@ -84,7 +100,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
       <div class="logo">소개뱅크 <span>데모</span></div>
       <h1>PC와 휴대폰에서 직접 눌러 보는 소개뱅크</h1>
       <p>손님, 판매원, 입점 판매자, 운영자 화면이 모두 이어져 있습니다. 몰에서 주문하면 판매자센터에 주문이 들어오고, 관리자가 승인하면 판매자 화면이 바뀝니다.</p>
-      <div class="cta"><a class="btn o" href="mall.html">몰에서 시작하기</a><a class="btn w" href="account.html#ref">휴대폰 가입 체험</a><a class="btn g" href="#roles">전체 화면 고르기</a><a class="btn g" href="#photos">공유 사진</a><a class="btn g" href="viral.html">바이럴 3단</a></div>
+      <div class="cta"><a class="btn o" href="mall.html">몰에서 시작하기</a><a class="btn w" href="account.html#ref">휴대폰 가입 체험</a><a class="btn g" href="#about">데모 설명</a><a class="btn g" href="#roles">전체 화면 고르기</a><a class="btn g" href="#photos">공유 사진</a><a class="btn g" href="viral.html">바이럴 3단</a></div>
       <div class="note">모든 이름·금액·주문은 예시 데이터입니다. 실제 결제나 문자 발송은 일어나지 않습니다.</div>
     </div>
     <div class="fig" aria-label="노트북에는 소개뱅크 몰, 휴대폰에는 회원 개인몰이 켜진 그림">
@@ -119,6 +135,41 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
 </header>
 
 <main>
+  <section class="band" id="about">
+    <div class="in">
+      <h2>데모 설명</h2>
+      <p class="lead">소개뱅크는 회원끼리 소개로 상품을 사고파는 회원제 쇼핑몰입니다. 이 데모는 실제 서비스를 만들기 전에 화면과 업무 흐름을 미리 눌러 보는 시안(설계용 견본)입니다.</p>
+      <div class="about">
+        <div class="ab"><span class="n">1</span><b>누가 보나요</b><p>대표·파트너는 서비스 전체 모습을, 디자이너는 화면을, 개발자는 화면과 규칙이 어떻게 이어지는지를 확인합니다.</p></div>
+        <div class="ab"><span class="n">2</span><b>화면이 이어집니다</b><p>몰에서 주문하면 판매자센터에 주문이 들어오고, 관리자가 승인하면 판매자·회원 화면이 바로 바뀝니다. 역할을 오가며 눌러 보세요.</p></div>
+        <div class="ab"><span class="n">3</span><b>데이터는 예시입니다</b><p>이름·금액·주문은 모두 지어낸 값입니다. 입력한 내용은 이 브라우저(공유 서버로 열면 같은 방 사람들)에만 저장되고, 언제든 처음 상태로 되돌릴 수 있습니다.</p></div>
+        <div class="ab"><span class="n">4</span><b>아직 안 되는 것</b><p>실제 결제·문자 발송·수당 지급은 일어나지 않습니다. 약관과 수당 기준은 변호사·세무사 검토가 끝나면 바뀔 수 있습니다.</p></div>
+      </div>
+      <div class="facts">
+        <div class="box2"><h3>데모에 반영된 주요 규칙</h3>
+          <table class="rule"><tbody>
+            <tr><th>구매</th><td>회원만 살 수 있습니다. 개인몰 손님은 휴대폰 인증으로 간편 가입 후 구매합니다.</td></tr>
+            <tr><th>실적 점수(PV)</th><td>판매가에서 부가세를 빼고 70%를 반영합니다. 예) 11,000원 → 7,000 PV</td></tr>
+            <tr><th>정산</th><td>매일 밤 00:30에 전날 구매 확정분을 계산합니다. 수당의 90%는 바로 출금할 수 있고, 10%는 월말 확정 때까지 정산 대기로 둡니다.</td></tr>
+            <tr><th>출금·중요 승인</th><td>관리자 2명이 차례로 승인해야 처리됩니다.</td></tr>
+            <tr><th>판매가 상한</th><td>상품 하나에 200만 원까지 등록할 수 있습니다.</td></tr>
+            <tr><th>발송 기한</th><td>결제일로부터 3영업일 안에 발송해야 합니다.</td></tr>
+            <tr><th>파손 반품</th><td>비용은 판매자 부담(직매입 상품은 회사 부담), 30일 무료 보관 후 착불 반송합니다.</td></tr>
+          </tbody></table></div>
+        <div class="box2"><h3>자주 나오는 말</h3>
+          <dl class="gl">
+            <dt>판매원</dt><dd>상품을 소개하고 수당을 받는 회원</dd>
+            <dt>소비자 회원</dt><dd>구매만 하는 회원. 실적은 소개한 판매원에게 쌓입니다</dd>
+            <dt>입점 판매자</dt><dd>몰에 상품을 올려 파는 업체</dd>
+            <dt>오피스</dt><dd>판매원이 수당·출금·조직을 보는 화면</dd>
+            <dt>추천 계보도</dt><dd>누가 누구를 소개했는지 보여 주는 그림</dd>
+            <dt>후원(바이너리)</dt><dd>회원을 좌·우 두 줄로 배치해 실적을 견주는 방식</dd>
+            <dt>개인몰</dt><dd>판매원 아이디로 열리는 나만의 쇼핑몰 (예: kim01.sogaebank.com)</dd>
+          </dl></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="roles">
     <div class="in">
       <h2>누구의 화면으로 들어갈까요?</h2>
