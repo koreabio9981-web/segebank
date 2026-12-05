@@ -23,6 +23,7 @@ CREATE TABLE users (
   login_id CITEXT, password_hash TEXT,              -- 간편 소비자 회원은 아이디·비밀번호 없이 휴대폰 인증으로 로그인 (NULL 허용)
   member_type VARCHAR(10) NOT NULL DEFAULT 'GENERAL' CHECK (member_type IN ('GENERAL','CONSUMER')),  -- 일반 회원 / 간편 소비자 회원(판매원 아님, 2026-12-04 결정)
   name TEXT NOT NULL, phone VARCHAR(20), email CITEXT, birth DATE,
+  locale VARCHAR(5) NOT NULL DEFAULT 'ko' CHECK (locale IN ('ko','en')),  -- 화면 언어 (오피스·판매자센터 언어 변환, 2026-12-04)
   ci CHAR(88), di CHAR(64),                       -- 본인확인 결과
   roles TEXT[] NOT NULL DEFAULT '{member}',       -- member / distributor / seller / admin / platform_admin(분양 전체)
   mfa_secret_enc BYTEA,
