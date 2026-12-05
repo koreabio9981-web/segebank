@@ -152,6 +152,8 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
         <div class="flow"><b>① 주문부터 배송까지</b><ol><li><a href="mall.html">몰</a>에서 상품을 장바구니에 담고 결제</li><li>결제 화면에서 포인트 사용 순서 확인 (수당 포인트 10,000원 → 10,341P)</li><li><a href="seller.html#orders">판매자센터 › 주문</a>에서 발주 확인 → 송장 입력</li><li><a href="mall.html#mypage">마이페이지</a>에서 구매 확정</li></ol></div>
         <div class="flow" style="border-top-color:var(--acc)"><b>② 판매자 입점 승인</b><ol><li><a href="seller.html">판매자센터</a> 왼쪽 위에서 "데모: 신규 사용자" 선택 → 입점 신청</li><li><a href="admin.html#sellerApprove">관리자 › 입점 승인</a>에서 승인</li><li>판매자센터로 돌아가 상품 일괄 등록 → "예시 파일로 해 보기"</li></ol></div>
         <div class="flow" style="border-top-color:#1a8f5a"><b>③ 수당 출금 (2인 승인)</b><ol><li><a href="office.html#wallet">오피스 › 포인트 지갑</a>에서 출금 신청 (인증번호 아무 6자리)</li><li><a href="admin.html#withdraw">관리자 › 출금 승인</a>에서 김운영으로 1차 승인</li><li>왼쪽 위에서 박정산으로 바꿔 2차 승인</li></ol></div>
+        <div class="flow" style="border-top-color:#7c4dff"><b>④ 개인몰 손님 → 간편 가입</b><ol><li><a href="myshop.html">내 쇼핑몰</a> 손님 화면에서 "간편 가입" 누르기</li><li><a href="account.html#simple">간편 소비자 가입</a>: 휴대폰 인증 → 가입 완료 (추천인은 몰 주인으로 고정)</li><li><a href="admin.html#binary">관리자 › 후원 계보도</a>에서 회원을 골라 좌·우 실적 보기</li></ol></div>
+        <div class="flow" style="border-top-color:#f59e0b"><b>⑤ 파손 반품 처리</b><ol><li><a href="mall.html#mypage">마이페이지</a>에서 상품 반품 요청</li><li><a href="seller.html#orders">판매자센터 › 주문</a>에서 반품 승인 → 상태 "파손" 선택</li><li><a href="admin.html#damaged">관리자 › 파손 반품</a>에서 모아서 판매자에게 반송</li></ol></div>
       </div>
     </div>
   </section>
@@ -165,17 +167,17 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--sub);padding-
     </div>
   </section>
 </main>
-<footer class="band"><div class="in">소개뱅크 데모 · 시안 단계 (2026-12) · 수당 기준서 v1.0 반영 · 상호·사업자 정보는 실제 정보로 바뀝니다.</div></footer>
+<footer class="band"><div class="in">소개뱅크 데모 · 시안 단계 (2026-12-05 갱신) · 수당 기준서 v1.0 반영 · 상호·사업자 정보는 실제 정보로 바뀝니다.</div></footer>
 
 <script>
 {
   const ROLES = [
-    ['손님 · 회원', '소개뱅크 몰', 'mall.html', 'shopping-bag', 'PC·휴대폰', ['상품 보기·장바구니·결제', '판매 주체 표시 · 포인트 결제', '마이페이지 · 고객센터']],
-    ['처음 오는 손님', '가입 · 유료회원 · 포인트', 'account.html#ref', 'user-plus', '휴대폰', ['추천 링크 가입 4단계', '포인트 충전 · 내 포인트 · 환불', '홈 화면 설치 안내']],
-    ['판매원', '회원 오피스', 'office.html', 'briefcase', 'PC·휴대폰', ['포인트 지갑 · 출금 신청', '수당 4종 · 일별 정산 · 직급', '바이너리·추천 계보도']],
-    ['판매원', '내 쇼핑몰 (분양 A)', 'myshop.html', 'store', '휴대폰', ['개설 4단계 · 공유', '손님 화면 · 진열 상품', '실적 (비회원 구매)']],
-    ['입점 판매자', '판매자센터', 'seller.html', 'package', 'PC·휴대폰', ['입점 신청 → 승인', '상품 개별·일괄 등록', '주문·송장 · 정산']],
-    ['운영자', '관리자', 'admin.html', 'layout-dashboard', 'PC', ['입점 승인 · 판매 정지', '일간 정산 · 2인 승인 출금', '수당 규정 · 유료회원 설정']],
+    ['손님 · 회원', '소개뱅크 몰', 'mall.html', 'shopping-bag', 'PC·휴대폰', ['회원 전용 구매 · 판매자별 배송비', '상품별 구매 확정 · 취소 · 반품', '마이페이지 · 공제번호 · 고객센터']],
+    ['처음 오는 손님', '가입 · 유료회원 · 포인트', 'account.html#ref', 'user-plus', '휴대폰', ['추천 링크 가입 4단계', '간편 소비자 회원 (휴대폰 로그인)', '포인트 충전 · 환불 · 홈 화면 설치']],
+    ['판매원', '회원 오피스', 'office.html', 'briefcase', 'PC·휴대폰', ['SMART79 순서 메뉴 · 전체 메뉴 · 하단 탭', '출금 신청·내역 · 수당 · 일별 정산', '추천·후원 계보도 · 한국어/English']],
+    ['판매원', '내 쇼핑몰 (분양 A)', 'myshop.html', 'store', '휴대폰', ['개설 4단계 · 링크·QR 공유', '손님은 간편 소비자 회원으로 구매', '회원 종류별 실적']],
+    ['입점 판매자', '판매자센터', 'seller.html', 'package', 'PC·휴대폰', ['입점 신청(사업자번호 확인) → 승인', '상품 일괄 등록 · 판매가 상한 확인', '송장 · 발송 기한 · 반품(정상/파손) · 하단 탭']],
+    ['운영자', '관리자', 'admin.html', 'layout-dashboard', 'PC', ['후원(바이너리) 계보도 · 좌·우 실적', '일간 정산 · 2인 승인 출금 · 파손 반품 보관', '판매가 상한 · 공휴일 · 수당 규정']],
     ['판매자 · 본사', '분양 B · C (보류)', 'franchise.html', 'building-2', '보류', ['판매자 독립몰 꾸미기', '분양 업체 · 요금제 · 도메인', '업체 관리자 화면']],
     ['판매원 · 마케팅', '바이럴 3단', 'viral.html', 'share', 'PC·휴대폰', ['소개 3단계 확산 그림', 'SNS 카드뉴스 3장 · QR', '공유 → 구매 → 재공유']],
     ['기획 · 디자인', '전체 화면 목록', 'hub.html', 'layout-grid', 'PC', ['영역별 화면 안내', '직접 해 보기 순서', '피그마·설계서와 같은 순서']],
