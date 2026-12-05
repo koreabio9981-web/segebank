@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이럴 3단 시안</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  body{margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .head h1{font-size:30px;letter-spacing:-.03em}
+  .lead{color:var(--sub);margin:4px 0 16px;max-width:62ch}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:0;z-index:5;padding:8px 0;background:rgba(245,246,251,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .tabs a{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:700;background:rgba(47,107,255,.08);color:var(--pri)}
+  .tabs a.on{background:var(--grad,#2f6bff);color:#fff}
+  section{display:none}section.on{display:block}
+  .two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+  .fig{position:relative;height:440px}
+  .fig svg{position:absolute;inset:0;width:100%;height:100%}
+  .ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin:14px 0 4px}
+  .ctl label b{color:var(--pri)}
+  .ctl input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#2f6bff;height:28px}
+  .lv{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;font-size:14px}
+  .lv div{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .lv div.h{color:var(--sub);font-size:12px;font-weight:600}
+  .lv div.l{text-align:left;font-weight:600}
+  .lv div.t{font-weight:800;border-bottom:0}
+  .warn2{font-size:12px;color:#7a3e00;background:rgba(255,149,0,.12);border-radius:12px;padding:10px 12px;margin-top:12px;line-height:1.6}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .cards img{width:100%;aspect-ratio:1/1;border-radius:18px;display:block;box-shadow:0 10px 30px -12px rgba(16,24,40,.35);background:#fff}
+  .cards figcaption{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+  .form3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .st{display:flex;flex-direction:column;gap:10px}
+  .st .no{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--grad,#2f6bff)}
+  .mini-phone{border:8px solid #1c1c1e;border-radius:30px;background:#fff;overflow:hidden;height:330px;display:flex;flex-direction:column;box-shadow:0 18px 40px -16px rgba(47,107,255,.4)}
+  .mp-top{background:#2f6bff;color:#fff;padding:18px 12px 10px;font-size:12px}
+  .mp-top b{display:block;font-size:14px}
+  .mp-body{padding:10px;font-size:12px;flex:1;background:#f5f6fb;display:flex;flex-direction:column;gap:8px}
+  .mp-btn{background:#2f6bff;color:#fff;text-align:center;border-radius:10px;padding:9px;font-weight:700}
+  .mp-row{background:#fff;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center}
+  .mp-row img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+  .share4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+  .share4 span{background:#fff;border-radius:10px;padding:8px 2px;font-size:11px}
+  .kv3{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+  @media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.form3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.steps3{grid-template-columns:minmax(0,1fr)}.fig{height:360px}}
+</style>
+<link rel="stylesheet" href="assets/ios.css">
+<link rel="stylesheet" href="assets/trend.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/theme-base.css">
+<link rel="stylesheet" href="assets/theme-warm.css">
+<script src="assets/icons.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>바이럴 3단</h1><a class="btn ghost" href="index.html">← 시안 전체 화면 목록</a></div>
+  <p class="lead">내 쇼핑몰 링크 하나가 3단계로 퍼지는 모습, 공유할 카드뉴스 3장, 공유 → 구매 → 재공유 흐름을 한 화면에서 봅니다. 모든 숫자는 예시입니다.</p>
+  <nav class="tabs" id="tabs"><a href="#spread">① 소개 3단계 확산</a><a href="#cards">② SNS 카드뉴스 3장</a><a href="#flow">③ 공유 → 구매 → 재공유</a></nav>
+
+  <!-- ① 확산 -->
+  <section id="s-spread">
+    <div class="two">
+      <div class="card" style="margin:0">
+        <h3>내 링크가 3단계로 퍼지면</h3>
+        <div class="fig" id="fig"><svg id="tree" role="img" aria-label="나에서 시작해 1단계, 2단계, 3단계로 퍼지는 소개 그림"></svg></div>
+      </div>
+      <div class="card ctl" style="margin:0">
+        <h3>가정 바꿔 보기</h3>
+        <div class="steps" id="mode" role="tablist" style="margin:0 0 4px"><div class="on" data-m="ref" role="tab" tabindex="0" style="cursor:pointer">추천 확산</div><div data-m="bin" role="tab" tabindex="0" style="cursor:pointer">바이너리 좌·우</div></div>
+        <div id="binCtl" hidden>
+          <label for="cl">왼쪽 팀 구매 비율 <b id="clv"></b></label><input id="cl" type="range" min="0" max="100" step="5" value="60">
+          <label for="cr">오른쪽 팀 구매 비율 <b id="crv"></b></label><input id="cr" type="range" min="0" max="100" step="5" value="30">
+        </div>
+        <div id="refCtl">
+        <label for="k">1명이 소개하는 사람 <b id="kv"></b></label><input id="k" type="range" min="1" max="5" value="3">
+        <label for="cv">소개받은 사람 중 구매하는 비율 <b id="cvv"></b></label><input id="cv" type="range" min="10" max="100" step="5" value="40">
+        </div>
+        <label for="amt">1인 평균 구매액 <b id="amtv"></b></label><input id="amt" type="range" min="10000" max="200000" step="5000" value="50000">
+        <div class="lv" id="lv" style="margin-top:16px"></div>
+        <div class="warn2">예시 계산입니다. 실제 인원은 이렇게 늘지 않는 경우가 대부분이며, 수당은 수당 기준서(직급별 롤업 개방 단계, 수당 자격, 지급률 한도)에 따라 정해집니다. 수익을 약속하거나 보장하지 않습니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 카드뉴스 -->
+  <section id="s-cards">
+    <div class="card">
+      <h3>카드뉴스 만들기</h3>
+      <div class="form3">
+        <div class="field" style="margin:0"><label for="cp">상품</label><select id="cp"></select></div>
+        <div class="field" style="margin:0;grid-column:span 2"><label for="hook">첫 장 문구 (24자)</label><input id="hook" maxlength="24"></div>
+        <div class="field" style="margin:0"><label for="slug">내 쇼핑몰 주소</label><input id="slug" value="kim01" maxlength="20"></div>
+      </div>
+      <div class="msg" id="cmsg" style="font-size:13px;margin-top:6px"></div>
+    </div>
+    <div class="cards" id="cardOut"></div>
+    <p class="help" style="margin-top:10px">카드를 길게 누르거나(휴대폰) 오른쪽 클릭(PC)하면 이미지로 저장할 수 있습니다. 수익·원금 보장 같은 표현은 넣을 수 없습니다.</p>
+  </section>
+
+  <!-- ③ 흐름 -->
+  <section id="s-flow">
+    <div class="steps3" id="steps3"></div>
+    <div class="card" style="margin-top:16px">
+      <h3>이 흐름에서 실적이 잡히는 방식</h3>
+      <div class="tbl"><table><thead><tr><th>단계</th><th>누가</th><th>무엇을</th><th>실적(PV)</th></tr></thead><tbody>
+        <tr><td>① 공유</td><td>판매원 (김민수)</td><td>내 쇼핑몰 링크·카드뉴스 공유</td><td>없음</td></tr>
+        <tr><td>② 구매</td><td>손님 (비회원)</td><td>개인몰에서 구매 → 구매 확정</td><td>주인(김민수) 실적으로 인정 (기준서 제3조③)</td></tr>
+        <tr><td>② 구매</td><td>손님 (회원 가입 후)</td><td>추천인 김민수로 자동 연결 후 구매</td><td>그 회원 본인 실적 · 김민수는 직추천 수당 대상</td></tr>
+        <tr><td>③ 재공유</td><td>손님 → 판매원 등록(무료)</td><td>자기 쇼핑몰 만들어 다시 공유</td><td>새 판매원의 실적 · 김민수는 롤업(직급별 개방 단계) 대상</td></tr>
+      </tbody></table></div>
+      <p class="help">판매원 등록은 무료이며, 수당은 상품이 구매 확정될 때만 생깁니다. 사람을 모집하는 것만으로는 수당이 생기지 않습니다.</p>
+    </div>
+  </section>
+</div>
+
+<script src="assets/common.js"></script>
+<script src="assets/qrcode.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const BANNED = ['수익 보장', '원금 보장', '월 수익', '확정 수익', '고수익', '무조건', '투자'];
+  const prods = DB.products.filter(p => p.status !== '숨김');
+
+  /* ===== 탭 ===== */
+  function tab(){ const k = (location.hash.slice(1) || 'spread'); const ok = ['spread', 'cards', 'flow'].includes(k) ? k : 'spread';
+    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + ok));
+    document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + ok));
+    if (ok === 'spread') draw(); if (ok === 'cards') makeCards(); }
+  window.addEventListener('hashchange', tab);
+
+  /* ===== ① 확산 그림 ===== */
+  const svg = $('tree'), fig = $('fig');
+  let MODE2 = 'ref';
+  function vals(){ const bin = MODE2 === 'bin'; return {bin, k: bin ? 2 : +$('k').value, cv: +$('cv').value / 100, cl: +$('cl').value / 100, cr: +$('cr').value / 100, amt: +$('amt').value}; }
+  function draw(){
+    const {bin, k, cv, cl, cr, amt} = vals();
+    $('clv').textContent = Math.round(cl * 100) + '%'; $('crv').textContent = Math.round(cr * 100) + '%';
+    $('kv').textContent = k + '명'; $('cvv').textContent = Math.round(cv * 100) + '%'; $('amtv').textContent = won(amt);
+    const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+    const cols = ['#2f6bff', '#7c4dff', '#00a3a3', '#f59e0b'];
+    const levels = [1, k, k * k, k * k * k];
+    const ys = [40, H * 0.36, H * 0.64, H - 40];
+    let out = '';
+    // 각 단계 점 위치 (3단계는 최대 25개만 그리고 나머지는 +N)
+    const pos = levels.map((n, li) => { const show = Math.min(n, li === 3 ? 25 : 25); const gap = (W - 60) / Math.max(show, 1);
+      return Array.from({length: show}, (_, i) => [30 + gap * (i + .5), ys[li]]); });
+    for (let li = 1; li < 4; li++) pos[li].forEach((p, i) => { const parent = pos[li - 1][Math.min(Math.floor(i / k), pos[li - 1].length - 1)];
+      out += `<line x1="${parent[0]}" y1="${parent[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${cols[li]}" stroke-opacity=".35" stroke-width="1.5"/>`; });
+    pos.forEach((arr, li) => arr.forEach((p, i) => { const r = li === 0 ? 20 : li === 1 ? 14 : li === 2 ? 9 : 6;
+      const left = i < arr.length / 2; const rate = bin ? (left ? cl : cr) : cv;
+      const sideN = bin ? arr.length / 2 : arr.length, j = bin && !left ? i - arr.length / 2 : i;
+      const buy = li > 0 && j < Math.round(sideN * rate); /* 표의 구매 인원과 같은 수만큼 색칠 */
+      const cl2 = bin && li > 0 ? (left ? '#2f6bff' : '#7c4dff') : cols[li];
+      out += `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${(buy || li === 0) ? cl2 : '#fff'}" stroke="${cl2}" stroke-width="2"/>`; }));
+    out += `<text x="${pos[0][0][0]}" y="${ys[0] + 5}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">나</text>`;
+    ['나', '1단계', '2단계', '3단계'].forEach((t, li) => { if (li) out += `<text x="8" y="${ys[li] - 16}" font-size="13" font-weight="700" fill="${cols[li]}">${t} · ${levels[li].toLocaleString()}명${levels[li] > pos[li].length ? ' (일부만 표시)' : ''}</text>`; });
+    out += `<g font-size="12" fill="#6b7280"><circle cx="${W - 150}" cy="20" r="6" fill="#2f6bff"/><text x="${W - 140}" y="24">구매</text><circle cx="${W - 90}" cy="20" r="6" fill="#fff" stroke="#2f6bff" stroke-width="2"/><text x="${W - 80}" y="24">아직 구매 안 함</text></g>`;
+    if (bin) out += `<text x="${W * .25}" y="${H * .36 - 26}" text-anchor="middle" font-size="14" font-weight="800" fill="#2f6bff">왼쪽 팀</text><text x="${W * .75}" y="${H * .36 - 26}" text-anchor="middle" font-size="14" font-weight="800" fill="#7c4dff">오른쪽 팀</text><line x1="${W / 2}" y1="${H * .3}" x2="${W / 2}" y2="${H - 20}" stroke="#c7c7cc" stroke-dasharray="4 6"/>`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out;
+    // 표
+    if (bin) {
+      const pvOf = (n, r) => Math.floor(Math.round(n * r) * amt / 1.1 * 0.7);
+      let L = 0, R = 0; const rows = [1, 2, 3].map(li => { const half = levels[li] / 2, a = pvOf(half, cl), b2 = pvOf(half, cr); L += a; R += b2; return [li + '단계', half, a, b2]; });
+      const weak = Math.min(L, R), carry = Math.abs(L - R);
+      $('lv').innerHTML = ['단계', '팀별 인원', '왼쪽 PV', '오른쪽 PV'].map((h, i) => `<div class="h ${i ? '' : 'l'}">${h}</div>`).join('')
+        + rows.map(r => `<div class="l">${r[0]}</div><div>각 ${r[1].toLocaleString()}명</div><div>${r[2].toLocaleString()}</div><div>${r[3].toLocaleString()}</div>`).join('')
+        + `<div class="l t">합계</div><div class="t"></div><div class="t" style="color:#2f6bff">${L.toLocaleString()}</div><div class="t" style="color:#7c4dff">${R.toLocaleString()}</div>`
+        + `<div class="l" style="grid-column:1/-1;text-align:left;white-space:normal;border:0;font-weight:400">소실적(작은 쪽) <b>${weak.toLocaleString()} PV</b> · 큰 쪽 남는 실적 <b>${carry.toLocaleString()} PV</b>는 다음으로 이월(6개월)<br><span style="color:var(--sub)">바이너리 매칭은 매일 전날 소실적의 5% 규정(월 상한·수당 자격 적용, 기준서 제8조). 두 팀이 고르게 클수록 소실적이 커집니다.</span></div>`;
+      return;
+    }
+    let tot = {n: 0, b: 0, s: 0, pv: 0};
+    const rows = [1, 2, 3].map(li => { const n = levels[li], b = Math.round(n * cv), s = b * amt, pv = Math.floor(s / 1.1 * 0.7); tot.n += n; tot.b += b; tot.s += s; tot.pv += pv; return [li + '단계', n, b, pv]; });
+    $('lv').innerHTML = ['', '사람', '구매', 'PV'].map(h => `<div class="h ${h ? '' : 'l'}">${h || '단계'}</div>`).join('')
+      + rows.map(r => `<div class="l">${r[0]}</div><div>${r[1].toLocaleString()}명</div><div>${r[2].toLocaleString()}명</div><div>${r[3].toLocaleString()}</div>`).join('')
+      + `<div class="l t">합계</div><div class="t">${tot.n.toLocaleString()}명</div><div class="t">${tot.b.toLocaleString()}명</div><div class="t">${tot.pv.toLocaleString()}</div>`
+      + `<div class="l" style="grid-column:1/-1;text-align:left;color:var(--sub);font-weight:400;white-space:normal;border:0">구매 금액 합계 ${won(tot.s)} · PV = 공급가(부가세 제외) × 70% · 롤업은 판매원 3대까지(직급이 오르면 최대 10대) 각 1% 규정</div>`;
+  }
+  ['k', 'cv', 'amt', 'cl', 'cr'].forEach(id => $(id).addEventListener('input', draw));
+  document.querySelectorAll('#mode [data-m]').forEach(b => { const go = () => { MODE2 = b.dataset.m; document.querySelectorAll('#mode [data-m]').forEach(x => x.classList.toggle('on', x === b)); $('binCtl').hidden = MODE2 !== 'bin'; $('refCtl').hidden = MODE2 === 'bin'; draw(); };
+    b.addEventListener('click', go); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+  const ro = new ResizeObserver(() => { if ($('s-spread').classList.contains('on')) draw(); }); ro.observe(fig);
+
+  /* ===== ② 카드뉴스 ===== */
+  $('cp').innerHTML = prods.map(p => `<option value="${p.no}">${esc(p.name)}</option>`).join('');
+  const HOOKS = {101: '김장 걱정 끝, 오늘 바로 포기김치', 102: '온 가족 먹는 넉넉한 5kg 김치', 103: '주말 저녁, 집에서 즐기는 양갈비', 201: '하루 끝, 발에게 주는 휴식', 202: '한 포씩 간편하게, 꿀 스틱', 203: '300시간 숙성한 천일염', 205: '매일 마시는 물, 한 번에 30병'};
+  $('hook').value = HOOKS[prods[0].no] || '오늘의 추천 상품';
+  $('cp').addEventListener('change', () => { $('hook').value = HOOKS[$('cp').value] || '오늘의 추천 상품'; makeCards(); });
+  let tmr; ['hook', 'slug'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(makeCards, 250); }));
+  const FONT = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  function loadImg(src){ return new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; }); }
+  function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+  function wrap(g, text, x, y, maxW, lh){ const words = text.split(' '); let line = ''; const lines = [];
+    words.forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }); if (line) lines.push(line);
+    lines.forEach((l, i) => g.fillText(l, x, y + i * lh)); return lines.length; }
+  function cover(g, im, x, y, w, h){ const s = Math.max(w / im.width, h / im.height); const sw = w / s, sh = h / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
+  async function makeCards(){
+    const p = prods.find(x => x.no === +$('cp').value) || prods[0];
+    const hook = $('hook').value.trim() || '오늘의 추천 상품';
+    const slug = ($('slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'kim01');
+    const bad = BANNED.filter(b => hook.includes(b));
+    $('cmsg').className = 'msg ' + (bad.length ? 'bad' : 'ok');
+    $('cmsg').textContent = bad.length ? `쓸 수 없는 표현: ${bad.join(', ')} (방문판매법 위반 위험)` : '';
+    if (bad.length) return;
+    const im = await loadImg(p.img); const url = `https://${slug}.sogaebank.com`;
+    const S = 1080, out = [];
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return [c, c.getContext('2d')]; };
+    // 1장: 후킹
+    { const [c, g] = mk(); if (im) cover(g, im, 0, 0, S, S); else { g.fillStyle = p.color || '#2f6bff'; g.fillRect(0, 0, S, S); }
+      const gr = g.createLinearGradient(0, S * .35, 0, S); gr.addColorStop(0, 'rgba(10,14,40,0)'); gr.addColorStop(1, 'rgba(10,14,40,.85)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      g.fillStyle = '#ffffff'; g.font = `800 92px ${FONT}`; const n = wrap(g, hook, 80, S - 330, S - 160, 112);
+      g.font = `600 40px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('옆으로 넘겨 보세요 →', 80, S - 330 + n * 112 + 30);
+      g.fillStyle = 'rgba(255,255,255,.9)'; rr(g, 70, 70, 260, 64, 32); g.fill(); g.fillStyle = '#2f6bff'; g.font = `800 32px ${FONT}`; g.fillText('소개뱅크 추천', 98, 114);
+      out.push([c, '1장 · 눈길 끌기']); }
+    // 2장: 상품 소개
+    { const [c, g] = mk(); g.fillStyle = '#f5f6fb'; g.fillRect(0, 0, S, S);
+      g.save(); rr(g, 70, 70, S - 140, 560, 40); g.clip(); if (im) cover(g, im, 70, 70, S - 140, 560); else { g.fillStyle = p.color; g.fillRect(70, 70, S - 140, 560); } g.restore();
+      g.fillStyle = '#0b1220'; g.font = `800 60px ${FONT}`; g.fillText(p.name, 80, 710);
+      const disc = p.list > p.price ? Math.round((1 - p.price / p.list) * 100) : 0;
+      g.font = `800 72px ${FONT}`; g.fillStyle = '#2f6bff'; g.fillText(won(p.price), 80, 810);
+      if (disc) { const w = g.measureText(won(p.price)).width; g.font = `700 44px ${FONT}`; g.fillStyle = '#ff3b30'; g.fillText(disc + '% 할인', 110 + w, 808); }
+      g.font = `500 38px ${FONT}`; g.fillStyle = '#4b5563';
+      ['결제·배송·교환은 소개뱅크 본사가 처리', '구매 확정 후 회원 가입하면 적립 혜택'].forEach((t, i) => g.fillText('✓  ' + t, 80, 890 + i * 60));
+      out.push([c, '2장 · 상품 소개']); }
+    // 3장: 링크·QR
+    { const [c, g] = mk(); const gr = g.createLinearGradient(0, 0, S, S); gr.addColorStop(0, '#2f6bff'); gr.addColorStop(1, '#7c4dff'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(S - 80, 120, 260, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.font = `800 76px ${FONT}`; g.fillText('지금 내 쇼핑몰에서', 80, 200); g.fillText('만나 보세요', 80, 290);
+      g.fillStyle = '#fff'; rr(g, 290, 360, 500, 500, 40); g.fill();
+      try { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), cell = Math.floor(420 / n), off = 290 + (500 - cell * n) / 2;
+        g.fillStyle = '#0b1220'; for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) g.fillRect(off + col * cell, 360 + (500 - cell * n) / 2 + r * cell, cell, cell); } catch (e) {}
+      g.fillStyle = '#fff'; g.font = `700 48px ${FONT}`; g.textAlign = 'center'; g.fillText(`${slug}.sogaebank.com`, S / 2, 940);
+      g.font = `500 32px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('QR을 찍거나 주소를 눌러 바로 구매', S / 2, 1000); g.textAlign = 'left';
+      out.push([c, '3장 · 링크·QR']); }
+    const box = $('cardOut'); box.innerHTML = '';
+    out.forEach(([c, t]) => { const f = document.createElement('figure'); f.style.margin = '0';
+      let el; try { el = new Image(); el.src = c.toDataURL('image/jpeg', .9); el.alt = t; }
+      catch (e) { el = c; c.style.cssText = 'width:100%;aspect-ratio:1/1;border-radius:18px;display:block;box-shadow:0 10px 30px -12px rgba(16,24,40,.35)'; } /* 내 컴퓨터에서 연 HTML은 보안상 이미지 변환이 막혀 그림으로만 표시 */
+      const cap = document.createElement('figcaption'); cap.textContent = t; f.append(el, cap); box.append(f); });
+  }
+
+  /* ===== ③ 흐름 ===== */
+  const p1 = prods[0], p2 = prods.find(p => p.no === 201) || prods[1];
+  const pimg = p => p.img ? `<img src="${p.img}" alt="">` : '';
+  $('steps3').innerHTML = [
+    ['① 공유', '판매원 김민수', '내 쇼핑몰을 열고 카카오톡·링크·QR로 공유합니다.', `<div class="mp-top">개설 완료<b>kim01.sogaebank.com</b></div><div class="mp-body"><div class="share4"><span>🔗<br>링크</span><span>QR</span><span>💬<br>카톡</span><span>📤<br>더보기</span></div><div class="mp-row">${pimg(p1)}<div>카드뉴스 3장 준비됨<br><b>② 탭에서 만들기</b></div></div><div class="mp-btn">공유하기</div></div>`, 'myshop.html#done'],
+    ['② 구매', '손님 (친구)', '링크로 들어와 상품을 사면 김민수 쇼핑몰의 실적이 됩니다.', `<div class="mp-top">김민수의 건강한 장바구니<b>kim01.sogaebank.com</b></div><div class="mp-body"><div class="mp-row">${pimg(p1)}<div>${esc(p1.name)}<br><b>${won(p1.price)}</b></div></div><div class="mp-row">${pimg(p2)}<div>${esc(p2.name)}<br><b>${won(p2.price)}</b></div></div><div class="mp-btn">바로 구매</div></div>`, 'myshop.html#shop'],
+    ['③ 재공유', '손님 → 새 판매원', '가입하면 추천인이 자동 연결되고, 무료로 자기 쇼핑몰을 만들어 다시 공유합니다.', `<div class="mp-top">추천 링크로 가입<b>추천인 kim01 (김*수)</b></div><div class="mp-body"><div class="kv3"><span>판매원 등록</span><b>무료</b></div><div class="kv3"><span>내 쇼핑몰</span><b>바로 개설</b></div><div class="kv3"><span>새 주소</span><b>lee22.sogaebank.com</b></div><div class="mp-btn">내 쇼핑몰 만들기</div></div>`, 'account.html#ref'],
+  ].map(([n, who, txt, ph, href]) => `<div class="st card" style="margin:0"><div style="display:flex;gap:10px;align-items:center"><span class="no">${n[0]}</span><div><b style="font-size:17px">${n.slice(2)}</b><div class="help">${who}</div></div></div><p style="margin:0">${txt}</p><div class="mini-phone">${ph}</div><a class="btn ghost" href="${href}" style="text-align:center">실제 화면에서 해 보기 →</a></div>`).join('');
+
+  tab();
+}
+</script>
+</body>
+</html>

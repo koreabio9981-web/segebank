@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회원 가입·포인트 시안</title>
+<link rel="stylesheet" href="assets/common.css">
+<style>
+  body{background:#e9edf5}
+  .stage{display:flex;gap:28px;max-width:1100px;margin:0 auto;padding:28px 16px;align-items:flex-start}
+  .story{flex:1;min-width:0}
+  .story h1{font-size:22px}.story p{color:var(--sub)}
+  .story h4{margin:16px 0 6px;font-size:12px;color:var(--sub)}
+  .story ol{padding-left:0;list-style:none;margin:0}
+  .story li a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:8px;margin-bottom:4px;background:#fff;border:1px solid var(--line)}
+  .story li a.on{border-color:var(--pri);background:var(--pri2);color:var(--pri);font-weight:600}
+  .story li .n{min-width:52px;height:22px;border-radius:11px;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+  .story li a.on .n{background:var(--pri);color:#fff}
+  .rules{font-size:13px;background:#fff;border-radius:10px;padding:14px 16px;border:1px solid var(--line);margin-top:14px}
+  .phone{width:390px;height:780px;flex:none;background:#fff;border-radius:40px;border:10px solid #1d2433;overflow:hidden;position:sticky;top:20px;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+  .ph-top{padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:#fff}
+  .ph-top h2{font-size:16px;flex:1}
+  .ph-top a{font-size:20px;line-height:1}
+  .ph-body{flex:1;overflow-y:auto;padding:16px;background:#f7f8fb}
+  .ph-foot{padding:10px 16px 14px;border-top:1px solid var(--line);background:#fff}
+  .ph-foot button,.ph-foot .btn{width:100%;padding:13px;font-size:15px;text-align:center}
+  .prog{display:flex;gap:4px;margin-bottom:16px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--pri)}
+  .box{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+  .box h3{font-size:15px;margin-bottom:8px}
+  .chk{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .chk:last-child{border-bottom:0}.chk input{width:auto}.chk span{flex:1}.chk a{font-size:12px;color:var(--sub)}
+  .chk.all{font-weight:700;font-size:15px}
+  .big{font-size:26px;font-weight:800}
+  .sub{font-size:12px;color:var(--sub)}
+  .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+  .kv b{font-weight:700}
+  .ref{display:flex;align-items:center;gap:10px;background:var(--pri2);border-radius:10px;padding:12px;color:var(--pri)}
+  .ref b{font-size:16px}
+  .lock{font-size:11px;background:#fff;color:var(--sub);border-radius:6px;padding:2px 6px;margin-left:auto}
+  .pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pay label{border:2px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;font-size:13px;background:#fff;cursor:pointer}
+  .pay label.on{border-color:var(--pri);color:var(--pri);font-weight:700}
+  .pay input{display:none}
+  .logo{text-align:center;font-weight:800;font-size:26px;margin:30px 0 4px}.logo span{color:var(--acc)}
+  .links{display:flex;justify-content:center;gap:14px;font-size:13px;color:var(--sub);margin-top:14px}
+  .sns{display:grid;gap:8px;margin-top:18px}
+  .sns button{padding:12px}
+  .center{text-align:center}
+  .emoji{font-size:46px;text-align:center;margin:18px 0 6px}
+  .steps-i{counter-reset:s;padding:0;list-style:none;margin:0}
+  .steps-i li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px}
+  .steps-i li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .sheet{background:#fff;border-radius:16px 16px 0 0;padding:16px;box-shadow:0 -6px 20px rgba(0,0,0,.12);margin:0 -16px -16px}
+  .warn{font-size:12px;color:#7a5200;background:#fdf2dc;border-radius:8px;padding:10px;margin-top:10px;line-height:1.6}
+  .okbox{font-size:12px;color:#145c3b;background:#e4f5ec;border-radius:8px;padding:10px;margin-top:10px;line-height:1.6}
+  .hist{font-size:13px}.hist div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+  .plus{color:var(--ok)}.minus{color:var(--bad)}
+  @media (max-width:860px){
+    .stage{padding:0;display:flex;flex-direction:column-reverse}
+    .story{padding:16px}
+    .phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;position:relative;top:0;box-shadow:none}
+  }
+</style>
+<link rel="stylesheet" href="assets/ios.css">
+<link rel="stylesheet" href="assets/trend.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="assets/theme-base.css">
+<link rel="stylesheet" href="assets/theme-warm.css">
+<script src="assets/icons.js" defer></script>
+</head>
+<body>
+<div class="stage">
+  <div class="story">
+    <span class="mock">시안 · 개발 전</span>
+    <h1 style="margin-top:8px">회원 가입 · 유료회원 · 포인트 (휴대폰 화면)</h1>
+    <p>추천 링크로 들어온 손님이 가입하고, 원하면 포인트를 충전하고, 남은 포인트를 환불받는 흐름입니다. 휴대폰 안의 버튼을 누르면 순서대로 넘어갑니다.</p>
+    <div id="list"></div>
+    <div class="rules"><b>확정 규칙 (설계서 기준)</b><br>
+      ① 추천 링크 <b>/r/kim01</b>로 들어오면 추천인이 자동 입력되고 바꿀 수 없음<br>
+      ①-1 <b>비회원 거래 불가</b>: 구매는 회원만. 개인몰·추천 링크에서는 <b>간편 가입(소비자 회원)</b> 가능: 휴대폰 본인인증만, 아이디·비밀번호 없음, 판매원 아님, 추천인 = 개인몰 주인 자동·변경 불가. 소비자 회원 구매 PV는 개인몰 주인 본인 구매 PV (2026-12-04 결정)<br>
+      ② 판매원 등록은 <b>무료</b>(운영 모드 1). 포인트 충전은 선택<br>
+      ③ 150만 원 결제 → 충전 포인트 1,500,000P(1P=1원). <b>충전만으로는 PV·수당 없음</b>, 포인트로 산 상품이 구매 확정될 때 PV 발생<br>
+      ④ 충전 포인트: 5년, 환불 가능 / 보너스 포인트: 환불 불가, 지급한 달 말일 소멸<br>
+      ⑤ 회원끼리 포인트 보내기 없음<br>
+      ⑥ 결제 시 사용 순서: 보너스·적립금 → 충전 포인트 → 수당 포인트(출금 가능 잔액, 원천징수 3.3% 포함 차감: 10,000원 = 10,341P)<br>
+      ⑦ 보너스 비율 기본값 0%. 이 시안의 5%는 관리자 설정 예시<br><br>
+      <a href="index.html" style="color:var(--pri)">← 시안 전체 화면 목록</a> · <a href="#" onclick="resetAcc()" style="color:var(--pri)">이 시안 처음부터</a></div>
+  </div>
+  <div class="phone" id="phone"></div>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+if (!DB.acc) DB.acc = {agree:{tos:false, priv:false, mlm:false, mkt:false}, phone:'', verified:false, id:'', pay:'card', amount:1500000, charged:false, refund:false};
+const A = DB.acc;
+if (!A.sAgree) Object.assign(A, {sAgree:{tos:false, priv:false, mkt:false}, sPhone:'', sVerified:false});  // 간편 가입(소비자 회원) 상태
+const CFG = {amount:1500000, bonusRate:5, discount:10, expireYears:5};  // 관리자 설정값 (시안). bonusRate 기본값은 0%, 5%는 설정 예시
+const pt = n => n.toLocaleString() + 'P';
+function resetAcc(){ delete DB.acc; save(); location.hash = ''; location.reload(); }
+const prog = (n, of = 4) => `<div class="prog">${Array.from({length:of}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+const refBox = () => `<div class="ref"><span>👤</span><div><div class="sub" style="color:var(--pri)">추천인</div><b>kim01 (김*수)</b></div><span class="lock">자동 입력 · 변경 불가</span></div>`;
+
+/* 화면 정의: key → [그룹, ID, 목록 이름, 상단 제목, 본문, 하단] */
+const V = {
+  login: ['로그인', 'ACC-01', '로그인', '', () => `
+    <div class="logo">소개뱅크 <span>몰</span></div><p class="center sub">아이디로 로그인하세요</p>
+    <div class="field" style="margin-top:22px"><label>아이디</label><input placeholder="아이디" value=""></div>
+    <div class="field"><label>비밀번호</label><input type="password" placeholder="비밀번호"></div>
+    <label class="chk" style="border:0"><input type="checkbox" checked><span>로그인 상태 유지</span></label>
+    <button style="width:100%;padding:13px;margin-top:6px" onclick="toast('시안: 로그인 완료');location.hash='installHint'">로그인</button>
+    <button class="ghost" style="width:100%;padding:13px;margin-top:8px" onclick="toast('시안: 휴대폰 본인인증 후 로그인 완료');location.hash='installHint'">📱 휴대폰 인증으로 로그인</button>
+    <p class="sub center" style="margin-top:6px">간편 가입(소비자 회원)은 아이디 없이 휴대폰 인증으로 로그인합니다. (2026-12-04 결정)</p>
+    <div class="links"><a href="#find">아이디·비밀번호 찾기</a><span>|</span><a href="#ref">회원가입</a></div>
+    <div class="sns"><button class="ghost">카카오로 시작하기 (2단계)</button><button class="ghost">네이버로 시작하기 (2단계)</button></div>
+    <p class="sub center" style="margin-top:14px">간편 로그인도 가입할 때 휴대폰 본인인증은 한 번 필요합니다.</p>`, () => ''],
+  find: ['로그인', 'ACC-02', '아이디·비밀번호 찾기', '아이디·비밀번호 찾기', () => `
+    <div class="bar" style="margin-bottom:14px"><button class="sm">아이디 찾기</button><button class="sm ghost">비밀번호 재설정</button></div>
+    <div class="box"><h3>휴대폰 본인인증으로 찾기</h3><p class="sub">가입할 때 인증한 휴대폰 번호로 찾습니다. 이메일 찾기는 제공하지 않습니다.</p>
+      <button class="ghost" style="width:100%;margin-top:10px">휴대폰 본인인증</button></div>
+    <div class="box"><h3>인증 결과 (예시)</h3><div class="kv"><span>아이디</span><b>hong**</b></div><div class="kv"><span>가입일</span><b>2026-11-28</b></div></div>`,
+    () => `<a class="btn" href="#login">로그인하러 가기</a>`],
+  ref: ['회원가입', 'ACC-03', '추천 링크로 들어옴', '', () => `
+    <div class="sub" style="margin-bottom:8px">sogaebank.com/r/kim01</div>
+    <div class="emoji">🤝</div>
+    <h2 class="center" style="font-size:20px">김*수님이 소개뱅크에<br>초대했어요</h2>
+    <p class="center sub" style="margin:8px 0 18px">가입하면 김*수님이 추천인으로 자동 연결됩니다.</p>
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><h3>가입 방법 고르기</h3>
+      <div class="kv"><span>간편 가입 (소비자 회원)</span><b>휴대폰 인증만 · 쇼핑용</b></div>
+      <div class="kv"><span>일반 회원가입</span><b>아이디 생성 · 판매원 등록 가능</b></div>
+      <div class="kv"><span>포인트 충전</span><b>선택</b></div></div>
+    <div class="notice-box" style="font-size:12px">구매는 회원만 할 수 있어요(비회원 주문 없음). 간편 가입은 아이디·비밀번호 없이 휴대폰 본인인증만으로 1분이면 끝나고, 다음 로그인도 휴대폰 인증으로 합니다. 판매원은 아니며, 나중에 오피스에서 판매원으로 등록할 수 있어요. (2026-12-04 결정)</div>
+    <p class="sub">이 안내에는 수익·소득 금액을 표시하지 않습니다(방문판매법 표시 기준).</p>`,
+    () => `<a class="btn" href="#simple">간편 가입 (휴대폰 인증만, 쇼핑용)</a><a class="btn ghost" style="margin-top:8px" href="#terms">일반 회원가입 (판매원 등록 가능)</a>`],
+  terms: ['회원가입', 'ACC-04', '① 약관 동의', '회원가입', () => prog(1) + `
+    <div class="box">
+      <label class="chk all"><input type="checkbox" ${Object.values(A.agree).every(Boolean) ? 'checked' : ''} onchange="agreeAll(this.checked)"><span>전체 동의</span></label>
+      ${[['tos', '(필수) 이용약관'], ['priv', '(필수) 개인정보 수집·이용'], ['mlm', '(필수) 다단계판매 안내 확인'], ['mkt', '(선택) 혜택·이벤트 알림 받기']].map(([k, t]) => `<label class="chk"><input type="checkbox" ${A.agree[k] ? 'checked' : ''} onchange="A.agree.${k}=this.checked;save();draw()"><span>${t}</span><a href="#" onclick="toast('약관 전문: docs/terms 참고');return false">보기</a></label>`).join('')}
+    </div>
+    <p class="sub">만 19세 미만은 법정대리인 동의가 있어야 가입할 수 있고, 판매원으로는 등록할 수 없습니다(약관 제4조③, 변호사 확인 권장).</p>
+    <p class="sub">약관과 수당 기준서는 <b>한국어본이 우선</b>합니다. 영어 화면은 참고용입니다(약관 제21조).</p>`,
+    () => `<button onclick="next('terms')">다음</button>`],
+  verify: ['회원가입', 'ACC-05', '② 휴대폰 본인인증', '회원가입', () => prog(2) + `
+    <div class="box"><h3>휴대폰 본인인증</h3><p class="sub">한 사람이 하나의 아이디만 만들 수 있도록 확인합니다.</p>
+      <div class="field" style="margin-top:10px"><label>통신사</label><select><option>SKT</option><option>KT</option><option>LG U+</option><option>알뜰폰</option></select></div>
+      <div class="field"><label>휴대폰 번호</label><input value="${A.phone}" placeholder="010-0000-0000" oninput="A.phone=this.value;save()"></div>
+      <button class="ghost" style="width:100%" onclick="A.verified=true;save();draw();toast('시안: 인증되었습니다')">${A.verified ? '✔ 인증 완료' : '인증번호 받기'}</button>
+    </div>
+    ${A.verified ? `<div class="okbox">홍길동 · 1990-01-01 · 본인 확인이 끝났습니다.</div>` : ''}
+    <p class="sub" style="margin-top:10px">주민등록번호는 여기서 받지 않습니다. 수당을 받게 될 때 한 번만 등록합니다.</p>`,
+    () => `<button onclick="next('verify')">다음</button>`],
+  account: ['회원가입', 'ACC-06', '③ 아이디·비밀번호', '회원가입', () => prog(3) + `
+    <div class="box">
+      <div class="field"><label>아이디 <i>*</i></label><input id="uid" value="${A.id}" placeholder="영문 소문자·숫자 4~16자" oninput="idMsg()"><div class="msg" id="idMsg"></div></div>
+      <div class="field"><label>비밀번호 <i>*</i></label><input type="password" value="password1!"><div class="msg ok">✔ 10자 이상, 영문·숫자·특수문자 포함</div></div>
+      <div class="field"><label>비밀번호 확인 <i>*</i></label><input type="password" value="password1!"><div class="msg ok">✔ 일치합니다</div></div>
+      <div class="field"><label>이메일 (선택)</label><input placeholder="주문 안내를 받을 이메일"></div>
+    </div>`,
+    () => `<button onclick="next('account')">다음</button>`],
+  sponsor: ['회원가입', 'ACC-07', '④ 추천인 확인', '회원가입', () => prog(4) + `
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><h3>판매원으로도 등록할까요?</h3>
+      <label class="opt" style="display:block;padding:10px 0"><input type="radio" name="role" checked style="width:auto"> 일반 회원으로 가입 (쇼핑만)</label>
+      <label class="opt" style="display:block;padding:10px 0"><input type="radio" name="role" style="width:auto"> 판매원으로 등록 (무료, 오피스에서 언제든 변경)</label>
+      <p class="sub">판매원 등록에 비용이 들지 않습니다. 포인트 충전은 판매원 등록 조건이 아닙니다.</p></div>
+    <p class="sub">추천인은 가입 후 바꿀 수 없습니다. 후원(바이너리) 위치 변경은 본인·기존·새 후원인 동의와 회사 승인이 필요합니다 (기준서 제4조②).</p>`,
+    () => `<button onclick="location.hash='joined'">가입 완료</button>`],
+  joined: ['회원가입', 'ACC-08', '가입 완료 · 홈 화면 설치', '', () => `
+    <div class="emoji">🎉</div><h2 class="center" style="font-size:20px">${esc(A.id || 'hong01')}님, 가입을 축하해요!</h2>
+    <p class="center sub" style="margin:6px 0 16px">추천인: kim01 (김*수)</p>
+    <div class="box"><h3>📲 앱처럼 홈 화면에 추가하기</h3><p class="sub">주소창 없이 바로 열리고, 주문·배송 알림을 받을 수 있어요.</p>
+      <button class="ghost" style="width:100%;margin-top:10px" onclick="location.hash='install'">설치 방법 보기</button></div>
+    <div class="box"><h3>포인트 충전 (선택)</h3><p class="sub">충전하지 않아도 쇼핑과 판매원 활동을 모두 할 수 있어요.</p>
+      <a class="btn ghost" style="width:100%;text-align:center;margin-top:10px" href="#member">유료회원 안내 보기</a></div>`,
+    () => `<a class="btn" href="mall.html">쇼핑 시작하기</a>`],
+  simple: ['회원가입', 'ACC-18', '간편 가입 (소비자 회원)', '간편 가입', () => prog(1, 2) + `
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><h3>① 약관 동의</h3>
+      <label class="chk all"><input type="checkbox" ${Object.values(A.sAgree).every(Boolean) ? 'checked' : ''} onchange="sAgreeAll(this.checked)"><span>전체 동의</span></label>
+      ${[['tos', '(필수) 이용약관'], ['priv', '(필수) 개인정보 수집·이용'], ['mkt', '(선택) 혜택·이벤트 알림 받기']].map(([k, t]) => `<label class="chk"><input type="checkbox" ${A.sAgree[k] ? 'checked' : ''} onchange="A.sAgree.${k}=this.checked;save();draw()"><span>${t}</span><a href="#" onclick="toast('약관 전문: docs/terms 참고');return false">보기</a></label>`).join('')}
+      <p class="sub" style="margin-top:6px">다단계판매 안내 확인은 판매원으로 등록할 때 받습니다.</p></div>
+    <div class="box"><h3>② 휴대폰 본인인증</h3><p class="sub">아이디·비밀번호는 만들지 않아요. 다음 로그인도 이 휴대폰 인증으로 합니다. 한 사람당 한 계정만 가입됩니다.</p>
+      <div class="field" style="margin-top:10px"><label>통신사</label><select><option>SKT</option><option>KT</option><option>LG U+</option><option>알뜰폰</option></select></div>
+      <div class="field"><label>휴대폰 번호</label><input value="${A.sPhone}" placeholder="010-0000-0000" oninput="A.sPhone=this.value;save()"></div>
+      <button class="ghost" id="sVerify" style="width:100%" onclick="A.sVerified=true;save();draw();toast('시안: 인증되었습니다')">${A.sVerified ? '✔ 인증 완료' : '인증번호 받기'}</button>
+      ${A.sVerified ? `<div class="okbox">홍길동 · 1990-01-01 · 본인 확인이 끝났습니다.</div>` : ''}</div>
+    <p class="sub">만 19세 미만은 법정대리인 동의가 있어야 가입할 수 있습니다(약관 제4조③). 주민등록번호는 받지 않습니다.</p>`,
+    () => `<button id="sNext" onclick="next('simple')">가입 완료</button>`],
+  simpleDone: ['회원가입', 'ACC-19', '간편 가입 완료', '', () => prog(2, 2) + `
+    <div class="emoji">🎉</div><h2 class="center" style="font-size:20px">소비자 회원 가입이 끝났어요!</h2>
+    <p class="center sub" style="margin:6px 0 16px">이제 김*수님 쇼핑몰에서 바로 구매할 수 있어요.</p>
+    ${refBox()}
+    <div class="box" style="margin-top:12px"><div class="kv"><span>회원 구분</span><b>소비자 회원 (판매원 아님)</b></div><div class="kv"><span>로그인</span><b>휴대폰 인증</b></div><div class="kv"><span>추천인</span><b>kim01 · 변경 불가</b></div></div>
+    <div class="okbox">판매원이 아니므로 수당은 없습니다. 판매원 활동을 원하면 나중에 <b>오피스 › 판매원 등록</b>에서 무료로 등록할 수 있어요(그때 아이디·비밀번호와 다단계판매 안내 확인을 추가로 받습니다).</div>`,
+    () => `<a class="btn" href="myshop.html#shop">쇼핑 계속하기</a>`],
+  install: ['앱 설치·안내', 'ACC-09', '홈 화면 설치 방법', '홈 화면에 추가', () => `
+    <div class="bar" style="margin-bottom:12px"><button class="sm">아이폰</button><button class="sm ghost">안드로이드</button></div>
+    <div class="box"><h3>아이폰 (사파리)</h3><ol class="steps-i"><li>아래쪽 가운데 <b>공유 버튼(□↑)</b>을 누릅니다.</li><li>목록을 내려 <b>홈 화면에 추가</b>를 누릅니다.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol></div>
+    <div class="box"><h3>안드로이드 (크롬)</h3><ol class="steps-i"><li>화면 아래 <b>[앱 설치]</b> 안내가 뜨면 누릅니다.</li><li>안내가 없으면 오른쪽 위 <b>⋮ → 앱 설치</b>.</li></ol></div>
+    <p class="sub">알림 허용은 첫 주문을 마친 뒤에 물어봅니다.</p>`,
+    () => `<a class="btn" href="#joined">확인</a>`],
+  installHint: ['앱 설치·안내', 'ACC-10', '설치 안내 (3번째 방문)', '', () => `
+    <div style="opacity:.35"><div class="logo" style="margin-top:8px">소개뱅크 <span>몰</span></div>
+      <div class="box" style="height:120px"></div><div class="box" style="height:160px"></div><div class="box" style="height:120px"></div></div>
+    <div class="sheet"><b style="font-size:15px">📲 소개뱅크를 홈 화면에 추가할까요?</b>
+      <p class="sub" style="margin:6px 0 12px">다음부터 한 번에 열리고 배송 알림을 받을 수 있어요.</p>
+      <div style="display:flex;gap:8px"><button class="ghost" style="flex:1" onclick="toast('7일 동안 다시 묻지 않습니다')">나중에</button><button style="flex:1" onclick="location.hash='install'">추가하기</button></div></div>`,
+    () => ''],
+  offline: ['앱 설치·안내', 'ACC-11', '인터넷 끊김 안내', '', () => `
+    <div class="emoji" style="margin-top:80px">📡</div><h2 class="center" style="font-size:18px">인터넷 연결이 끊겼어요</h2>
+    <p class="center sub" style="margin:8px 0 18px">연결되면 자동으로 다시 불러옵니다.<br>결제 중이었다면 주문 내역에서 결과를 꼭 확인하세요.</p>
+    <div class="box"><h3>최근 본 화면</h3><div class="kv"><span>유기농 배추김치 2kg</span><span class="sub">저장됨</span></div><div class="kv"><span>내 포인트 지갑</span><span class="sub">11:20 기준</span></div></div>`,
+    () => `<button onclick="toast('다시 연결 중…')">다시 시도</button>`],
+  member: ['유료회원·포인트', 'ACC-12', '유료회원 안내', '유료회원 (포인트 충전)', () => `
+    <div class="box" style="background:var(--side);color:#fff;border:0"><div class="sub" style="color:#c9d2e6">유료회원 결제 금액</div><div class="big">${won(CFG.amount)}</div>
+      <div style="margin-top:6px">→ 충전 포인트 <b>${pt(CFG.amount)}</b> + 보너스 <b>${pt(CFG.amount * CFG.bonusRate / 100)}</b> <span style="font-size:11px;color:#c9d2e6">(보너스 ${CFG.bonusRate}%: 관리자 설정 예시)</span></div></div>
+    <div class="box"><h3>혜택</h3><div class="kv"><span>포인트로 상품 구매</span><b>1P = 1원</b></div><div class="kv"><span>유료회원 할인</span><b>소개뱅크 판매 상품 ${CFG.discount}%</b></div><div class="kv"><span>충전 포인트 유효기간</span><b>${CFG.expireYears}년</b></div></div>
+    <div class="box"><h3>꼭 알아 두세요</h3>
+      <div class="kv"><span>충전만으로 실적·수당</span><b style="color:var(--bad)">없음</b></div>
+      <div class="kv"><span>실적(PV) 생기는 때</span><b>포인트로 산 상품 구매 확정 시</b></div>
+      <div class="kv"><span>판매원 등록</span><b>충전과 상관없이 무료</b></div>
+      <div class="kv"><span>보너스 포인트</span><b>환불 불가 · 이번 달 말일 소멸</b></div>
+      <div class="kv"><span>회원끼리 포인트 보내기</span><b>불가</b></div></div>
+    <div class="box"><h3>환불 규칙</h3><div class="kv"><span>7일 이내 · 사용 안 함</span><b>전액 환불</b></div><div class="kv"><span>일부 사용 후</span><b>남은 충전 포인트 환불</b></div><div class="kv"><span>탈퇴</span><b>남은 충전 포인트 환불 후 탈퇴</b></div></div>
+    <p class="sub">금액·보너스율·할인율은 관리자가 바꿀 수 있으며, 이미 결제한 회원에게는 소급하지 않습니다. 보너스율 기본값은 0%이고, 이 화면의 ${CFG.bonusRate}%는 관리자 설정 예시입니다.</p>`,
+    () => `<a class="btn" href="#charge">충전하기</a>`],
+  charge: ['유료회원·포인트', 'ACC-13', '충전 결제', '포인트 충전', () => `
+    <div class="box"><h3>충전 금액</h3><div class="big">${won(CFG.amount)}</div><p class="sub">유료회원 금액은 관리자 설정값입니다. 1인 충전 한도: 연 1회(설정).</p></div>
+    <div class="box"><h3>받는 포인트</h3><div class="kv"><span>충전 포인트</span><b>${pt(CFG.amount)}</b></div><div class="kv"><span>보너스 포인트 (${CFG.bonusRate}%, 관리자 설정 예시)</span><b>${pt(CFG.amount * CFG.bonusRate / 100)}</b></div><div class="kv"><span>실적(PV)</span><b>0 (구매 확정 때 발생)</b></div></div>
+    <div class="box"><h3>결제 수단</h3><div class="pay">${[['card', '신용카드'], ['bank', '계좌이체'], ['vbank', '무통장입금']].map(([k, t]) => `<label class="${A.pay === k ? 'on' : ''}"><input type="radio" name="pay" onchange="A.pay='${k}';save();draw()">${t}</label>`).join('')}</div>
+      <p class="sub" style="margin-top:8px">간편결제·상품권·포인트로는 충전할 수 없습니다(자금 세탁 방지).</p></div>
+    <label class="chk" style="border:0"><input type="checkbox" id="ag"><span>환불 규칙과 유의사항을 확인했습니다 (필수)</span></label>`,
+    () => `<button onclick="if(!document.getElementById('ag').checked)return toast('필수 확인에 동의해 주세요');A.charged=true;save();location.hash='charged'">${won(CFG.amount)} 결제하기</button>`],
+  charged: ['유료회원·포인트', 'ACC-14', '충전 완료', '', () => `
+    <div class="emoji">💳</div><h2 class="center" style="font-size:20px">충전이 완료되었어요</h2>
+    <div class="box" style="margin-top:16px"><div class="kv"><span>충전 포인트</span><b>${pt(CFG.amount)}</b></div><div class="kv"><span>보너스 포인트</span><b>${pt(CFG.amount * CFG.bonusRate / 100)}</b></div><div class="kv"><span>충전 포인트 유효기간</span><b>2031-11-28까지</b></div><div class="kv"><span>보너스 소멸일</span><b>2026-11-30</b></div></div>
+    <div class="warn">⚠ 보너스 포인트는 이번 달 말일(11-30)에 사라집니다. 결제할 때 가장 먼저 쓰입니다.</div>
+    <p class="sub" style="margin-top:10px">영수증과 충전 내역은 오피스 › 내 포인트 지갑에서 볼 수 있습니다.</p>`,
+    () => `<a class="btn" href="mall.html">포인트로 쇼핑하기</a>`],
+  wallet: ['유료회원·포인트', 'ACC-15', '내 포인트 (휴대폰)', '내 포인트', () => `
+    <div class="box"><div class="sub">쇼핑에 쓸 수 있는 포인트</div><div class="big">${pt(1500000 + 75000 + 418300)}</div>
+      <div class="kv"><span>① 보너스·적립금</span><b>${pt(75000)}</b></div><div class="kv"><span>② 충전 포인트 <span class="b ok">환불 가능</span></span><b>${pt(1500000)}</b></div><div class="kv"><span>③ 수당 포인트 <span class="b n">출금 가능</span></span><b>${pt(418300)}</b></div>
+      <p class="sub" style="margin-top:6px">결제할 때 ①→②→③ 순서로 쓰입니다(결제 화면에서 바꿀 수 있음). 수당 포인트로 결제하면 원천징수 3.3%가 함께 차감됩니다(예: 10,000원 결제 = 10,341P 차감). 수당 포인트는 쇼핑 포인트로 바꾸거나 보낼 수 없습니다.</p></div>
+    <div class="box hist"><h3>사용 내역</h3><div><span>11-28 충전</span><b class="plus">+1,500,000</b></div><div><span>11-28 보너스 (11-30 소멸)</span><b class="plus">+75,000</b></div><div><span>11-27 유기농 배추김치 5kg</span><b class="minus">-58,900</b></div><div><span>11-26 일간 정산 수당</span><b class="plus">+21,600</b></div></div>`,
+    () => `<a class="btn ghost" href="#refund">남은 충전 포인트 환불 신청</a>`],
+  refund: ['유료회원·포인트', 'ACC-16', '충전 포인트 환불 신청', '환불 신청', () => `
+    <div class="box"><h3>환불 가능 금액</h3><div class="big">${won(1500000 - 58900)}</div>
+      <div class="kv"><span>충전 포인트 잔액</span><b>${pt(1500000 - 58900)}</b></div><div class="kv"><span>보너스 포인트</span><b>환불 제외</b></div><div class="kv"><span>환불 수수료</span><b>없음 (약관 확인 필요)</b></div></div>
+    <div class="box"><h3>받을 계좌</h3><div class="kv"><span>국민은행</span><b>***-7890 (본인)</b></div><p class="sub">본인 명의 계좌로만 환불합니다. 계좌를 바꾸면 본인인증을 다시 합니다.</p></div>
+    <div class="field"><label>환불 사유 (선택)</label><select><option>더 이상 이용하지 않음</option><option>탈퇴 예정</option><option>기타</option></select></div>
+    <div class="warn">환불하면 남은 충전 포인트가 0P가 됩니다. 영업일 3일 안에 입금됩니다(운영 기준, 확인 필요).</div>`,
+    () => `<button onclick="A.refund=true;save();location.hash='refunded'">환불 신청하기</button>`],
+  refunded: ['유료회원·포인트', 'ACC-17', '환불 신청 완료', '', () => `
+    <div class="emoji">✅</div><h2 class="center" style="font-size:20px">환불 신청을 받았어요</h2>
+    <div class="box" style="margin-top:16px"><div class="kv"><span>신청 금액</span><b>${won(1441100)}</b></div><div class="kv"><span>상태</span><b><span class="b warn">처리 대기</span></b></div><div class="kv"><span>입금 예정</span><b>12-01 (영업일 3일 안)</b></div></div>
+    <p class="sub">관리자 › 포인트 관리 › 환불 요청에서 처리합니다. 처리 결과는 문자로 알려 드립니다.</p>`,
+    () => `<a class="btn" href="#wallet">내 포인트로 돌아가기</a>`],
+};
+
+/* ===== 동작 ===== */
+function sAgreeAll(v){ Object.keys(A.sAgree).forEach(k => A.sAgree[k] = v); save(); draw(); }
+function agreeAll(v){ Object.keys(A.agree).forEach(k => A.agree[k] = v); save(); draw(); }
+function idMsg(){ const v = document.getElementById('uid').value.trim(); const el = document.getElementById('idMsg'); if (!v) { el.textContent = ''; return false; }
+  let k = 'ok', m = '✔ 사용할 수 있는 아이디입니다';
+  if (!/^[a-z0-9]{4,16}$/.test(v)) [k, m] = ['bad', '영문 소문자·숫자 4~16자로 입력하세요'];
+  else if (['admin', 'kim01', 'lee22', 'root'].includes(v)) [k, m] = ['bad', '이미 사용 중인 아이디입니다'];
+  el.className = 'msg ' + k; el.textContent = m; A.id = v; save(); return k === 'ok'; }
+function next(from){
+  if (from === 'terms'){ if (!(A.agree.tos && A.agree.priv && A.agree.mlm)) return toast('필수 약관에 동의해 주세요'); location.hash = 'verify'; }
+  if (from === 'verify'){ if (!A.verified) return toast('본인인증을 해 주세요'); location.hash = 'account'; }
+  if (from === 'simple'){ if (!(A.sAgree.tos && A.sAgree.priv)) return toast('필수 약관에 동의해 주세요'); if (!A.sVerified) return toast('휴대폰 본인인증을 해 주세요'); location.hash = 'simpleDone'; }
+  if (from === 'account'){ if (!idMsg()) return toast('아이디를 확인해 주세요'); location.hash = 'sponsor'; }
+}
+function draw(){
+  let key = location.hash.slice(1); if (!V[key]) key = 'ref';
+  const groups = {}; Object.entries(V).forEach(([k, v]) => (groups[v[0]] = groups[v[0]] || []).push([k, v]));
+  document.getElementById('list').innerHTML = Object.entries(groups).map(([g, items]) => `<h4>${g}</h4><ol>` + items.map(([k, v]) => `<li><a href="#${k}" class="${k === key ? 'on' : ''}"><span class="n">${v[1]}</span>${v[2]}</a></li>`).join('') + '</ol>').join('');
+  const [, , , title, body, foot] = V[key];
+  const ph = document.getElementById('phone');
+  ph.innerHTML = (title ? `<div class="ph-top"><a href="javascript:history.back()">‹</a><h2>${title}</h2></div>` : '')
+    + `<div class="ph-body">${body()}</div>` + (foot() ? `<div class="ph-foot">${foot()}</div>` : '');
+  if (key === 'account') idMsg();
+  if (innerWidth <= 860) scrollTo(0, 0);
+}
+window.rerender = draw;
+window.addEventListener('hashchange', draw); draw();
+</script>
+</body>
+</html>
