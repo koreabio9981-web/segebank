@@ -1,0 +1,8 @@
+services:
+  sogaebank-demo:
+    build: .
+    image: sogaebank-demo:2026-12-05
+    container_name: sogaebank-demo
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

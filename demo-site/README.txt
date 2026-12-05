@@ -30,3 +30,15 @@ assets/         공통 스타일·스크립트
 - 오피스·관리자·판매자센터 메뉴를 SMART79 순서로 정리 (전체 메뉴, 휴대폰 하단 탭, 한국어/English)
 - 관리자 후원(바이너리) 계보도, 파손 반품 보관, 판매가 상한(200만 원)·공휴일 설정
 - 간편 소비자 회원 가입(휴대폰 로그인), 회원 전용 구매(비회원 거래 불가)
+
+[Docker로 띄우기]
+준비: Docker Desktop(윈도우·맥) 또는 Docker Engine(리눅스 서버) 설치
+1. 이 폴더(압축 푼 폴더)에서 터미널을 엽니다.
+2. docker compose up -d --build
+3. 브라우저에서 http://localhost:8080 (서버라면 http://서버주소:8080)
+- 상태 확인: docker compose ps   (STATUS 에 healthy)
+- 로그 보기: docker compose logs -f
+- 끄기:     docker compose down
+- 화면 파일을 고친 뒤에는 2번을 다시 실행합니다.
+- 포트를 바꾸려면 docker-compose.yml 의 "8080:8080" 앞 숫자를 바꿉니다 (예: "80:8080").
+- 외부에 공개할 때는 앞단에 HTTPS(인증서)를 붙이세요. 이 컨테이너는 HTTP만 제공합니다.
