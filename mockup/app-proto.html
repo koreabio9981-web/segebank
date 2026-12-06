@@ -106,6 +106,27 @@ input,select{font:inherit;color:var(--ink)}
 .tl li:last-child{border-bottom:0}
 .av{width:36px;height:36px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
 .empty{color:var(--sub);text-align:center;padding:50px 10px}
+.tree{position:relative;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
+.tree ul{display:flex;justify-content:center;padding:16px 0 0;margin:0;position:relative;list-style:none}
+.tree>ul{padding-top:0;width:max-content;min-width:100%}
+.tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:16px 3px 0}
+.tree>ul>li{padding-top:0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:16px;border-top:1.5px solid #cfc7b9}
+.tree li::before{right:50%}.tree li::after{left:50%;border-left:1.5px solid #cfc7b9}
+.tree li:first-child::before,.tree li:last-child::after{border-top:0}
+.tree li:only-child::before{display:none}.tree li:only-child::after{border-top:0}
+.tree>ul>li::before,.tree>ul>li::after{display:none}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid #cfc7b9}
+.tn{display:flex;flex-direction:column;align-items:center;min-width:66px;padding:5px 6px;border-radius:10px;background:var(--card);border:1px solid var(--line);border-top:3px solid #8f9d97;font-size:12px;line-height:1.3;position:relative}
+.tn b{font-size:13px}.tn small{color:var(--sub);font-size:10px;white-space:nowrap}
+.tn.g-골드{border-top-color:#b58a2e}.tn.g-실버{border-top-color:#8a96a3}.tn.g-판매원{border-top-color:var(--pri)}
+.tn.stop{opacity:.5}.tn.me{background:var(--pri2)}.tn.sel{outline:2px solid var(--acc)}
+.tn.vac{border-style:dashed;border-top-width:1px;color:var(--sub);background:transparent;min-width:64px}
+.tn .tg{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;background:var(--pri);color:#fff;border-radius:6px;padding:0 5px}
+.tn .tg.r{background:var(--acc)}
+.lg{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle;background:#8f9d97}
+.lg.g1{background:#b58a2e}.lg.g2{background:#8a96a3}.lg.g3{background:var(--pri)}.lg.g4{background:#d6d0c5}
+
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -243,7 +264,7 @@ TAB.office = () => { const W = DB.wallet, me = DB.members.find(m => m.id === 'ki
   const lpv = side => { const walk = id => { const m = DB.members.find(x => x.id === id); if (!m) return 0; const b = DB.binary[id] || {}; return Math.floor((m.sales || 0) * 7 / 11) + walk(b.L) + walk(b.R); }; return walk((DB.binary.kim01 || {})[side]); };
   return `${WEB}<div class="hb">오피스<span class="sp"></span><button onclick="go('inbox')" aria-label="알림">${I('bell')}</button></div><div class="body"><div class="card hero"><div class="sub" style="font-size:13px">김민수 · ${esc(me.grade)}</div><div style="font-size:13px;margin-top:8px;color:#d9e6e0">이번 달 적립 수당</div><b style="font-size:28px">${won(month)}</b><div class="sub" style="font-size:12px">출금 가능 90% · 정산 대기 10%</div></div>
   <div class="kpi mt"><div class="card"><span class="sub">출금 가능</span><b>${pt(W.avail)}</b></div><div class="card"><span class="sub">정산 대기</span><b>${pt(W.reserved)}</b></div><div class="card"><span class="sub">좌 팀 PV</span><b>${lpv('L').toLocaleString()}</b></div><div class="card"><span class="sub">우 팀 PV</span><b>${lpv('R').toLocaleString()}</b></div></div>
-  <div class="pg mt"><button class="btn g" onclick="go('withdraw')">${I('wallet')} 출금 신청</button><button class="btn g" onclick="go('team')">${I('network')} 내 조직</button></div><button class="btn mt" onclick="go('qr')">${I('share')} 내 링크·QR 공유</button>
+  <div class="pg mt"><button class="btn g" onclick="go('withdraw')">${I('wallet')} 출금 신청</button><button class="btn g" onclick="go('team')">${I('network')} 관계도</button></div><button class="btn mt" onclick="go('qr')">${I('share')} 내 링크·QR 공유</button>
   <div class="card mt2"><div class="row"><b>최근 수당</b><span class="sp"></span><span class="sub">직추천 ${kids.length}명</span></div>${DB.bonuses.slice(0, 4).map(b => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><span class="sp">${esc(b.type)}<br><span class="sub" style="font-size:12px">${esc(b.date)} · ${esc(b.from)}</span></span><b>${won(b.amt)}</b> <span class="bd ${b.st === '예상' ? 'k' : ''}">${esc(b.st)}</span></div>`).join('')}</div></div>`; };
 TAB.my = () => { const os = DB.orders.filter(o => o.buyer === buyerId());
   return `${WEB}<div class="hb">마이<span class="sp"></span><button onclick="go('settings')" aria-label="설정">${I('settings')}</button></div><div class="body"><div class="card row"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(meName()[0])}</div><div class="sp"><b>${esc(meName())} 님</b><div class="sub">${isSeller() ? '판매원 · kim01' : '소비자 회원 · 추천인 ' + CONSUMER.ref}</div></div></div>
@@ -287,9 +308,21 @@ V.withdraw = () => { const W = DB.wallet; const v = +(A.wamt || 0); const fee = 
   <div class="foot"><button class="btn" onclick="withdraw()">출금 신청</button></div>`; };
 V.qr = () => { const code = isSeller() ? 'kim01' : CONSUMER.ref; const mode = A.qrMode || 'ref'; const url = mode === 'ref' ? `https://sogaebank.com/r/${code}` : `https://${code}.sogaebank.com`;
   return `${SB()}<div class="hb">${back()}내 링크·QR</div><div class="body"><div class="seg"><button class="${mode === 'ref' ? 'on' : ''}" onclick="A.qrMode='ref';render()">추천 가입</button><button class="${mode === 'shop' ? 'on' : ''}" onclick="A.qrMode='shop';render()">내 쇼핑몰</button></div><div class="card mt2 c"><b>${isSeller() ? '김민수 님의 ' + (mode === 'ref' ? '추천 QR' : '쇼핑몰 QR') : '추천인 ' + code + ' 님의 QR'}</b><div id="qr" style="width:210px;height:210px;margin:12px auto">${qrSvg(url)}</div><div style="font-size:14px;word-break:break-all">${url.replace('https://', '')}</div></div><p class="sub c">만나서 보여 주면 상대가 휴대폰 카메라로 찍어 바로 가입해요.</p><div class="pg mt"><button class="btn o" onclick="toast('링크를 복사했어요')">${I('link')} 링크 복사</button><button class="btn" onclick="toast('공유 창을 열었어요 (시안)')">${I('share')} 공유</button></div><button class="btn o mt" onclick="toast('카메라 권한을 요청해요 (스캔할 때만)')">${I('camera')} 다른 회원 QR 스캔</button></div>`; };
-V.team = () => { const kids = DB.members.filter(m => m.sponsor === 'kim01'); const b = DB.binary.kim01 || {}; const nm = id => { const m = DB.members.find(x => x.id === id); return m ? maskName(m.name) + ' (' + id + ')' : '빈자리'; };
-  return `${SB()}${WEB}<div class="hb">${back()}내 조직</div><div class="body"><div class="card"><b>후원(바이너리) 자리</b><div class="pg mt"><div class="card c" style="padding:10px"><span class="bd">좌</span><div style="font-size:14px;margin-top:4px">${esc(nm(b.L))}</div></div><div class="card c" style="padding:10px"><span class="bd o">우</span><div style="font-size:14px;margin-top:4px">${esc(nm(b.R))}</div></div></div></div>
-  <div class="card mt"><b>내가 추천한 회원 ${kids.length}명</b><ul class="tl mt">${kids.map(k => `<li><span class="av">${esc(maskName(k.name)[0])}</span><span class="sp"><b style="font-size:14px">${esc(maskName(k.name))}</b> <span class="sub">${esc(k.id)} · ${esc(k.grade)}</span><br><span class="sub" style="font-size:12px">아래 ${DB.members.filter(x => x.sponsor === k.id).length}명 · 누적 ${k.pv.toLocaleString()} PV</span></span>${k.status === '정지' ? '<span class="bd k">정지</span>' : ''}</li>`).join('')}</ul></div><p class="sub">전체 계보도는 웹 오피스와 같은 화면을 보여 줘요. 이름은 가려서 표시해요.</p></div>`; };
+V.team = () => { const mode = A.treeMode || 'ref', sel = A.node || null;
+  const mem = id => DB.members.find(x => x.id === id);
+  const pv = m => Math.floor((m.sales || 0) * 7 / 11);
+  const node = (m, tag) => !m ? `<div class="tn vac">${tag ? `<span class="tg">${tag}</span>` : ''}빈자리</div>`
+    : `<button class="tn g-${esc(m.grade)} ${m.status === '정지' ? 'stop' : ''} ${sel === m.id ? 'sel' : ''} ${m.id === 'kim01' ? 'me' : ''}" onclick="A.node=A.node==='${m.id}'?null:'${m.id}';render()">${tag ? `<span class="tg ${tag === '우' ? 'r' : ''}">${tag}</span>` : ''}<b>${esc(m.id === 'kim01' ? m.name : maskName(m.name))}</b><small>${esc(m.id)} · ${esc(m.grade)}</small></button>`;
+  const ref = (id, d) => { const kids = DB.members.filter(x => x.sponsor === id); return `<li>${node(mem(id))}${kids.length && d < 3 ? `<ul>${kids.map(k => ref(k.id, d + 1)).join('')}</ul>` : ''}</li>`; };
+  const bin = (id, d, tag) => { const m = mem(id); const b = DB.binary[id] || {}; return `<li>${node(m, tag)}${m && d < 2 ? `<ul>${bin(b.L, d + 1, '좌')}${bin(b.R, d + 1, '우')}</ul>` : ''}</li>`; };
+  const legSum = side => { const w = id => { const m = mem(id); if (!m) return 0; const b = DB.binary[id] || {}; return pv(m) + w(b.L) + w(b.R); }; return w((DB.binary.kim01 || {})[side]); };
+  const cnt = id => { const k = DB.members.filter(x => x.sponsor === id); return k.length + k.reduce((s, x) => s + cnt(x.id), 0); };
+  const sm = sel && mem(sel);
+  return `${SB()}${WEB}<div class="hb">${back()}관계도</div><div class="body"><div class="seg"><button class="${mode === 'ref' ? 'on' : ''}" onclick="A.treeMode='ref';A.node=null;render()">추천 계보도</button><button class="${mode === 'bin' ? 'on' : ''}" onclick="A.treeMode='bin';A.node=null;render()">후원(바이너리)</button></div>
+  <p class="sub" style="margin:10px 0 6px">${mode === 'ref' ? `누가 누구를 소개했는지 보여 줘요 · 내 아래 ${cnt('kim01')}명` : `좌 팀 ${legSum('L').toLocaleString()} PV · 우 팀 ${legSum('R').toLocaleString()} PV · 작은 쪽이 매칭 기준`}</p>
+  <div class="tree" id="tree" data-m="${mode}"><ul>${mode === 'ref' ? ref('kim01', 0) : bin('kim01', 0)}</ul></div>
+  <div class="row sub" style="font-size:11px;gap:12px;margin-top:6px"><span><i class="lg g1"></i>골드</span><span><i class="lg g2"></i>실버</span><span><i class="lg g3"></i>판매원</span><span><i class="lg g4"></i>정지</span><span class="sp"></span><span>${mode === 'bin' ? '2단계까지 · ' : ''}← 옆으로 밀어 보기 →</span></div>
+  ${sm ? `<div class="card mt"><div class="row"><span class="av">${esc((sm.id === 'kim01' ? sm.name : maskName(sm.name))[0])}</span><span class="sp"><b>${esc(sm.id === 'kim01' ? sm.name : maskName(sm.name))}</b> <span class="sub">${esc(sm.id)}</span><br><span class="sub" style="font-size:12px">${esc(sm.grade)} · 가입 ${esc(sm.joined)}${sm.status === '정지' ? ' · <b style="color:var(--bad)">정지</b>' : ''}</span></span></div><div class="kpi mt"><div class="card"><span class="sub">누적 매출</span><b>${won(sm.sales)}</b></div><div class="card"><span class="sub">실적 점수</span><b>${pv(sm).toLocaleString()} PV</b></div></div><p class="sub" style="font-size:12px;margin:8px 0 0">회원 오피스에서는 다른 회원 이름을 가려서 보여 줘요. 연락처·주소는 보이지 않아요.</p></div>` : '<p class="sub c mt">회원을 누르면 실적을 볼 수 있어요</p>'}</div>`; };
 
 /* ===== 동작 ===== */
 function calc(){
@@ -358,10 +391,11 @@ function bio(label, ok){ const d = document.createElement('div'); d.innerHTML = 
 function qrSvg(url){ try { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), c = 100 / (n + 4); let r = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += `<rect x="${((x + 2) * c).toFixed(2)}" y="${((y + 2) * c).toFixed(2)}" width="${(c + .03).toFixed(2)}" height="${(c + .03).toFixed(2)}"/>`; return `<svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="QR 코드"><rect width="100" height="100" fill="#fff"/><g fill="#26231f">${r}</g></svg>`; } catch (e) { return ''; } }
 
 /* 그리기 */
-function render(top){ const b = sc.querySelector('.body'); const y = b && !top ? b.scrollTop : 0;
+function render(top){ const b = sc.querySelector('.body'); const y = b && !top ? b.scrollTop : 0; const ot = document.getElementById('tree'); const tx = ot && !top && ot.dataset.m === (A.treeMode || 'ref') ? ot.scrollLeft : null;
   sc.style.background = A.scr === 'splash' ? 'var(--pri)' : '';
   sc.innerHTML = (V[A.scr] || V.main)();
   const nb = sc.querySelector('.body'); if (nb) nb.scrollTop = y;
+  const tr = document.getElementById('tree'); if (tr) { const fit = () => { const r = tr.querySelector('.tn'); tr.scrollLeft = tx != null ? tx : r ? r.getBoundingClientRect().left - tr.getBoundingClientRect().left + tr.scrollLeft + r.offsetWidth / 2 - tr.clientWidth / 2 : 0; }; fit(); if (tx == null) requestAnimationFrame(fit); }
   document.getElementById('who').textContent = A.user ? `지금: ${isSeller() ? '판매원 김민수 (오피스 탭 보임)' : '소비자 회원 하은 (오피스 탭 없음)'}` : '지금: 로그인 전';
 }
 function renderKeep(id){ const el = document.getElementById(id); const pos = el ? el.selectionStart : null; render(); const n = document.getElementById(id); if (n) { n.focus(); if (pos != null) try { n.setSelectionRange(pos, pos); } catch (e) {} } }
