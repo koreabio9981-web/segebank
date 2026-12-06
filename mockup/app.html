@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소개뱅크 앱 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<script src="assets/icons.js"></script>
+<script src="assets/qrcode.js"></script>
+<style>
+/* 소개뱅크 앱(설치형) 화면 시안 — 테마 A(따뜻한 미니멀)와 같은 색. 설계서: docs/app/APP_DESIGN.md */
+:root{--bg:#f7f4ee;--card:#fff;--ink:#26231f;--sub:#6f685e;--line:#e6e0d5;--pri:#2f5d50;--pri2:#e6efeb;--acc:#c8643b;--bad:#b3261e;--good:#2f7d4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;word-break:keep-all}
+.sgi{width:1.1em;height:1.1em;vertical-align:-.18em;display:inline-block;flex:none}
+header.top{max-width:1320px;margin:0 auto;padding:40px 16px 8px}
+header.top h1{margin:0 0 6px;font-size:clamp(26px,3vw,34px);letter-spacing:-.03em}
+header.top p{margin:0;color:var(--sub);max-width:58em}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13px}
+.legend span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px}
+.legend .n{border-color:var(--pri);color:var(--pri);font-weight:700}
+.legend .w{border-color:var(--acc);color:var(--acc);font-weight:700}
+main{max-width:1320px;margin:0 auto;padding:16px 16px 48px}
+h2{font-size:20px;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:28px 20px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{text-align:center;font-size:14px;max-width:290px}
+figcaption b{display:block}
+figcaption small{color:var(--sub)}
+.k{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px}
+.k.n{background:var(--pri2);color:var(--pri)}.k.w{background:#f7e6dd;color:var(--acc)}
+/* 휴대폰 */
+.ph{width:290px;height:600px;border-radius:38px;background:#1f1d1a;padding:9px;box-shadow:0 18px 40px -24px rgba(0,0,0,.45);flex:none}
+.sc{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:700}
+.sb i{width:84px;height:22px;border-radius:12px;background:#1f1d1a;display:block;margin-top:2px}
+.body{flex:1;overflow:hidden;padding:0 14px}
+.tabs{flex:none;height:62px;border-top:1px solid var(--line);background:var(--card);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;font-size:10px;color:var(--sub)}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tabs .sgi{width:22px;height:22px}
+.tabs .on{color:var(--pri);font-weight:700}
+.tabs .dot{position:absolute;top:-3px;right:-6px;background:var(--acc);color:#fff;border-radius:8px;font-size:9px;padding:0 4px;font-weight:700}
+.hb{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:700}
+.hb .sp{flex:1}
+.web{position:absolute;left:50%;transform:translateX(-50%);top:36px;font-size:9px;font-weight:700;background:#f7e6dd;color:var(--acc);border-radius:5px;padding:1px 5px;z-index:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;font-size:15px}
+.btn.g{background:var(--pri2);color:var(--pri)}
+.btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.in{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:flex;align-items:center;padding:0 12px;color:var(--sub);font-size:14px}
+.mt{margin-top:10px}.mt2{margin-top:16px}.c{text-align:center}
+.sub{color:var(--sub);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.sw{width:38px;height:22px;border-radius:12px;background:var(--pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.off{background:#d6d0c5}.sw.off::after{right:auto;left:2px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.li:last-child{border-bottom:0}
+.li .sp{flex:1}
+.ico{width:34px;height:34px;border-radius:9px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;flex:none}
+.ico.o{background:#f7e6dd;color:var(--acc)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#efeae0}
+.pg .nm{font-size:12px;margin-top:4px;line-height:1.3}
+.pg .pr{font-size:13px;font-weight:700}.pg .pr em{color:var(--acc);font-style:normal;margin-right:3px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;padding:10px 16px 22px;box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:#d6d0c5;margin:0 auto 10px}
+.dim{position:absolute;inset:0;background:rgba(20,18,15,.38)}
+.apps{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;text-align:center}
+.apps div{display:flex;flex-direction:column;align-items:center;gap:4px;width:48px}
+.apps span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi .card{padding:10px}.kpi b{display:block;font-size:16px}
+.hero{background:var(--pri);color:#fff;border:0}
+.hero .sub{color:#d9e6e0}
+.bio{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:200px;background:rgba(255,255,255,.96);border-radius:20px;padding:20px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.bio .face{width:64px;height:64px;margin:0 auto 10px;color:var(--pri)}
+.qr{width:180px;height:180px;margin:6px auto;display:block}
+.noti{border-left:3px solid var(--pri);padding-left:10px}
+.noti.o{border-left-color:var(--acc)}
+.tagn{font-size:10px;font-weight:700;color:var(--pri)}
+.tagn.o{color:var(--acc)}
+.note{max-width:1320px;margin:0 auto;padding:0 16px 40px;color:var(--sub);font-size:14px}
+.note a{color:var(--pri);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>소개뱅크 앱 시안 (설치형)</h1>
+  <p>앱스토어·플레이스토어에서 내려받는 앱입니다. 몰이 기본 화면이고, 판매원에게만 <b>오피스</b> 탭이 보입니다. 하단 탭·로그인·생체인증·알림·공유·QR은 앱이 직접 만들고, 상품·주문·수당 화면은 지금의 모바일 웹을 앱 안에서 보여 줍니다.</p>
+  <div class="legend"><span class="n">네이티브 = 앱이 직접 만든 화면</span><span class="w">웹 = 모바일 웹을 앱 안에서 표시</span><span>설계서: docs/app/APP_DESIGN.md</span></div>
+</header>
+<main id="m"></main>
+<p class="note">시안 단계입니다. 금액·이름은 예시 데이터입니다. 유료회원 결제·포인트 충전은 1차 앱에서 제외(스토어 결제 정책 확인 후 결정)하고, 판매자센터·관리자는 웹으로만 제공합니다. <a href="demo.html">← 데모 첫 화면</a></p>
+<script>
+const I = n => (window.ic ? ic(n) : '');
+const tabs = (on, seller = true, cart = 2) => `<div class="tabs">${[['house','홈'],['layout-grid','카테고리'],['shopping-cart','장바구니'],...(seller ? [['briefcase','오피스']] : []),['user','마이']].map(([i, t]) => `<div class="${t === on ? 'on' : ''}">${I(i)}${t}${t === '장바구니' && cart ? `<b class="dot">${cart}</b>` : ''}</div>`).join('')}</div>`;
+const sb = (dark) => `<div class="sb" style="${dark ? 'color:#fff' : ''}"><span>9:41</span><i></i><span>●●● ▮</span></div>`;
+const phone = (inner, bg) => `<div class="ph"><div class="sc" style="${bg || ''}">${inner}</div></div>`;
+const P = (no, name, price, d) => `<div><img src="assets/products/p${no}.jpg" alt=""><div class="nm">${name}</div><div class="pr">${d ? `<em>${d}%</em>` : ''}${price}</div></div>`;
+const web = '<span class="web">웹</span>';
+
+const S = [];
+// 1 시작
+S.push(['APP-01 시작 화면', '버전 확인 → 낮으면 업데이트 안내', 'n', phone(`${sb(1)}<div class="body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:10px"><div style="width:76px;height:76px;border-radius:20px;background:#fff;color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:30px">소</div><div style="font-size:24px;font-weight:800">소개뱅크</div><div style="color:#d9e6e0;font-size:13px">소개로 함께 크는 쇼핑</div></div><div class="c" style="color:#b9d0c6;font-size:11px;padding-bottom:26px">버전 1.0.0</div>`, 'background:var(--pri)')]);
+// 2 알림 권한
+S.push(['APP-02 처음 안내 · 알림 동의', '거래 알림과 광고 알림을 따로 동의', 'n', phone(`${sb()}<div class="body"><div class="ico" style="width:56px;height:56px;margin:30px 0 14px">${I('bell')}</div><div style="font-size:21px;font-weight:800;line-height:1.3">주문·배송 소식을<br>알림으로 받아 보세요</div><p class="sub">알림은 설정에서 언제든 바꿀 수 있어요.</p><div class="card mt2"><div class="li"><span class="sp"><b>주문·배송 알림</b><br><span class="sub">결제, 발송, 배송 완료</span></span><span class="sw"></span></div><div class="li"><span class="sp"><b>수당·출금 알림</b><br><span class="sub">판매원만 · 아침 8시 이후</span></span><span class="sw"></span></div><div class="li"><span class="sp"><b>(광고) 혜택·이벤트</b><br><span class="sub">선택 · 동의 일시를 기록해요</span></span><span class="sw off"></span></div></div><div class="btn mt2">계속</div><div class="c sub mt">나중에 할게요</div></div>`)]);
+// 3 로그인
+S.push(['APP-03 로그인', '판매원은 아이디, 소비자 회원은 휴대폰 인증', 'n', phone(`${sb()}<div class="body"><div style="font-size:22px;font-weight:800;margin:26px 0 4px">소개뱅크 로그인</div><p class="sub" style="margin:0 0 16px">회원만 구매할 수 있어요.</p><div class="row" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px"><div class="btn" style="flex:1;height:36px;font-size:13px">아이디</div><div style="flex:1;text-align:center;font-size:13px;color:var(--sub)">휴대폰 인증</div></div><div class="in mt2">아이디</div><div class="in mt">비밀번호</div><div class="btn mt2">로그인</div><div class="btn o mt">${I('lock')} Face ID로 로그인</div><div class="c sub mt2">아이디·비밀번호 찾기 · 회원가입</div><div class="card mt2 sub" style="font-size:12px">추천 링크로 오셨나요? 링크를 누르면 추천인이 자동으로 들어가요.</div></div>`)]);
+// 4 생체
+S.push(['APP-04 생체인증 설정', '다음부터 Face ID·지문으로 바로 열기', 'n', phone(`${sb()}<div class="body"><div class="c" style="margin-top:60px;color:var(--pri)"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/></svg></div><div class="c" style="font-size:20px;font-weight:800;margin-top:12px">Face ID를 사용할까요?</div><p class="sub c">로그인과 출금 신청 확인을 얼굴 인식으로 빠르게 할 수 있어요. 얼굴 정보는 휴대폰 밖으로 나가지 않아요.</p><div class="btn mt2">사용하기</div><div class="btn o mt">나중에</div></div>`)]);
+// 5 홈 (웹)
+S.push(['APP-05 홈', '내용은 웹, 하단 탭은 앱 · 판매원 계정', 'w', phone(`${sb()}${web}<div class="hb"><span style="font-size:17px">소개뱅크 <span style="color:var(--pri)">몰</span></span><span class="sp"></span>${I('search')}${I('bell')}</div><div class="body"><div class="card hero"><b>소개로 함께 크는 쇼핑</b><div class="sub" style="font-size:12px">회원 구매는 실적 점수(PV)로 쌓여요</div></div><div class="row mt" style="justify-content:space-between;font-size:11px;text-align:center">${[['apple','식품'],['heart-pulse','건강'],['sofa','생활'],['sparkles','뷰티'],['tv','가전']].map(([i, t]) => `<div><div class="ico" style="margin:0 auto 3px">${I(i)}</div>${t}</div>`).join('')}</div><div class="row mt2" style="justify-content:space-between"><b>추천 상품</b><span class="sub">전체 ›</span></div><div class="pg mt">${P(101, '유기농 배추김치 2kg', '24,900원', 14)}${P(201, '발 마사지기 프리미엄', '990,000원', 18)}${P(205, '꿀 스틱 30포 2세트', '44,000원', 15)}${P(103, '국산 양갈비 세트', '79,800원', 10)}</div></div>${tabs('홈')}`)]);
+// 6 상품 + 공유
+S.push(['APP-07 상품 상세 · 공유', '[공유] → 앱 공유 창, 내 추천코드가 붙은 링크', 'w', phone(`${sb()}${web}<div class="hb">‹<span class="sp"></span>${I('heart')}${I('share')}</div><div class="body"><img src="assets/products/p201.jpg" alt="" style="width:100%;height:190px;object-fit:cover;border-radius:12px"><div class="sub mt">헬스플러스</div><b>발 마사지기 프리미엄</b><div><s class="sub">1,200,000원</s> <b style="color:var(--acc)">18%</b> <b style="font-size:18px">990,000원</b></div></div><div class="dim"></div><div class="sheet"><div class="grab"></div><b>친구에게 소개하기</b><div class="card mt" style="font-size:12px;padding:8px 10px">sogaebank.com/p/201<b style="color:var(--pri)">?ref=kim01</b></div><div class="apps">${[['#fee500', '톡', '#3a1d1d'], ['#2f5d50', '문자'], ['#26231f', 'QR'], ['#8a6a4f', '복사'], ['#c8643b', '더보기']].map(([b, t, c]) => `<div><span style="background:${b};color:${c || '#fff'}">${t[0]}</span>${t === '톡' ? '카카오톡' : t}</div>`).join('')}</div><p class="sub" style="font-size:11px;margin:10px 0 0">이 링크로 가입한 친구의 구매는 내 실적에 쌓여요.</p></div>`)]);
+// 7 장바구니 (웹)
+S.push(['APP-08 장바구니 · 결제', 'PG 결제창 → 카드사 앱 갔다 와도 이어서 완료', 'w', phone(`${sb()}${web}<div class="hb">장바구니 (2)</div><div class="body">${[[102, '유기농 배추김치 5kg', '그린푸드', '58,900원'], [201, '발 마사지기 프리미엄', '헬스플러스', '990,000원']].map(([n, t, s, p]) => `<div class="card row mt"><img src="assets/products/p${n}.jpg" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover"><div style="flex:1;font-size:13px"><b>${t}</b><div class="sub" style="font-size:11px">${s} · 배송비 무료</div><b>${p}</b></div></div>`).join('')}<div class="card mt2" style="font-size:13px"><div class="row"><span style="flex:1">상품 금액</span>1,048,900원</div><div class="row"><span style="flex:1">쇼핑 포인트 사용</span><span style="color:var(--acc)">−100,000P</span></div><div class="row"><span style="flex:1">적립 예정 PV</span>667,481 PV</div><div class="row mt" style="font-size:15px"><b style="flex:1">결제 금액</b><b>948,900원</b></div></div><div class="btn mt2">948,900원 결제하기</div><p class="sub c" style="font-size:11px">카드 · 간편결제 · 가상계좌</p></div>${tabs('장바구니')}`)]);
+// 8 오피스 홈 (웹)
+S.push(['APP-10 오피스 홈', '판매원에게만 보이는 탭', 'w', phone(`${sb()}${web}<div class="hb">오피스<span class="sp"></span>${I('bell')}</div><div class="body"><div class="card hero"><div class="sub" style="font-size:12px">김민수 · 골드</div><div style="font-size:12px;margin-top:6px;color:#d9e6e0">이번 달 수당</div><b style="font-size:24px">23,140원</b><div class="sub" style="font-size:11px">출금 가능 90% · 정산 대기 10%</div></div><div class="kpi mt"><div class="card"><span class="sub">출금 가능</span><b>468,300P</b></div><div class="card"><span class="sub">하위 회원</span><b>8명</b></div><div class="card"><span class="sub">좌 팀 PV</span><b>2,481,816</b></div><div class="card"><span class="sub">우 팀 PV</span><b>1,387,271</b></div></div><div class="pg mt"><div class="btn g">${I('wallet')} 출금 신청</div><div class="btn g">${I('network')} 계보도</div></div><div class="btn mt">${I('share')} 내 링크·QR 공유</div></div>${tabs('오피스')}`)]);
+// 9 QR
+S.push(['APP-11 내 링크 · QR', '만나서 보여 주면 상대가 카메라로 가입', 'n', phone(`${sb()}<div class="hb">‹ 내 링크·QR</div><div class="body"><div class="row" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px"><div class="btn" style="flex:1;height:34px;font-size:13px">추천 가입</div><div style="flex:1;text-align:center;font-size:13px;color:var(--sub)">내 쇼핑몰</div></div><div class="card mt2 c"><b>김민수 님의 추천 QR</b><svg class="qr" id="qr" viewBox="0 0 100 100"></svg><div style="font-size:13px">sogaebank.com/r/<b>kim01</b></div></div><div class="pg mt"><div class="btn o">${I('link')} 링크 복사</div><div class="btn">${I('share')} 공유</div></div><div class="btn o mt">${I('camera')} 다른 회원 QR 스캔</div></div>`)]);
+// 10 출금 생체 확인
+S.push(['APP-12 출금 신청 확인', '웹 출금 화면 + 앱 Face ID 한 번 더 (서버 인증번호·2인 승인은 그대로)', 'w', phone(`${sb()}${web}<div class="hb">‹ 출금 신청</div><div class="body"><div class="card"><span class="sub">출금 가능</span><b style="display:block;font-size:20px">468,300P</b></div><div class="in mt2" style="color:var(--ink)">300,000</div><div class="card mt" style="font-size:13px"><div class="row"><span style="flex:1">신청 금액</span>300,000원</div><div class="row"><span style="flex:1">원천징수 3.3%</span>−9,900원</div><div class="row"><b style="flex:1">입금 예정</b><b>290,100원</b></div><div class="sub" style="font-size:11px;margin-top:4px">국민 ***-7890 · 관리자 2명 승인 후 다음 영업일 입금</div></div><div class="btn mt2">출금 신청</div></div><div class="dim"></div><div class="bio"><svg class="face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/></svg><b>Face ID</b><div class="sub" style="font-size:12px">출금 신청 확인</div></div>${tabs('오피스')}`)]);
+// 11 알림함
+S.push(['APP-13 알림함', '누르면 해당 화면으로 바로 이동', 'n', phone(`${sb()}<div class="hb">알림<span class="sp"></span><span class="sub" style="font-weight:400">모두 읽음</span></div><div class="body">${[['', '배송', '유기농 배추김치 5kg 배송이 시작됐어요', 'CJ대한통운 · 오늘 10:12'], ['', '수당', '어제 수당 12,300원이 적립됐어요', '직추천 수당 · 오늘 08:00'], ['', '출금', '출금 300,000원 승인 완료', '내일 입금 예정 · 어제'], ['o', '(광고)', '주말 건강식품 15% 할인', '수신 동의 회원에게만 · 12/04'], ['', '공지', '12월 공휴일 정산 일정 안내', '12/01']].map(([o, t, a, b]) => `<div class="card mt noti ${o}"><span class="tagn ${o}">${t}</span><div style="font-size:14px;font-weight:600">${a}</div><div class="sub" style="font-size:11px">${b}</div></div>`).join('')}</div>${tabs('마이')}`)]);
+// 12 설정
+S.push(['APP-14 앱 설정', '알림 종류별 설정 · 생체인증 · 회원 탈퇴 (스토어 필수)', 'n', phone(`${sb()}<div class="hb">‹ 앱 설정</div><div class="body"><div class="sub">알림</div><div class="card mt" style="padding:2px 12px"><div class="li"><span class="sp">주문·배송</span><span class="sw"></span></div><div class="li"><span class="sp">수당·출금</span><span class="sw"></span></div><div class="li"><span class="sp">(광고) 혜택·이벤트</span><span class="sw off"></span></div><div class="li"><span class="sp">밤 9시~아침 8시 광고</span><span class="sw off"></span></div></div><div class="sub mt2">보안</div><div class="card mt" style="padding:2px 12px"><div class="li"><span class="sp">Face ID 로그인</span><span class="sw"></span></div><div class="li"><span class="sp">출금 시 Face ID 확인</span><span class="sw"></span></div></div><div class="card mt" style="padding:2px 12px"><div class="li"><span class="sp">로그아웃</span>›</div><div class="li"><span class="sp" style="color:var(--bad)">회원 탈퇴</span>›</div></div></div>${tabs('마이')}`)]);
+
+const groups = [['처음 실행', 0, 4], ['쇼핑 (모든 회원)', 4, 7], ['오피스 (판매원만)', 7, 10], ['알림 · 설정', 10, 12]];
+document.getElementById('m').innerHTML = groups.map(([g, a, b]) => `<h2>${g}</h2><div class="grid">${S.slice(a, b).map(([t, d, k, h]) => `<figure>${h}<figcaption><b><span class="k ${k}">${k === 'n' ? '네이티브' : '웹'}</span>${t}</b><small>${d}</small></figcaption></figure>`).join('')}</div>`).join('');
+try {
+  const q = qrcode(0, 'M'); q.addData('https://sogaebank.com/r/kim01'); q.make();
+  const n = q.getModuleCount(), c = 100 / (n + 4); let r = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += `<rect x="${(x + 2) * c}" y="${(y + 2) * c}" width="${c + .02}" height="${c + .02}"/>`;
+  document.getElementById('qr').innerHTML = `<g fill="#26231f">${r}</g>`;
+} catch (e) {}
+</script>
+</body>
+</html>
