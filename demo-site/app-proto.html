@@ -106,6 +106,8 @@ input,select{font:inherit;color:var(--ink)}
 .tl li:last-child{border-bottom:0}
 .av{width:36px;height:36px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
 .empty{color:var(--sub);text-align:center;padding:50px 10px}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:10px;font-size:11px;text-align:center}
+.mg button{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.25}
 .tree{position:relative;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
 .tree ul{display:flex;justify-content:center;padding:16px 0 0;margin:0;position:relative;list-style:none}
 .tree>ul{padding-top:0;width:max-content;min-width:100%}
@@ -262,9 +264,10 @@ TAB.office = () => { const W = DB.wallet, me = DB.members.find(m => m.id === 'ki
   const kids = DB.members.filter(m => m.sponsor === 'kim01');
   /* 관리자 후원 계보도와 같은 계산: 회원 매출 → PV(공급가 × 70%)를 좌·우 팀별로 합산 */
   const lpv = side => { const walk = id => { const m = DB.members.find(x => x.id === id); if (!m) return 0; const b = DB.binary[id] || {}; return Math.floor((m.sales || 0) * 7 / 11) + walk(b.L) + walk(b.R); }; return walk((DB.binary.kim01 || {})[side]); };
-  return `${WEB}<div class="hb">오피스<span class="sp"></span><button onclick="go('inbox')" aria-label="알림">${I('bell')}</button></div><div class="body"><div class="card hero"><div class="sub" style="font-size:13px">김민수 · ${esc(me.grade)}</div><div style="font-size:13px;margin-top:8px;color:#d9e6e0">이번 달 적립 수당</div><b style="font-size:28px">${won(month)}</b><div class="sub" style="font-size:12px">출금 가능 90% · 정산 대기 10%</div></div>
+  return `${WEB}<div class="hb">${L('오피스')}<span class="sp"></span><button onclick="go('inbox')" aria-label="알림">${I('bell')}</button><button onclick="go('omenu')" aria-label="전체 메뉴">${I('menu')}</button></div><div class="body"><div class="card hero"><div class="sub" style="font-size:13px">김민수 · ${esc(me.grade)}</div><div style="font-size:13px;margin-top:8px;color:#d9e6e0">이번 달 적립 수당</div><b style="font-size:28px">${won(month)}</b><div class="sub" style="font-size:12px">출금 가능 90% · 정산 대기 10%</div></div>
   <div class="kpi mt"><div class="card"><span class="sub">출금 가능</span><b>${pt(W.avail)}</b></div><div class="card"><span class="sub">정산 대기</span><b>${pt(W.reserved)}</b></div><div class="card"><span class="sub">좌 팀 PV</span><b>${lpv('L').toLocaleString()}</b></div><div class="card"><span class="sub">우 팀 PV</span><b>${lpv('R').toLocaleString()}</b></div></div>
   <div class="pg mt"><button class="btn g" onclick="go('withdraw')">${I('wallet')} 출금 신청</button><button class="btn g" onclick="go('team')">${I('network')} 관계도</button></div><button class="btn mt" onclick="go('qr')">${I('share')} 내 링크·QR 공유</button>
+  <div class="card mt" style="padding:12px 8px"><div class="row" style="padding:0 6px"><b>${L('메뉴')}</b><span class="sp"></span><button class="sub" onclick="go('omenu')">${L('전체 메뉴')} ›</button></div><div class="mg">${OMENU.slice(0, 8).map(m => `<button onclick="${m.act}"><span class="ico">${I(m.i)}</span>${L(m.short || m.t)}</button>`).join('')}</div></div>
   <div class="card mt2"><div class="row"><b>최근 수당</b><span class="sp"></span><span class="sub">직추천 ${kids.length}명</span></div>${DB.bonuses.slice(0, 4).map(b => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);font-size:14px"><span class="sp">${esc(b.type)}<br><span class="sub" style="font-size:12px">${esc(b.date)} · ${esc(b.from)}</span></span><b>${won(b.amt)}</b> <span class="bd ${b.st === '예상' ? 'k' : ''}">${esc(b.st)}</span></div>`).join('')}</div></div>`; };
 TAB.my = () => { const os = DB.orders.filter(o => o.buyer === buyerId());
   return `${WEB}<div class="hb">마이<span class="sp"></span><button onclick="go('settings')" aria-label="설정">${I('settings')}</button></div><div class="body"><div class="card row"><div class="av" style="width:48px;height:48px;font-size:18px">${esc(meName()[0])}</div><div class="sp"><b>${esc(meName())} 님</b><div class="sub">${isSeller() ? '판매원 · kim01' : '소비자 회원 · 추천인 ' + CONSUMER.ref}</div></div></div>
@@ -301,10 +304,58 @@ V.settings = () => { const P = DB.appPrefs; const r = (k, t, d) => `<button clas
   <div class="sub mt2">보안</div><div class="card mt" style="padding:0 14px"><button class="li" onclick="A.bioSet?(A.bioSet=false,keep(),render()):bio('Face ID 등록',()=>{A.bioSet=true;keep();render()})"><span class="sp">Face ID 로그인</span><span class="sw ${A.bioSet ? 'on' : ''}"></span></button>${isSeller() ? r('bioW', '출금 신청 때 Face ID 확인', '서버 인증번호·관리자 2인 승인은 그대로') : ''}</div>
   <div class="card mt" style="padding:0 14px"><div class="li"><span class="sp">앱 버전</span><span class="sub">1.0.0 (최신)</span></div><button class="li" onclick="logout()"><span class="sp">로그아웃</span>›</button><button class="li" onclick="A.sheet='leave';render()"><span class="sp" style="color:var(--bad)">회원 탈퇴</span>›</button></div></div>
   ${A.sheet === 'leave' ? `<div class="dim" onclick="A.sheet=null;render()"></div><div class="sheet"><div class="grab"></div><b style="font-size:17px">정말 탈퇴할까요?</b><ol class="sub" style="padding-left:18px">${isSeller() ? `<li>출금 가능 ${pt(DB.wallet.avail)}는 탈퇴 때 자동 출금돼요</li><li>정산 대기 ${pt(DB.wallet.reserved)}는 월말 확정 후 지급돼요</li><li>개인몰 kim01.sogaebank.com 이 닫혀요</li>` : '<li>주문 내역은 법에 따라 5년간 보관돼요</li>'}<li>탈퇴하면 이 기기의 로그인·알림이 모두 지워져요</li></ol><div class="row mt"><button class="btn o" style="flex:1" onclick="A.sheet=null;render()">취소</button><button class="btn" style="flex:1;background:var(--bad)" onclick="A.sheet=null;toast('시안에서는 탈퇴되지 않아요');render()">탈퇴</button></div></div>` : ''}`; };
+/* ===== 오피스 전체 메뉴: SMART79 메뉴 순서 참고 (2026-12-06 확인한 12개 순서), 디자인·문구·규칙은 소개뱅크 것 ===== */
+const EN = {'오피스':'Office','메뉴':'Menu','전체 메뉴':'All Menus','매출 내역':'Sales History','매출':'Sales','쇼핑몰':'Shopping Mall','출금 내역':'Withdrawal History','출금 신청':'Withdrawal Request','수당 내역':'Bonus History','수당':'Bonus','추천 계보도':'Referral Tree','개인정보 보기':'View Profile','개인정보':'Profile','개인정보 수정':'Edit Profile','비밀번호 변경':'Change Password','금융정보 수정':'Bank Info','언어 변환':'Language','로그아웃':'Sign Out','후원(바이너리) 계보도':'Sponsor (Binary) Tree','후원 계보도':'Binary Tree','일별 정산':'Daily Settlement','하위 매출':'Team Sales','내 링크·QR':'My Link & QR','소개뱅크 추가 기능':'More (Sogaebank)','출금':'Withdraw','계보도':'Tree'};
+const L = t => DB.lang === 'en' ? (EN[t] || t) : t;
+const OMENU = [
+  {t:'매출 내역', short:'매출', i:'receipt', act:"go('sales')"},
+  {t:'쇼핑몰', i:'shopping-bag', act:"tab('home')"},
+  {t:'출금 내역', i:'wallet', act:"go('whist')"},
+  {t:'출금 신청', short:'출금', i:'hand-coins', act:"go('withdraw')"},
+  {t:'수당 내역', short:'수당', i:'gift', act:"go('bonus')"},
+  {t:'추천 계보도', short:'계보도', i:'network', act:"A.treeMode='ref';go('team')"},
+  {t:'개인정보 보기', short:'개인정보', i:'user', act:"go('profile')"},
+  {t:'개인정보 수정', i:'user-pen', act:"go('profileEdit')"},
+  {t:'비밀번호 변경', i:'key-round', act:"go('password')"},
+  {t:'금융정보 수정', i:'landmark', act:"go('bank')"},
+  {t:'언어 변환', i:'globe', act:"go('lang')"},
+  {t:'로그아웃', i:'log-out', act:'logout()'},
+];
+const OMORE = [
+  {t:'후원(바이너리) 계보도', i:'git-fork', act:"A.treeMode='bin';go('team')"},
+  {t:'일별 정산', i:'calendar-days', act:"go('bonus')"},
+  {t:'하위 매출', i:'users', act:"A.treeMode='ref';go('team')"},
+  {t:'내 링크·QR', i:'share', act:"go('qr')"},
+];
+const ME_PROFILE = () => (DB.appProfile = DB.appProfile || {name:'김민수', phone:'010-1234-5678', email:'sample@example.com', addr:'서울 강남구 테헤란로 100, 1203호'});
+V.omenu = () => `${SB()}<div class="hb">${back()}${L('전체 메뉴')}</div><div class="body"><div class="card row"><div class="av" style="width:44px;height:44px">김</div><div class="sp"><b>김민수</b> <span class="sub">kim01 · 골드</span><br><span class="sub" style="font-size:12px">추천 코드 kim01</span></div><span class="bd">${DB.lang === 'en' ? 'EN' : '한국어'}</span></div>
+  <div class="card mt" style="padding:0 14px">${OMENU.map((m, i) => `<button class="li" onclick="${m.act}"><span class="ico ${m.t === '로그아웃' ? 'o' : ''}">${I(m.i)}</span><span class="sp">${L(m.t)}${DB.lang === 'en' ? '' : ''}</span><span class="sub">›</span></button>`).join('')}</div>
+  <div class="sub mt2">${L('소개뱅크 추가 기능')}</div><div class="card mt" style="padding:0 14px">${OMORE.map(m => `<button class="li" onclick="${m.act}"><span class="ico">${I(m.i)}</span><span class="sp">${L(m.t)}</span><span class="sub">›</span></button>`).join('')}</div>
+  <p class="sub" style="font-size:12px">메뉴 순서는 기존 회원들이 익숙한 순서를 따랐어요. 화면 디자인·규칙은 소개뱅크 기준이에요.</p></div>`;
+V.sales = () => { const os = DB.orders.filter(o => o.buyer === 'kim01'); const tot = os.reduce((s, o) => s + orderTotal(o), 0); const pvOf = o => o.items.reduce((s, [n, q]) => s + ((productBy(n) || {}).pv || 0) * q, 0);
+  return `${SB()}${WEB}<div class="hb">${back()}${L('매출 내역')}</div><div class="body"><div class="kpi"><div class="card"><span class="sub">총 구매</span><b>${won(tot)}</b></div><div class="card"><span class="sub">실적 점수</span><b>${os.reduce((s, o) => s + pvOf(o), 0).toLocaleString()} PV</b></div></div>
+  ${os.map(o => `<div class="card mt"><div class="row"><span class="sub">${esc(o.date)} · ${esc(o.no)}</span><span class="sp"></span><span class="bd ${o.st === '구매확정' ? 'k' : ''}">${esc(o.st)}</span></div><div class="row mt" style="font-size:14px"><b class="sp">${esc(orderTitle(o))}</b>${won(orderTotal(o))}</div><div class="sub" style="font-size:12px">${pvOf(o).toLocaleString()} PV · ${o.st === '구매확정' ? '실적 반영됨' : '구매 확정 후 실적 반영'}</div></div>`).join('') || '<div class="empty">매출이 없어요</div>'}<p class="sub" style="font-size:12px">몰에서 구매 확정된 주문이 자동으로 들어와요. 따로 매출을 신청하지 않아요.</p></div>`; };
+V.whist = () => { const ws = DB.withdrawals.filter(w => w.who === 'kim01');
+  return `${SB()}${WEB}<div class="hb">${back()}${L('출금 내역')}</div><div class="body"><div class="card row"><span class="sp"><span class="sub">출금 가능</span><br><b style="font-size:20px">${pt(DB.wallet.avail)}</b></span><button class="btn sm" style="width:auto;padding:0 16px" onclick="go('withdraw')">${L('출금 신청')}</button></div>
+  ${ws.map(w => `<div class="card mt"><div class="row"><span class="sub">${esc(w.date)} · ${esc(w.no)}</span><span class="sp"></span><span class="bd ${w.st === '출금완료' ? 'k' : w.st === '보류' ? 'o' : ''}">${esc(w.st)}</span></div><div class="sum mt"><div><span>신청</span><span>${won(w.amt)}</span></div><div><span>원천징수 3.3%</span><span>−${won(w.fee)}</span></div><div><b>실지급</b><b>${won(w.amt - w.fee)}</b></div></div><div class="sub" style="font-size:12px">${esc(w.bank)}</div></div>`).join('') || '<div class="empty">출금 내역이 없어요</div>'}</div>`; };
+V.bonus = () => { const f = A.bf || '전체'; const types = ['전체', ...new Set(DB.bonuses.map(b => b.type))]; const bs = DB.bonuses.filter(b => f === '전체' || b.type === f); const days = [...new Set(bs.map(b => b.date))];
+  return `${SB()}${WEB}<div class="hb">${back()}${L('수당 내역')}</div><div class="body"><div class="card hero"><span class="sub" style="font-size:12px">이번 달 적립</span><b style="display:block;font-size:24px">${won(DB.bonuses.filter(b => b.st === '적립').reduce((s, b) => s + b.amt, 0))}</b><span class="sub" style="font-size:12px">매일 00:30 정산 · 출금 가능 90% · 정산 대기 10%</span></div>
+  <div class="chips mt">${types.map(t => `<button class="${t === f ? 'on' : ''}" onclick="A.bf='${t}';render()">${esc(t)}</button>`).join('')}</div>
+  ${days.map(d => { const ds = bs.filter(b => b.date === d); return `<div class="card mt"><div class="row"><b>${esc(d)}</b><span class="sp"></span>${(() => { const ok = ds.filter(b => b.st !== '예상').reduce((s, b) => s + b.amt, 0), est = ds.filter(b => b.st === '예상').reduce((s, b) => s + b.amt, 0); return `<b>${won(ok)}</b>${est ? ` <span class="sub" style="font-size:12px">+예상 ${won(est)}</span>` : ''}`; })()}</div>${ds.map(b => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);font-size:14px"><span class="sp">${esc(b.type)}<br><span class="sub" style="font-size:12px">${esc(b.from)}</span></span>${won(b.amt)} <span class="bd ${b.st === '예상' ? 'k' : ''}">${esc(b.st)}</span></div>`).join('')}</div>`; }).join('')}
+  <p class="sub" style="font-size:12px">'예상'은 구매 확정 전이라 아직 잔액이 아니에요.</p></div>`; };
+V.profile = () => { const P = ME_PROFILE(); const rows = [['아이디', 'kim01'], ['이름', P.name], ['직급', '골드'], ['휴대폰', P.phone.replace(/-(\d{4})-/, '-****-')], ['이메일', P.email], ['주소', P.addr], ['가입일', '2026-03-02'], ['추천인', '본사']];
+  return `${SB()}${WEB}<div class="hb">${back()}${L('개인정보 보기')}</div><div class="body"><div class="card" style="padding:0 14px">${rows.map(([k, v]) => `<div class="li"><span class="sub" style="width:64px">${k}</span><span class="sp">${esc(v)}</span></div>`).join('')}</div><div class="pg mt"><button class="btn o" onclick="go('profileEdit')">${L('개인정보 수정')}</button><button class="btn o" onclick="go('password')">${L('비밀번호 변경')}</button></div></div>`; };
+V.profileEdit = () => { const P = ME_PROFILE(); const f = (id, l, v, t = 'text') => `<label class="lbl" for="${id}">${l}</label><input class="in" id="${id}" type="${t}" value="${esc(v)}">`;
+  return `${SB()}${WEB}<div class="hb">${back()}${L('개인정보 수정')}</div><div class="body">${f('pn', '이름', P.name)}${f('pp', '휴대폰', P.phone, 'tel')}${f('pe', '이메일', P.email, 'email')}${f('pa', '주소', P.addr)}<div class="err">${esc(A.err)}</div><p class="sub" style="font-size:12px">휴대폰 번호를 바꾸면 새 번호로 본인인증을 다시 해요.</p></div><div class="foot"><button class="btn" onclick="saveProfile()">저장</button></div>`; };
+V.password = () => `${SB()}${WEB}<div class="hb">${back()}${L('비밀번호 변경')}</div><div class="body"><label class="lbl" for="pw0">현재 비밀번호</label><input class="in" id="pw0" type="password"><label class="lbl" for="pw1">새 비밀번호 (영문+숫자 8자 이상)</label><input class="in" id="pw1" type="password"><label class="lbl" for="pw2">새 비밀번호 확인</label><input class="in" id="pw2" type="password"><div class="err">${esc(A.err)}</div><p class="sub" style="font-size:12px">바꾸면 다른 기기의 로그인은 모두 풀려요.</p></div><div class="foot"><button class="btn" onclick="savePw()">변경</button></div>`;
+V.bank = () => { const B = DB.appBank = DB.appBank || {bank:'국민', acct:'***-7890', holder:'김민수'};
+  return `${SB()}${WEB}<div class="hb">${back()}${L('금융정보 수정')}</div><div class="body"><div class="card"><span class="sub">지금 등록된 계좌</span><b style="display:block">${esc(B.bank)} ${esc(B.acct)} · ${esc(B.holder)}</b><span class="sub" style="font-size:12px">주민등록번호 등록됨 (수당 지급 대상만 암호화 보관)</span></div>
+  <label class="lbl" for="bk">은행</label><select class="in" id="bk">${['국민', '신한', '우리', '하나', '농협', '카카오뱅크', '토스뱅크'].map(b => `<option ${b === B.bank ? 'selected' : ''}>${b}</option>`).join('')}</select><label class="lbl" for="ba">계좌번호</label><input class="in" id="ba" inputmode="numeric" placeholder="숫자만"><div class="err">${esc(A.err)}</div><p class="sub" style="font-size:12px">예금주는 회원 본인 이름과 같아야 해요. 바꾸기 전에 본인 확인을 다시 해요.</p></div><div class="foot"><button class="btn" onclick="saveBank()">본인 확인 후 변경</button></div>`; };
+V.lang = () => `${SB()}<div class="hb">${back()}${L('언어 변환')}</div><div class="body"><div class="card" style="padding:0 14px">${[['ko', '한국어'], ['en', 'English']].map(([k, n]) => `<button class="li" onclick="DB.lang='${k}';save();render()"><span class="sp">${n}</span>${(DB.lang || 'ko') === k ? `<span style="color:var(--pri)">${I('check')}</span>` : ''}</button>`).join('')}</div><p class="sub">메뉴·버튼·안내 문구만 바뀌어요. 약관과 수당 기준서는 한국어본이 우선해요 (이용약관 제21조).</p><p class="sub" style="font-size:12px">웹 회원 오피스와 같은 설정을 써요.</p></div>`;
 V.withdraw = () => { const W = DB.wallet; const v = +(A.wamt || 0); const fee = Math.round(v * 0.033 / 10) * 10;
   return `${SB()}${WEB}<div class="hb">${back()}출금 신청</div><div class="body"><div class="card"><span class="sub">출금 가능</span><b style="display:block;font-size:24px">${pt(W.avail)}</b><span class="sub" style="font-size:12px">정산 대기 ${pt(W.reserved)}는 월말 확정 후 출금 가능</span></div>
   <label class="lbl" for="wamt">신청 금액 (1만 원 이상)</label><input class="in" id="wamt" inputmode="numeric" value="${A.wamt || ''}" placeholder="예: 100000" oninput="A.wamt=this.value.replace(/\\D/g,'');renderKeep('wamt')"><div class="chips mt">${[50000, 100000, 300000].map(n => `<button onclick="A.wamt='${n}';render()">${(n / 10000)}만</button>`).join('')}<button onclick="A.wamt='${W.avail}';render()">전액</button></div>
-  <div class="card mt sum"><div><span>신청 금액</span><span>${won(v)}</span></div><div><span>원천징수 3.3%</span><span>−${won(fee)}</span></div><div class="t"><span>입금 예정</span><span>${won(Math.max(0, v - fee))}</span></div><div class="sub" style="font-size:12px;display:block">국민 ***-7890 · 관리자 2명 승인 후 다음 영업일 입금</div></div><div class="err">${esc(A.err)}</div></div>
+  <div class="card mt sum"><div><span>신청 금액</span><span>${won(v)}</span></div><div><span>원천징수 3.3%</span><span>−${won(fee)}</span></div><div class="t"><span>입금 예정</span><span>${won(Math.max(0, v - fee))}</span></div><div class="sub" style="font-size:12px;display:block">${esc((DB.appBank||{bank:'국민'}).bank)} ${esc((DB.appBank||{acct:'***-7890'}).acct)} · 관리자 2명 승인 후 다음 영업일 입금</div></div><div class="err">${esc(A.err)}</div></div>
   <div class="foot"><button class="btn" onclick="withdraw()">출금 신청</button></div>`; };
 V.qr = () => { const code = isSeller() ? 'kim01' : CONSUMER.ref; const mode = A.qrMode || 'ref'; const url = mode === 'ref' ? `https://sogaebank.com/r/${code}` : `https://${code}.sogaebank.com`;
   return `${SB()}<div class="hb">${back()}내 링크·QR</div><div class="body"><div class="seg"><button class="${mode === 'ref' ? 'on' : ''}" onclick="A.qrMode='ref';render()">추천 가입</button><button class="${mode === 'shop' ? 'on' : ''}" onclick="A.qrMode='shop';render()">내 쇼핑몰</button></div><div class="card mt2 c"><b>${isSeller() ? '김민수 님의 ' + (mode === 'ref' ? '추천 QR' : '쇼핑몰 QR') : '추천인 ' + code + ' 님의 QR'}</b><div id="qr" style="width:210px;height:210px;margin:12px auto">${qrSvg(url)}</div><div style="font-size:14px;word-break:break-all">${url.replace('https://', '')}</div></div><p class="sub c">만나서 보여 주면 상대가 휴대폰 카메라로 찍어 바로 가입해요.</p><div class="pg mt"><button class="btn o" onclick="toast('링크를 복사했어요')">${I('link')} 링크 복사</button><button class="btn" onclick="toast('공유 창을 열었어요 (시안)')">${I('share')} 공유</button></div><button class="btn o mt" onclick="toast('카메라 권한을 요청해요 (스캔할 때만)')">${I('camera')} 다른 회원 QR 스캔</button></div>`; };
@@ -362,11 +413,26 @@ function withdraw(){
   const v = +(A.wamt || 0), W = DB.wallet;
   if (v < 10000) { A.err = '1만 원 이상 신청할 수 있어요'; render(); return; }
   if (v > W.avail) { A.err = '출금 가능 금액보다 많아요'; render(); return; }
-  const doIt = () => { W.avail -= v; DB.withdrawals.unshift({no:'W-' + String(DB.withdrawals.length + 105).padStart(4, '0'), who:'kim01', amt:v, fee:Math.round(v * 0.033 / 10) * 10, bank:'국민 ***-7890', date:today(), st:'신청'});
+  const doIt = () => { W.avail -= v; DB.withdrawals.unshift({no:'W-' + String(DB.withdrawals.length + 105).padStart(4, '0'), who:'kim01', amt:v, fee:Math.round(v * 0.033 / 10) * 10, bank:DB.appBank ? DB.appBank.bank + ' ' + DB.appBank.acct : '국민 ***-7890', date:today(), st:'신청'});
     addNoti('WITHDRAW', `출금 ${won(v)} 신청 완료`, '관리자 2명이 승인하면 다음 영업일에 입금돼요', 'office'); save(); A.wamt = ''; toast('출금 신청했어요. 관리자 승인 후 입금돼요'); A.stack = []; tab('office'); };
   const sms = () => { const c = prompt('휴대폰 인증번호 6자리 (시안: 아무 6자리)', '123456'); if (c === null) return; if (!/^\d{6}$/.test(c)) { A.err = '인증번호 6자리를 입력해 주세요'; render(); return; } doIt(); };
   DB.appPrefs.bioW && A.bioSet ? bio('출금 신청 확인', sms) : sms();
 }
+function saveProfile(){ const P = ME_PROFILE(); const n = document.getElementById('pn').value.trim(), ph = document.getElementById('pp').value.trim(), e = document.getElementById('pe').value.trim(), ad = document.getElementById('pa').value.trim();
+  if (!/^[가-힣a-zA-Z ]{2,20}$/.test(n)) { A.err = '이름을 2자 이상 입력해 주세요'; render(); return; }
+  if (!/^010-\d{4}-\d{4}$/.test(ph)) { A.err = '휴대폰을 010-1234-5678 형식으로 입력해 주세요'; render(); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { A.err = '이메일 형식을 확인해 주세요'; render(); return; }
+  if (!ad) { A.err = '주소를 입력해 주세요'; render(); return; }
+  const changedPhone = ph !== P.phone; Object.assign(P, {name:n, phone:ph, email:e, addr:ad}); save(); toast(changedPhone ? '새 번호로 본인인증 후 저장했어요 (시안)' : '저장했어요'); goBack(); }
+function savePw(){ const a = document.getElementById('pw0').value, b = document.getElementById('pw1').value, c = document.getElementById('pw2').value;
+  if (!a) { A.err = '현재 비밀번호를 입력해 주세요'; render(); return; }
+  if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(b)) { A.err = '새 비밀번호는 영문과 숫자를 섞어 8자 이상이어야 해요'; render(); return; }
+  if (b !== c) { A.err = '새 비밀번호가 서로 달라요'; render(); return; }
+  toast('비밀번호를 바꿨어요. 다른 기기 로그인은 풀렸어요'); goBack(); }
+function saveBank(){ const bk = document.getElementById('bk').value, ba = document.getElementById('ba').value.replace(/\D/g, '');
+  if (ba.length < 10 || ba.length > 14) { A.err = '계좌번호를 숫자 10~14자리로 입력해 주세요'; render(); return; }
+  const done = () => { DB.appBank = {bank:bk, acct:'***-' + ba.slice(-4), holder:'김민수'}; save(); toast('계좌를 바꿨어요. 예금주 확인 완료 (시안)'); goBack(); };
+  A.bioSet ? bio('계좌 변경 확인', done) : done(); }
 function addNoti(k, t, b, go2){ DB.appNoti.unshift({k, t, b, at:'방금', go:go2, who:buyerId()}); }
 function readNoti(i){ const n = DB.appNoti[i]; n.read = true; save(); if (n.go === 'office' && isSeller()) tab('office'); else if (n.go === 'orders') { A.stack = []; tab('my'); go('orders'); } else tab('home'); }
 function loginId(){ const id = document.getElementById('lid').value.trim(), pw = document.getElementById('lpw').value;
