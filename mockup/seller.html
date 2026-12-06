@@ -59,7 +59,7 @@ const sellerMode = s => (s && s.mode) || (s && s.id === 'S001' ? 'CONSIGN' : 'DI
 const prodMode = p => p.mode || sellerMode(sellerBy(p.seller));
 const isMarket = m => m === 'MARKETPLACE';
 /* PV = 원 단위 버림(판매가 ÷ 1.1 × 0.7). 중개(MARKETPLACE) 상품은 0 (수당 기준서 제2조, ISSUES A8) */
-const calcPV = (price, mode) => isMarket(mode) ? 0 : Math.floor((+price || 0) / 1.1 * 0.7);
+const calcPV = (price, mode) => isMarket(mode) ? 0 : Math.floor((+price || 0) * 7 / 11);
 const pvCell = p => isMarket(prodMode(p)) ? '<span class="help">없음</span>' : (p.pv || 0).toLocaleString();
 const modeLine = () => `판매 방식: ${MODE[sellerMode(ME())]} (관리자가 정함)`;
 const PV_HELP = 'PV는 판매가 ÷ 1.1 × 70%로 시스템이 자동 계산합니다(판매자 입력 불가). 중개(오픈마켓) 상품은 PV·포인트 결제가 없습니다.';

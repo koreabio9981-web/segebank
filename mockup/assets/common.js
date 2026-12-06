@@ -97,7 +97,7 @@ SEED.settings = Object.assign({}, SETTINGS_DEFAULT, {holidays: HOLIDAYS_DEFAULT.
 /* 판매 방식(관리자 설정): 그린푸드 = 위탁, 헬스플러스 = 직매입, 미네랄 워터 = 중개(오픈마켓) 예시 */
 SEED.products.forEach(p => {
   p.mode = p.no === 205 ? 'MARKETPLACE' : p.seller === 'S001' ? 'CONSIGN' : 'DIRECT_BUY';
-  p.pv = p.mode === 'MARKETPLACE' ? 0 : Math.floor(p.price / 1.1 * 0.7);
+  p.pv = p.mode === 'MARKETPLACE' ? 0 : Math.floor(p.price * 7 / 11);
   p.pointOk = p.mode !== 'MARKETPLACE';
 });
 const MODE = {DIRECT_BUY:'직매입', CONSIGN:'위탁 판매', MARKETPLACE:'중개(오픈마켓)'};

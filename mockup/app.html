@@ -91,7 +91,7 @@ figcaption small{color:var(--sub)}
   <div class="legend"><span class="n">네이티브 = 앱이 직접 만든 화면</span><span class="w">웹 = 모바일 웹을 앱 안에서 표시</span><span>설계서: docs/app/APP_DESIGN.md</span></div>
 </header>
 <main id="m"></main>
-<p class="note">시안 단계입니다. 금액·이름은 예시 데이터입니다. 유료회원 결제·포인트 충전은 1차 앱에서 제외(스토어 결제 정책 확인 후 결정)하고, 판매자센터·관리자는 웹으로만 제공합니다. <a href="demo.html">← 데모 첫 화면</a></p>
+<p class="note">시안 단계입니다. 금액·이름은 예시 데이터입니다. 유료회원 결제·포인트 충전은 1차 앱에서 제외(스토어 결제 정책 확인 후 결정)하고, 판매자센터·관리자는 웹으로만 제공합니다. <a href="app-proto.html">눌러 보는 시제품 →</a> · <a href="demo.html">← 데모 첫 화면</a></p>
 <script>
 const I = n => (window.ic ? ic(n) : '');
 const tabs = (on, seller = true, cart = 2) => `<div class="tabs">${[['house','홈'],['layout-grid','카테고리'],['shopping-cart','장바구니'],...(seller ? [['briefcase','오피스']] : []),['user','마이']].map(([i, t]) => `<div class="${t === on ? 'on' : ''}">${I(i)}${t}${t === '장바구니' && cart ? `<b class="dot">${cart}</b>` : ''}</div>`).join('')}</div>`;

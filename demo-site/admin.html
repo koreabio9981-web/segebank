@@ -372,7 +372,7 @@ const AICON = {dash:'layout-dashboard',orders:'shopping-bag',products:'package',
 /* ===== 후원(바이너리) 계보도 (관리자: 회원을 골라 좌·우 조직 보기, 이름 가림 없음) ===== */
 let BIN_ROOT = 'kim01', BIN_DEPTH = 3;
 const memBy = id => DB.members.find(m => m.id === id);
-const monthPV = m => m ? Math.floor((m.sales || 0) / 1.1 * 0.7) : 0;       // 예시: 회원 매출 → PV (공급가 × 70%)
+const monthPV = m => m ? Math.floor((m.sales || 0) * 7 / 11) : 0;       // 예시: 회원 매출 → PV (공급가 × 70%)
 function legPV(id){ if (!id) return 0; const b = DB.binary[id] || {}; return monthPV(memBy(id)) + legPV(b.L) + legPV(b.R); }
 function legCount(id){ if (!id) return 0; const b = DB.binary[id] || {}; return 1 + legCount(b.L) + legCount(b.R); }
 /* 다음 자동 배치 위치: 소실적(작은 쪽) 라인의 가장 바깥쪽 빈자리 (기준서 제4조) */

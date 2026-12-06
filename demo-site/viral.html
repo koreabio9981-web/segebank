@@ -161,7 +161,7 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out;
     // 표
     if (bin) {
-      const pvOf = (n, r) => Math.floor(Math.round(n * r) * amt / 1.1 * 0.7);
+      const pvOf = (n, r) => Math.floor(Math.round(n * r) * amt * 7 / 11);
       let L = 0, R = 0; const rows = [1, 2, 3].map(li => { const half = levels[li] / 2, a = pvOf(half, cl), b2 = pvOf(half, cr); L += a; R += b2; return [li + '단계', half, a, b2]; });
       const weak = Math.min(L, R), carry = Math.abs(L - R);
       $('lv').innerHTML = ['단계', '팀별 인원', '왼쪽 PV', '오른쪽 PV'].map((h, i) => `<div class="h ${i ? '' : 'l'}">${h}</div>`).join('')
@@ -171,7 +171,7 @@
       return;
     }
     let tot = {n: 0, b: 0, s: 0, pv: 0};
-    const rows = [1, 2, 3].map(li => { const n = levels[li], b = Math.round(n * cv), s = b * amt, pv = Math.floor(s / 1.1 * 0.7); tot.n += n; tot.b += b; tot.s += s; tot.pv += pv; return [li + '단계', n, b, pv]; });
+    const rows = [1, 2, 3].map(li => { const n = levels[li], b = Math.round(n * cv), s = b * amt, pv = Math.floor(s * 7 / 11); tot.n += n; tot.b += b; tot.s += s; tot.pv += pv; return [li + '단계', n, b, pv]; });
     $('lv').innerHTML = ['', '사람', '구매', 'PV'].map(h => `<div class="h ${h ? '' : 'l'}">${h || '단계'}</div>`).join('')
       + rows.map(r => `<div class="l">${r[0]}</div><div>${r[1].toLocaleString()}명</div><div>${r[2].toLocaleString()}명</div><div>${r[3].toLocaleString()}</div>`).join('')
       + `<div class="l t">합계</div><div class="t">${tot.n.toLocaleString()}명</div><div class="t">${tot.b.toLocaleString()}명</div><div class="t">${tot.pv.toLocaleString()}</div>`
