@@ -189,6 +189,11 @@ INFLUX_URL=http://localhost:8086 INFLUX_TOKEN=... python -m app.simulate --hours
 
 ![평면 배치도](docs/layout/1_plan.png)
 
+## 2-5. 문서 통합본 (PDF 1권)
+
+`docs/SmartFarm_설계서_통합본.pdf` — 표지·목차 + 시스템 개요(이 문서) + 제어반 설계서 + 도면 ①~⑥ + 품목 리스트 2종 + GAP 양식 견본.
+원본(README·`docs/CONTROL_PANEL.md`·도면·엑셀)을 고친 뒤 `python docs/make_book.py` 로 다시 만든다 (pandoc·LibreOffice·playwright 필요).
+
 ## 3. 실행
 
 ```bash
