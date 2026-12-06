@@ -46,6 +46,12 @@ class SimDriver:
     def write_outputs(self, outputs: dict[str, bool]) -> None:
         self.model.set_outputs(outputs)
 
+    def read_limits(self) -> dict | None:
+        return None          # 시뮬레이션은 리밋 입력 없음 → 시간으로 위치 추정
+
+    def keepalive(self) -> None:
+        pass
+
     def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
         self.model.dose(a, b, acid, base, dilute)
 
@@ -66,6 +72,24 @@ class ModbusDriver:
             self.client = ModbusTcpClient(m["host"], port=m.get("tcp_port", 502), timeout=2)
         self.client.connect()
         self._unmapped: set[str] = set()
+        self._coils: dict[tuple[int, int], bool] = {}   # 마지막으로 쓴 코일 상태 (통신 감시 유지용)
+        self._beat = False
+        self._setup_watchdog()
+
+    def _setup_watchdog(self) -> None:
+        """릴레이 모듈의 통신 감시(watchdog) 시간을 설정한다 (modbus.watchdog).
+        레지스터 주소는 모듈마다 다르므로 설명서 값을 넣는다. 설정이 없으면 모듈 쪽에서 미리 설정."""
+        wd = self.m.get("watchdog") or {}
+        if wd.get("register") is None:
+            return
+        for unit in wd.get("units", []):
+            try:
+                rr = self._call(self.client.write_register, wd["register"], int(wd["timeout_sec"]), unit=unit)
+                if rr.isError():
+                    raise RuntimeError(rr)
+                log.info("릴레이 #%s 통신 감시 %s초 설정", unit, wd["timeout_sec"])
+            except Exception as e:
+                log.error("릴레이 #%s 통신 감시 설정 실패: %s — 모듈 설정을 직접 확인", unit, e)
 
     def _call(self, fn, *args, unit: int, **kw):
         # pymodbus 버전에 따라 장치 번호 인자 이름이 다름 (device_id / slave)
@@ -145,6 +169,45 @@ class ModbusDriver:
                 continue
             coil = (not on) if r.get("invert") else bool(on)
             self._call(self.client.write_coil, r["coil"], coil, unit=r["unit"])
+            self._coils[(r["unit"], r["coil"])] = coil
+
+    def keepalive(self) -> None:
+        """매 주기 호출. (1) 하트비트 코일(relays.heartbeat)을 뒤집어 외부 통신 감시 릴레이를 살려 두고,
+        (2) 마지막 출력 상태를 모듈마다 다시 써서 모듈 watchdog 이 정상 운전 중에 끊지 않게 한다.
+        PC·프로그램·통신이 멈추면 둘 다 끊겨 → 모듈은 모든 코일 OFF, 외부 릴레이는 자동 제어 전원 차단."""
+        hb = self.m["relays"].get("heartbeat")
+        if hb:
+            self._beat = not self._beat
+            self._coils[(hb["unit"], hb["coil"])] = self._beat
+        for (unit, coil), val in sorted(self._coils.items()):
+            self._call(self.client.write_coil, coil, val, unit=unit)
+
+    def read_limits(self) -> dict | None:
+        """창 리밋 스위치 보조접점 (modbus.limits). {"roof": ([열림…], [닫힘…])}.
+        한 점이라도 읽기 실패하면 그 창은 빼서(None) 시간 추정으로 돌아가게 한다."""
+        out = {}
+        for vent, spec in (self.m.get("limits") or {}).items():
+            try:
+                opened = [self._read_bit(s) for s in spec["open"]]
+                closed = [self._read_bit(s) for s in spec["closed"]]
+            except Exception as e:
+                log.warning("리밋 입력 %s 읽기 실패: %s", vent, e)
+                continue
+            if None in opened or None in closed:
+                continue
+            out[vent] = (opened, closed)
+        return out or None
+
+    def _read_bit(self, spec: dict) -> bool | None:
+        """디지털 입력 1점. fc: di(기본, 기능코드 02) 또는 hr(보유 레지스터 0/1)."""
+        if spec.get("fc", "di") == "hr":
+            v = self._read_scaled(spec)
+            return None if v is None else v > 0
+        rr = self._call(self.client.read_discrete_inputs, spec["address"], count=1, unit=spec["unit"])
+        if rr.isError():
+            return None
+        on = bool(rr.bits[0])
+        return (not on) if spec.get("invert") else on
 
     def dose(self, a: float, b: float, acid: float, base: float, dilute: float = 0.0) -> None:
         relays = self.m["relays"]

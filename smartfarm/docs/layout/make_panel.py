@@ -21,7 +21,7 @@ K = {  # 제어반 도면 전용 색
     "white": "#fafafa", "black": "#212121", "yellow": "#fdd835",
 }
 
-ENCL = "W800 × H1800 × D400 mm 자립형"
+ENCL = "W1000 × H1800 × D400 mm 자립형"
 
 # ---------------------------------------------------------------------------
 # 부하 목록 (단선도·부하표 공용). 전류는 220 V 단상 / 380 V 3상 기준 추정값
@@ -29,7 +29,7 @@ ENCL = "W800 × H1800 × D400 mm 자립형"
 LOADS = [
     # 기호, 보호기, 개폐기, 부하, kW, 상, 전류(A), 부하 기호
     ("EF", "MMS1–4 각 1.6–2.5A", "MC1 12A", "배기팬 4대 × 0.75", 3.0, "RST", 7.6, "M"),
-    ("RV", "MMS5–8 각 1–1.6A", "MC2·MC3 9A 정·역", "천창 모터 4대 × 0.4", 1.6, "RST", 4.4, "M"),
+    ("RV", "MMS5–8 각 1–1.6A", "MC2·3-1~4 9A 정·역 ×4", "천창 모터 4대 × 0.4", 1.6, "RST", 4.4, "M"),
     ("FOG", "MMS9 4–6.3A", "MC4 9A", "포그 펌프 2.2", 2.2, "RST", 4.8, "M"),
     ("SC", "MMS11 1–1.6A", "MC10·11 9A 정·역", "차광커튼 모터 0.4", 0.4, "RST", 1.1, "M"),
     ("NFT", "MMS10 2.5–4A", "MC5 9A", "NFT 순환펌프 1.5", 1.5, "RST", 3.5, "M"),
@@ -180,23 +180,23 @@ def door() -> Path:
     # 가운데: 전체 정면 (축척 0.25)
     s2, gx, gy = 0.25, 880.0, 150.0
     g.text(gx, gy - 14, "전체 정면", size=13, weight=700)
-    g.rect(gx, gy, 800 * s2, 1800 * s2, fill=K["box"], stroke=C["wall"], sw=2, rx=3)
-    g.rect(gx, gy, 800 * s2, 1000 * s2, fill="#fff3e0", stroke="#ef6c00", sw=1.2, dash="5 3")
-    g.text(gx + 100, gy + 120, "조작부", size=11, fill="#ef6c00", anchor="middle")
-    g.text(gx + 100, gy + 136, "(왼쪽 확대)", size=10, fill="#ef6c00", anchor="middle")
+    g.rect(gx, gy, 1000 * s2, 1800 * s2, fill=K["box"], stroke=C["wall"], sw=2, rx=3)
+    g.rect(gx, gy, 1000 * s2, 1000 * s2, fill="#fff3e0", stroke="#ef6c00", sw=1.2, dash="5 3")
+    g.text(gx + 125, gy + 120, "조작부", size=11, fill="#ef6c00", anchor="middle")
+    g.text(gx + 125, gy + 136, "(왼쪽 확대)", size=10, fill="#ef6c00", anchor="middle")
     fy = gy + 1500 * s2
     g.rect(gx + 30, fy, 140 * s2 * 4, 220 * s2, fill="#cfd8dc", stroke=C["wall"], sw=1)
     for i in range(5):
         g.line(gx + 34, fy + 8 + i * 10, gx + 26 + 140 * s2 * 4, fy + 8 + i * 10, stroke="#90a4ae", sw=1.5)
     g.text(gx + 100, fy + 220 * s2 + 14, "흡기 필터", size=9.5, fill=C["muted"], anchor="middle")
-    g.rect(gx, gy + 1800 * s2, 800 * s2, 100 * s2, fill="#90a4ae", stroke=C["wall"], sw=1.5)
+    g.rect(gx, gy + 1800 * s2, 1000 * s2, 100 * s2, fill="#90a4ae", stroke=C["wall"], sw=1.5)
     for (y1, y2, lab) in ((0, 1800, "1,800"), (1800, 1900, "100")):
         a, b = gy + y1 * s2, gy + y2 * s2
-        g.line(gx + 220, a, gx + 220, b, stroke=C["muted"], sw=1)
+        g.line(gx + 270, a, gx + 270, b, stroke=C["muted"], sw=1)
         for yy in (a, b):
-            g.line(gx + 215, yy, gx + 225, yy, stroke=C["muted"], sw=1)
-        g.text(gx + 228, (a + b) / 2 + 4, lab, size=10, fill=C["muted"])
-    g.text(gx + 100, gy + 1900 * s2 + 18, "받침대(채널 베이스)", size=10, fill=C["muted"], anchor="middle")
+            g.line(gx + 265, yy, gx + 275, yy, stroke=C["muted"], sw=1)
+        g.text(gx + 278, (a + b) / 2 + 4, lab, size=10, fill=C["muted"])
+    g.text(gx + 125, gy + 1900 * s2 + 18, "받침대(채널 베이스)", size=10, fill=C["muted"], anchor="middle")
     g.text(gx, gy + 1900 * s2 + 44, "조작부 높이: 바닥에서", size=10, fill=C["muted"])
     g.text(gx, gy + 1900 * s2 + 58, "약 900~1,900 mm", size=10, fill=C["muted"])
 
@@ -240,9 +240,9 @@ def door() -> Path:
 # 5. 내부 배치도
 # =============================================================================
 def inside() -> Path:
-    k, ox, oy = 0.62, 110.0, 150.0
-    g = Svg(1900, 1330, "⑤ 제어반 내부 배치도 — 취부판 740 × 1,700 mm",
-            "문을 열고 앞에서 본 모습 · 축척 1 mm = 0.62 px · 회색 띠 = 배선 덕트 · 번호는 오른쪽 부품표")
+    k, ox, oy = 0.56, 110.0, 150.0
+    g = Svg(1900, 1330, "⑤ 제어반 내부 배치도 — 외함 W1000, 취부판 940 × 1,700 mm",
+            "문을 열고 앞에서 본 모습 · 축척 1 mm = 0.56 px · 회색 띠 = 배선 덕트 · 번호는 오른쪽 부품표")
 
     def X(v):
         return ox + v * k
@@ -250,8 +250,8 @@ def inside() -> Path:
     def Y(v):
         return oy + v * k
 
-    g.rect(X(-30), Y(-30), 800 * k, 1760 * k, fill=K["box"], stroke=C["wall"], sw=3, rx=6)
-    g.rect(X(0), Y(0), 740 * k, 1700 * k, fill=K["plate"], stroke="#90a4ae", sw=1.5)
+    g.rect(X(-30), Y(-30), 1000 * k, 1760 * k, fill=K["box"], stroke=C["wall"], sw=3, rx=6)
+    g.rect(X(0), Y(0), 940 * k, 1700 * k, fill=K["plate"], stroke="#90a4ae", sw=1.5)
 
     def R(x, y, w, h, label, fill, n=None, size=10, sub=""):
         g.rect(X(x), Y(y), w * k, h * k, fill=fill, stroke=C["wall"], sw=1.1, rx=2)
@@ -264,13 +264,13 @@ def inside() -> Path:
             g.tag(X(x) + 2, Y(y) + 2, n)
 
     g.rect(X(0), Y(0), 60 * k, 1700 * k, fill=K["duct"], stroke="#90a4ae", sw=1)
-    g.rect(X(680), Y(0), 60 * k, 1700 * k, fill=K["duct"], stroke="#90a4ae", sw=1)
+    g.rect(X(880), Y(0), 60 * k, 1700 * k, fill=K["duct"], stroke="#90a4ae", sw=1)
     for yy in (0, 215, 485, 715, 935, 1215, 1430):
-        g.rect(X(60), Y(yy), 620 * k, (60 if yy else 50) * k, fill=K["duct"], stroke="#90a4ae", sw=1)
+        g.rect(X(60), Y(yy), 820 * k, (60 if yy else 50) * k, fill=K["duct"], stroke="#90a4ae", sw=1)
     g.text(X(30), Y(850), "세로 덕트 (동력)", size=10, fill=C["muted"], anchor="middle", rotate=-90)
-    g.text(X(710), Y(850), "세로 덕트 (신호·통신)", size=10, fill=C["muted"], anchor="middle", rotate=-90)
+    g.text(X(910), Y(850), "세로 덕트 (신호·통신)", size=10, fill=C["muted"], anchor="middle", rotate=-90)
     for yy in (135, 380, 630, 855, 1100):
-        g.line(X(70), Y(yy), X(670), Y(yy), stroke="#9e9e9e", sw=3)
+        g.line(X(70), Y(yy), X(870), Y(yy), stroke="#9e9e9e", sw=3)
 
     # 1열: 차단기
     R(75, 70, 72, 130, "SPD", K["brk"], 1, sub="4P")
@@ -278,59 +278,61 @@ def inside() -> Path:
     for i in range(7):
         R(240 + i * 37, 70, 35, 130, f"CB{i + 1}", K["brk"], 3 if i == 0 else None, size=8)
     R(505, 70, 54, 130, "CB8", K["brk"], None, size=8.5, sub="3P")
-    g.rect(X(570), Y(70), 95 * k, 130 * k, fill=K["plate"], stroke="#90a4ae", sw=1, dash="4 3", rx=2)
-    g.text(X(617), Y(140), "예비", size=9, fill=C["muted"], anchor="middle")
+    g.rect(X(570), Y(70), 295 * k, 130 * k, fill=K["plate"], stroke="#90a4ae", sw=1, dash="4 3", rx=2)
+    g.text(X(717), Y(140), "예비", size=9, fill=C["muted"], anchor="middle")
 
     # 2열: MMS + MC
     for i in range(11):
         R(75 + i * 54, 290, 50, 80, f"MMS{i + 1}", K["brk"], 4 if i == 0 else None, size=6.5)
-    for i in range(11):
-        R(75 + i * 54, 385, 50, 85, f"MC{i + 1}", K["mc"], 5 if i == 0 else None, size=8)
-    g.text(X(370), Y(519), "MC2·3 = 천창 정·역, MC10·11 = 차광커튼 정·역 (기계식 인터록)", size=8.5,
-           fill=C["muted"], anchor="middle")
+    mcs = ["MC1"] + [f"MC{d}-{n}" for n in range(1, 5) for d in (2, 3)] + [f"MC{i}" for i in range(4, 12)]
+    for i, nm in enumerate(mcs):
+        R(75 + i * 46, 385, 43, 85, nm, K["mc"], 5 if i == 0 else None, size=5.5 if "-" in nm else 7)
+    g.text(X(470), Y(519), "MC2-n·3-n = 천창 n번 모터 정·역(모터마다, 리밋 개별) · MC10·11 = 차광커튼 정·역 (기계식 인터록)",
+           size=8.5, fill=C["muted"], anchor="middle")
 
     # 3열: 전원 · 보조계전기 · 퓨즈
     R(75, 560, 95, 140, "SMPS", K["io"], 6, sub="24V 5A")
     R(180, 560, 125, 140, "SMPS", K["io"], None, sub="24V 20A")
-    for i, nm in enumerate(["RY-C", "RY-H", "RY-BZ", "RY-LL", "RY-AO", "RY-AC", "RY-BO", "RY-BC"]):
-        R(318 + i * 29, 590, 26, 90, nm, K["mc"], 7 if i == 0 else None, size=6)
-    g.text(X(430), Y(578), "보조 계전기", size=8.5, fill=C["muted"], anchor="middle")
-    for i in range(8):
-        R(562 + i * 14, 590, 12, 90, "", K["tb"], None)
-    g.tag(X(566), Y(592), 8)
-    g.text(X(617), Y(695) + 8, "F1–F8", size=8.5, fill=C["muted"], anchor="middle")
+    for i, nm in enumerate(["RY-C", "RY-H", "RY-BZ", "RY-LL", "RY-AO", "RY-AC", "RY-BO", "RY-BC", "RY-RO", "RY-RC"]):
+        R(318 + i * 29, 590, 26, 90, nm, K["mc"], 7 if i == 0 else None, size=5.5)
+    R(612, 575, 50, 120, "WDR", "#ffebee", 22, size=8, sub="감시")
+    g.text(X(460), Y(578), "보조 계전기", size=8.5, fill=C["muted"], anchor="middle")
+    for i in range(10):
+        R(680 + i * 17, 590, 14, 90, "", K["tb"], None)
+    g.tag(X(684), Y(592), 8)
+    g.text(X(765), Y(695) + 8, "F1–F10", size=8.5, fill=C["muted"], anchor="middle")
 
     # 4열: Modbus I/O
-    R(75, 790, 125, 130, "릴레이 #10", K["io"], 9, size=9, sub="RO 8")
-    R(208, 790, 125, 130, "릴레이 #11", K["io"], None, size=9, sub="RO 8")
-    R(341, 790, 125, 130, "릴레이 #12", K["io"], None, size=9, sub="RO 8")
-    R(476, 790, 85, 130, "입력 #3", K["io"], 10, size=8.5, sub="DI/AI")
-    R(570, 790, 30, 130, "", K["io"], 11)
-    R(608, 790, 57, 130, "변환", K["io"], 12, size=8.5)
+    for i in range(4):
+        R(75 + i * 123, 790, 115, 130, f"릴레이 #{10 + i}", K["io"], 9 if i == 0 else None, size=9, sub="RO 8")
+    R(568, 790, 80, 130, "입력 #3", K["io"], 10, size=8.5, sub="DI/AI")
+    R(656, 790, 80, 130, "입력 #4", K["io"], None, size=8.5, sub="DI 8 리밋")
+    R(745, 790, 30, 130, "", K["io"], 11)
+    R(783, 790, 82, 130, "변환", K["io"], 12, size=8.5)
 
     # 5열: PC · 허브 · 온도조절기 · 콘센트
     R(75, 1010, 240, 190, "산업용 PC", K["pc"], 13, size=11, sub="팬리스 · Docker")
     R(330, 1010, 140, 80, "허브", K["pc"], 14, sub="5포트")
-    R(480, 1010, 185, 40, "LED 조명", K["pc"], None, size=8.5)
+    R(480, 1010, 385, 40, "LED 조명", K["pc"], None, size=8.5)
     R(330, 1110, 65, 90, "TH", K["io"], 15)
     R(405, 1110, 65, 90, "콘센트", K["io"], None, size=8)
-    R(480, 1070, 185, 130, "", K["plate"], None)
-    g.text(X(572), Y(1140), "도면함", size=10, fill=C["muted"], anchor="middle")
+    R(480, 1070, 385, 130, "", K["plate"], None)
+    g.text(X(672), Y(1140), "도면함", size=10, fill=C["muted"], anchor="middle")
 
     # 6열: UPS · 결로방지 히터
     R(75, 1290, 240, 130, "UPS 1kVA", K["pc"], 16, size=10, sub="선반 위")
     R(330, 1330, 180, 60, "결로방지 히터", "#ffebee", 17, size=8.5)
 
     # 7열: 단자대 · 접지
-    R(75, 1500, 330, 70, "TB1 동력 단자대", K["tb"], 18, size=9.5)
-    R(415, 1500, 180, 70, "TB2 신호", K["tb"], 19, size=9.5)
-    R(605, 1500, 60, 70, "PE", "#c8e6c9", 20, size=9)
-    g.text(X(370), Y(1645), "케이블 정리 공간 (하부 글랜드 인입)", size=10, fill=C["muted"], anchor="middle")
+    R(75, 1500, 420, 70, "TB1 동력 단자대", K["tb"], 18, size=9.5)
+    R(505, 1500, 280, 70, "TB2 신호", K["tb"], 19, size=9.5)
+    R(795, 1500, 70, 70, "PE", "#c8e6c9", 20, size=9)
+    g.text(X(470), Y(1645), "케이블 정리 공간 (하부 글랜드 인입)", size=10, fill=C["muted"], anchor="middle")
 
     # 측면 배기팬
-    g.rect(X(770) + 8, Y(40), 16, 110, fill="#cfd8dc", stroke=C["wall"], sw=1.2)
-    g.tag(X(770) + 16, Y(40) - 12, 21)
-    g.text(X(770) + 16, Y(40) + 128, "배기팬", size=10, fill=C["muted"], anchor="middle")
+    g.rect(X(970) + 8, Y(40), 16, 110, fill="#cfd8dc", stroke=C["wall"], sw=1.2)
+    g.tag(X(970) + 16, Y(40) - 12, 21)
+    g.text(X(970) + 16, Y(40) + 128, "배기팬", size=10, fill=C["muted"], anchor="middle")
 
     x0 = 700
     g.text(x0, 140, "내부 부품표", size=16, weight=700)
@@ -339,12 +341,12 @@ def inside() -> Path:
         ["2", "누전차단기 ELB (주차단기)", "4P 50A 30mA · 1"],
         ["3", "분기 차단기 CB1–CB8", "2P 10A ×6, 2P 20A ×1, 3P 10A ×1"],
         ["4", "전동기 보호 차단기 MMS1–11", "1.6–2.5A ×4 · 1–1.6A ×5 · 4–6.3A · 2.5–4A"],
-        ["5", "전자접촉기 MC1–MC11", "9A ×9 (MC2·3, MC10·11 기계식 인터록), 12A, 18A"],
+        ["5", "전자접촉기 MC", "9A ×15 (천창 MC2-1~4·3-1~4, MC4–8·10·11), 12A, 18A, 인터록 ×5"],
         ["6", "직류 전원 SMPS", "24V 5A (제어) · 24V 20A (측창 개폐기)"],
-        ["7", "보조 계전기", "RY-C·H·BZ·LL (2c), RY-AO·AC·BO·BC (DC 10A 2c)"],
+        ["7", "보조 계전기", "RY-C·H·BZ·LL (2c), RY-AO·AC·BO·BC (DC 10A 2c), RY-RO·RC (4c)"],
         ["8", "퓨즈 단자 F1–F8", "제어 2A · 24V 1A · 원액펌프 2A ×4 · 측창 10A ×2 (+관수밸브 2A ×2)"],
-        ["9", "Modbus 릴레이 모듈 #10·#11·#12", "RS485, RO 8점, 통신 감시 기능 · 3"],
-        ["10", "입력 모듈 #3", "DI 4 + AI 1 (플로트 3 · 유량) · 1"],
+        ["9", "Modbus 릴레이 모듈 #10–#13", "RS485, RO 8점, 통신 감시 기능 필수 · 4"],
+        ["10", "입력 모듈 #3 · #4", "#3 DI 4 + AI 1 (플로트 3 · 유량) · #4 DI 8 (천창 리밋)"],
         ["11", "RS485 서지 보호기", "2선용 · 1"],
         ["12", "USB–RS485 변환기", "절연형 · 1"],
         ["13", "산업용 PC", "팬리스 4코어, 8GB, SSD 256GB · 1"],
@@ -353,9 +355,10 @@ def inside() -> Path:
         ["16", "UPS", "1kVA 정현파 (PC·허브·제어 SMPS) · 1"],
         ["17", "결로 방지 히터", "100W · 선택"],
         ["18", "동력 단자대 TB1", "16㎟·4㎟·2.5㎟ 단자, 약 60점"],
-        ["19", "신호 단자대 TB2", "1.5㎟ 이하, 약 60점"],
+        ["19", "신호 단자대 TB2", "1.5㎟ 이하, 약 80점"],
         ["20", "접지 바 PE", "외함·문짝·차폐선 접지"],
         ["21", "필터팬 (흡기 문짝·배기 측면)", "Ø150급 AC220V · 1 세트"],
+        ["22", "통신 감시 릴레이 WDR", "펄스 감시형 · 하트비트 RY13-0 끊기면 모듈 COM 차단"],
     ], [50, 290, 420], row_h=25, size=12)
     y = end + 40
     g.text(x0, y, "배선 원칙", size=16, weight=700)
@@ -364,7 +367,7 @@ def inside() -> Path:
         "2. 전선 색(KEC): L1 갈 · L2 흑 · L3 회 · N 청 · PE 녹황 · DC24V+ 적 · 0V 청",
         "3. RS485 는 차폐 꼬임선, 차폐는 제어반 쪽 한 점만 접지, 끝단 120 Ω",
         "4. 모든 전선 양 끝에 선 번호 튜브, 단자대에는 단자 번호",
-        "5. 덕트 점유율 60 % 이하, 릴레이 #12 의 예비 6점은 보온·차광커튼 증설용",
+        "5. 덕트 점유율 60 % 이하, 릴레이 #13 의 예비 7점은 보온커튼 등 증설용",
         "6. 하부 글랜드: 동력 PG29 ×4 · PG21 ×10, 신호 PG16 ×12, 예비 PG13.5 ×6",
     ]):
         g.text(x0, y + 28 + i * 23, n, size=13)
@@ -403,7 +406,7 @@ def circuit() -> Path:
             fill = K["mc"] if sw_.startswith("MC") else K["pc"]
             lab = sw_.split()[0] if sw_.startswith(("MC", "UPS", "SMPS")) else "RY#10"
             if lab.startswith("MC2"):
-                lab = "MC2·3"
+                lab = "MC2·3×4"
             g.rect(x - 28, 440, 56, 34, fill=fill, stroke=C["wall"], sw=1.2)
             g.text(x, 462, lab, size=10, weight=700, anchor="middle")
         if sym in "MH":
@@ -513,10 +516,20 @@ def circuit() -> Path:
          aux="MMS10 보조a", out="MC5", ry_nc=True, ry_sub="b접점")
     rung(445, "(c) 냉방 — 히트펌프 외부입력 (난방 RY-H 도 같은 모양)", "RY10-1", inter=[("RY-H", True)],
          aux="", out="RY-C")
-    rung(570, "(d) 천창 열림 — 수동은 버튼 누르는 동안만", "RY11-6", inter=[("MC3", True)],
-         aux="MMS5–8 보조a", out="MC2", lamp="열림중", manual="PB 열림", pb=True)
-    rung(695, "(e) 천창 닫힘", "RY11-7", inter=[("MC2", True)],
-         aux="MMS5–8 보조a", out="MC3", lamp="닫힘중", manual="PB 닫힘", pb=True)
+    rung(570, "(d) 천창 열림 지령 → RY-RO (4c) — 수동은 버튼 누르는 동안만 (닫힘 RY-RC 도 같은 모양)", "RY11-6",
+         inter=[("RY-RC", True)], aux="", out="RY-RO", lamp="열림중", manual="PB 열림", pb=True)
+    g.text(L + 10, 661, "(e) 천창 n번 모터 열림 (n = 1~4, 모터마다 따로) — 리밋에 닿으면 그 모터만 정지",
+           size=12, weight=700, fill=C["ctrl"])
+    wire(L, 695, N, 695)
+    dot(L, 695)
+    contact(985, 695, "EMS", nc=True)
+    contact(1110, 695, "RY-RO n")
+    contact(1220, 695, "LS-O n", nc=True, sub="열림 리밋")
+    contact(1320, 695, "MC3-n", nc=True)
+    contact(1425, 695, "MMS n 보조a")
+    coil(1560, 695, "MC2-n")
+    g.text(L + 10, 748, "     닫힘: EMS → RY-RC n → LS-C n(b) → MC2-n(b) → MMS 보조a → MC3-n.  리밋 a접점 8개 → 입력 #4 (도달 확인)",
+           size=11.5, fill=C["ctrl"])
     g.text(L + 10, 786, "(f) 측창 북·남 (DC 24 V 개폐기, 따로 제어): 북 RY12-0/1 → RY-AO/AC, 남 RY12-2/3 → RY-BO/BC.",
            size=12, weight=700, fill=C["ctrl"])
     g.text(L + 10, 804, "     접점으로 모터 극성을 바꿔 정·역 운전, 열림·닫힘은 서로 b접점으로 막음. 수동 버튼은 북·남 함께 동작",
@@ -566,7 +579,7 @@ def circuit() -> Path:
     dot(1400, y + 92)
     contact(1340, y + 128, "RY-BZ")
     coil(1560, y + 92, "RY-BZ")
-    g.text(L + 10, 1375, "(j) 자동운전등: PC 가 10초마다 켬. 통신 끊기면 모듈 감시 기능이 꺼서 소등", size=12,
+    g.text(L + 10, 1375, "(j) 자동운전등: PC 가 10초마다 켬. 통신 끊기면 모듈 감시 기능·WDR 이 꺼서 소등", size=12,
            weight=700, fill=C["ctrl"])
     wire(L, 1418, N, 1418)
     dot(L, 1418)
@@ -576,8 +589,10 @@ def circuit() -> Path:
     notes = ["(b) RY-LL = 저저수위 플로트 보조계전기. 물 없으면 수동 위치에서도 정지(공운전 방지)",
              "(b) RY11-0 은 b접점: PC·통신·전원이 죽어 코일이 꺼지면 접점이 닫혀 펌프는 계속 돎",
              "(c) RY-C·RY-H 의 a접점 → 히트펌프 실내기 외부운전 단자 (4대 병렬). 서로 b접점으로 막음",
-             "(d)(e) 천창 모터 4대는 MC2·MC3 를 함께 씀 → 모터마다 내장 리밋 스위치 필수",
-             "      (리밋 없는 모터면 모터별 MC 쌍 + 리밋 스위치로 바꿀 것)"]
+             "(d)(e) 천창 모터마다 MC 쌍(MC2-n 열림·MC3-n 닫힘, 기계식 인터록) + 외부 리밋 LS-O n·LS-C n (1a1b)",
+             "      b접점 = 그 모터 MC 코일 차단(하드웨어 정지) · a접점 = 입력 #4 → 프로그램이 도달 확인, 미도달·동시 눌림 경보",
+             "(k) WDR 통신 감시 릴레이: RY13-0 하트비트 펄스가 끊기면 릴레이 모듈 #10–#13 공통(COM) 전원 차단",
+             "      → 모듈 watchdog 이 없거나 고장 나도 자동 출력이 꺼짐. 순환펌프 b접점 회로는 WDR 을 거치지 않음(계속 운전)"]
     for i, n in enumerate(notes):
         g.text(40, end + 160 + i * 22, n, size=11.5)
     return g.save("6_power_circuit.svg")

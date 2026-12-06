@@ -35,7 +35,7 @@ def load_profile(settings: SettingsStore | None, base: dict, zone: str):
     return apply_profile(base, profile), profile
 
 
-ALARM_PREFIXES = ("고온", "저온", "센서", "강풍", "적설")   # 경보등을 켜는 환경 경보
+ALARM_PREFIXES = ("고온", "저온", "센서", "강풍", "적설", "천창 리밋")   # 경보등을 켜는 환경 경보
 CRITICAL_CLIMATE = ("고온", "저온", "강풍", "적설")          # 시뮬레이션 알람 등급 (센서는 실제 장비만)
 
 
@@ -103,12 +103,16 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
         # 일시적 통신 실패는 직전 출력 유지, 연속 실패 시 안전 상태
         # (환경 센서가 실패해도 양액 순환 감시는 계속 돈다)
         if air is not None or fails >= stale_limit:
-            weather = None
+            weather = limits = None
             try:
                 weather = driver.read_weather()
             except Exception as e:
                 log.error("기상 센서 읽기 오류: %s", e)
-            decision = climate.step(air, sensor_ok=air is not None, weather=weather)
+            try:
+                limits = driver.read_limits()
+            except Exception as e:             # 리밋 입력 실패 → 시간으로만 위치 추정
+                log.error("창 리밋 입력 읽기 오류: %s", e)
+            decision = climate.step(air, sensor_ok=air is not None, weather=weather, limits=limits)
             climate_alarm = any(a.startswith(ALARM_PREFIXES) for a in decision.alarms)
             last_solar = (decision.weather or {}).get("solar")
             try:
@@ -168,6 +172,13 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                                       "run_lamp": True})
             except Exception as e:
                 log.error("표시등 출력 오류: %s", e)
+
+        # 통신 감시 유지: 모든 릴레이 모듈에 마지막 출력을 다시 쓰고(모듈 watchdog),
+        # 하트비트 코일을 뒤집는다(외부 통신 감시 릴레이). 센서 일시 실패로 출력을 건너뛴 주기에도 실행.
+        try:
+            driver.keepalive()
+        except Exception as e:
+            log.error("통신 감시 신호 오류: %s", e)
 
         time.sleep(max(0.0, interval - (time.monotonic() - started)))
 

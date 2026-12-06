@@ -24,6 +24,8 @@ from .psychro import AirState
 from .vents import Vent, vent_targets
 from .weather import NAMES as WX_NAMES, WeatherStation
 
+VENT_LABELS = {"roof": "천창", "side_a": "북측창", "side_b": "남측창", "shade": "차광커튼"}
+
 
 class Hysteresis:
     """mode='high': 값이 on 이상이면 ON, off 이하이면 OFF (냉방, 포그 등)
@@ -130,7 +132,8 @@ class ClimateController:
                 travel = v["roof_travel_sec"] if name == "roof" else v["side_travel_sec"]
                 self.vents[name] = Vent(name, travel, v.get("min_move_pct", 5),
                                         v.get("overrun_sec", 10), v.get("reverse_delay_sec", 3),
-                                        v.get("hold_sec", 60))
+                                        v.get("hold_sec", 60),
+                                        label=VENT_LABELS.get(name, name))
 
     def apply_setpoints(self, sp: dict) -> None:
         """운전 중 설정값 변경 (구동기 상태·타이머는 유지)."""
@@ -160,9 +163,11 @@ class ClimateController:
         return Decision(self._outputs(), [f"안전 상태: {why}"], [why], self._positions())
 
     def step(self, air: AirState | None, sensor_ok: bool = True,
-             weather: dict | None = None) -> Decision:
+             weather: dict | None = None, limits: dict | None = None) -> Decision:
         """weather: 기상대 원시 값 {"wind", "wind_dir", "rain", "rain_mm", "solar", "snow_cm", ...}
-        (없으면 None → 온도·습도로만 제어)."""
+        (없으면 None → 온도·습도로만 제어).
+        limits: 창 리밋 스위치 {"roof": ([열림 4개], [닫힘 4개])} (없으면 시간으로만 위치 추정)."""
+        limits = limits or {}
         wx = self.wx.update(weather, self.shade.pos if self.shade else 0.0)
         # 육묘 관수는 환경 센서와 무관하게 계속 (일사계만 사용)
         self._irr_out, irr_reasons = self.irr.step(self.wx.clock(), (wx or {}).get("solar"))
@@ -246,7 +251,7 @@ class ClimateController:
                 round(self._t_vent, 2), sp, v, humid_vent=humid_roof, heating=want_heat, weather=wx)
             reasons += vr
             for name, vent in self.vents.items():
-                vent.update(targets.get(name, 0.0), now, urgent=vent_blocked)
+                vent.update(targets.get(name, 0.0), now, urgent=vent_blocked, limits=limits.get(name))
             # 과습 환기는 천창으로. 비·바람으로 창을 못 열 때만 배기팬
             if humid_vent and vent_blocked:
                 want_fan = True
@@ -299,6 +304,8 @@ class ClimateController:
         self.act["fog"].request(want_fog, now, force=True)
 
         # --- 6) 범위 알람 ------------------------------------------------
+        for vent in self.vents.values():
+            alarms += vent.limit_alarms
         al = self.cfg["alarms"]
         if air.temp >= al["temp_high"]:
             alarms.append(f"고온 {air.temp}℃")

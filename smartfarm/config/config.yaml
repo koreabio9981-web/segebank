@@ -186,8 +186,8 @@ modbus:
     water_heater: {unit: 11, coil: 3}   # 양액 수온 히터
     alarm_lamp:   {unit: 11, coil: 4}   # 제어반 문짝 경보등·부저 (중대 경보 시 ON)
     run_lamp:     {unit: 11, coil: 5}   # 제어반 문짝 자동운전등 (프로그램 정상 동작 중 ON)
-    roof_open:    {unit: 11, coil: 6}   # 천창 열림 (MC-RO)
-    roof_close:   {unit: 11, coil: 7}   # 천창 닫힘 (MC-RC)
+    roof_open:    {unit: 11, coil: 6}   # 천창 열림 → RY-RO(4c) → 모터별 MC2-1~4 (각 열림 리밋 b접점 경유)
+    roof_close:   {unit: 11, coil: 7}   # 천창 닫힘 → RY-RC(4c) → 모터별 MC3-1~4 (각 닫힘 리밋 b접점 경유)
     side_a_open:  {unit: 12, coil: 0}   # 북측창 열림 (RY-AO, DC24V 권취 개폐기)
     side_a_close: {unit: 12, coil: 1}   # 북측창 닫힘 (RY-AC)
     side_b_open:  {unit: 12, coil: 2}   # 남측창 열림 (RY-BO)
@@ -196,6 +196,21 @@ modbus:
     shade_retract: {unit: 12, coil: 5}  # 차광커튼 걷음 (MC11)
     irr_zone1:    {unit: 12, coil: 6}   # 육묘 관수 밸브 1 (AC 220 V 전자밸브)
     irr_zone2:    {unit: 12, coil: 7}   # 육묘 관수 밸브 2
-    # #12 은 8채널을 모두 사용 → 보온커튼 등 증설 시 릴레이 #13 추가
-    # 릴레이 모듈 #10·#11·#12 는 통신 감시(watchdog) 기능을 켜서
-    # 통신이 30초 이상 끊기면 모든 코일을 OFF 하도록 모듈 쪽에서 설정할 것
+    # 릴레이 #13: 0 = 하트비트(외부 통신 감시 릴레이 WDR 구동), 1–7 예비(보온커튼 등 증설용)
+    heartbeat:    {unit: 13, coil: 0}   # 매 주기 ON/OFF 반복 → 멈추면 WDR 이 자동 제어 전원 차단
+  # 통신 감시(watchdog) — 2중으로 건다
+  #  1) 릴레이 모듈 #10–#13 자체 기능: 통신이 timeout_sec 이상 끊기면 모든 코일 OFF
+  #     register 에 모듈 설명서의 '통신 감시 시간' 레지스터 주소를 넣으면 시작할 때 자동 설정.
+  #     null 이면 모듈 설정 프로그램으로 미리 설정해 둘 것.
+  #  2) 외부 통신 감시 릴레이(WDR): 하트비트 펄스가 끊기면 자동 제어 전원(릴레이 모듈 COM) 차단
+  #     (순환펌프 b접점 회로는 WDR 을 거치지 않음 → 펌프는 계속 돎)
+  watchdog:
+    register: null           # 예: 0x00FA (모듈마다 다름 — 설명서 확인)
+    timeout_sec: 30
+    units: [10, 11, 12, 13]
+  # 천창 모터별 외부 리밋 스위치 보조접점 (입력 모듈 #4, DI 8점). 없으면 이 항목을 지움(시간 추정만).
+  # 1 = 리밋 눌림(끝에 닿음). b접점으로 배선했으면 각 줄에 invert: true
+  limits:
+    roof:
+      open:   [{unit: 4, address: 0}, {unit: 4, address: 1}, {unit: 4, address: 2}, {unit: 4, address: 3}]
+      closed: [{unit: 4, address: 4}, {unit: 4, address: 5}, {unit: 4, address: 6}, {unit: 4, address: 7}]

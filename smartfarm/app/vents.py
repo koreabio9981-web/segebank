@@ -4,6 +4,10 @@
 - 완전 닫힘(0 %)·완전 열림(100 %)으로 갈 때는 추정값보다 overrun_sec 더 돌려
   모터 내장 리밋 스위치에 닿게 하고, 그 순간 위치를 0 / 100 으로 다시 맞춘다(오차 누적 방지).
 - 프로그램 시작 시 위치를 모르므로 먼저 완전히 닫아 위치를 맞춘다.
+- 모터마다 외부 리밋 스위치(열림·닫힘)를 달고 보조접점을 입력 모듈로 읽으면(limits),
+  모든 모터가 끝 리밋에 닿는 순간 멈추고 위치를 맞춘다. overrun_sec 가 지나도 닿지 않은
+  모터가 있으면 '리밋 미도달' 경보, 열림·닫힘 리밋이 함께 눌린 모터는 '리밋 이상' 경보를 낸다.
+  (모터 정지 자체는 리밋 b접점이 MC 코일을 끊는 하드웨어로 한다. 프로그램은 확인·경보만.)
 - 열림·닫힘 출력은 동시에 켜지지 않고, 방향을 바꿀 때는 reverse_delay_sec 쉰다(모터 보호).
 - 목표와 추정 위치 차이가 min_move_pct 미만이면 움직이지 않고, 멈춘 뒤 hold_sec 동안은
   다시 움직이지 않는다(잦은 미세 동작 방지). 비·강풍으로 닫을 때는 기다리지 않는다.
@@ -30,12 +34,18 @@ class Vent:
     _last: float | None = field(default=None, repr=False)
     _stopped_at: float = field(default=-1e9, repr=False)
     _edge_time: float = field(default=0.0, repr=False)
+    label: str = ""                # 경보 문구용 이름 (예: 천창)
+    limit_alarms: list[str] = field(default_factory=list)   # 리밋 스위치 경보 (확인될 때까지 유지)
 
-    def update(self, target: float, now: float, urgent: bool = False) -> tuple[bool, bool]:
+    def update(self, target: float, now: float, urgent: bool = False,
+               limits: tuple[list[bool], list[bool]] | None = None) -> tuple[bool, bool]:
         """목표 개도로 한 단계 진행 → (열림 출력, 닫힘 출력).
-        urgent=True(비·강풍)면 hold_sec 를 기다리지 않고 바로 움직인다."""
+        urgent=True(비·강풍)면 hold_sec 를 기다리지 않고 바로 움직인다.
+        limits=(열림 리밋 목록, 닫힘 리밋 목록) — 모터별 True = 눌림. 없으면 시간으로만 추정."""
         dt = 0.0 if self._last is None else max(0.0, now - self._last)
         self._last = now
+        if limits is not None:
+            self._check_conflict(limits)
         if not self.calibrated:
             target = 0.0
         self.target = max(0.0, min(100.0, target))
@@ -45,6 +55,16 @@ class Vent:
             self._advance(dt)
 
             # 2) 멈출지 판단
+            to_end = (self.direction > 0 and self.target >= 100.0) or (self.direction < 0 and self.target <= 0.0)
+            if to_end and limits is not None:
+                flags = limits[0] if self.direction > 0 else limits[1]
+                if flags and all(flags):              # 모든 모터가 끝에 닿음 → 바로 정지·위치 맞춤
+                    self.pos = 100.0 if self.direction > 0 else 0.0
+                    self._set_missing([])
+                    if self.direction < 0:
+                        self.calibrated = True
+                    self._stop(now)
+                    return self._outputs()
             if self.direction > 0:
                 done = (self.target >= 100.0 and self.pos >= 100.0 and self._edge_time >= self.overrun_sec) \
                     or (self.target < 100.0 and self.pos >= self.target)
@@ -52,6 +72,10 @@ class Vent:
                 done = (self.target <= 0.0 and self.pos <= 0.0 and self._edge_time >= self.overrun_sec) \
                     or (self.target > 0.0 and self.pos <= self.target)
             if done:
+                if to_end and limits is not None:     # 시간은 다 됐는데 리밋에 안 닿은 모터
+                    flags = limits[0] if self.direction > 0 else limits[1]
+                    side = "열림" if self.direction > 0 else "닫힘"
+                    self._set_missing([f"{i + 1}번 {side}" for i, f in enumerate(flags) if not f])
                 if self.direction < 0 and self.target <= 0.0:
                     self.calibrated = True
                 self._stop(now)
@@ -93,6 +117,19 @@ class Vent:
         self.direction = 0
         self._stopped_at = now
         self._edge_time = 0.0
+
+    def _set_missing(self, motors: list[str]) -> None:
+        keep = [a for a in self.limit_alarms if "미도달" not in a]
+        if motors:
+            keep.append(f"{self.label or self.name} 리밋 미도달: {', '.join(motors)} — 모터·리밋 점검")
+        self.limit_alarms = keep
+
+    def _check_conflict(self, limits: tuple[list[bool], list[bool]]) -> None:
+        bad = [str(i + 1) for i, (o, c) in enumerate(zip(*limits)) if o and c]
+        keep = [a for a in self.limit_alarms if "동시" not in a]
+        if bad:
+            keep.append(f"{self.label or self.name} 리밋 이상: {', '.join(bad)}번 열림·닫힘 동시 눌림 — 배선 점검")
+        self.limit_alarms = keep
 
     def _outputs(self) -> tuple[bool, bool]:
         return self.direction > 0, self.direction < 0

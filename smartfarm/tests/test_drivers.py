@@ -21,7 +21,7 @@ def make_driver(relays=None):
     d = ModbusDriver.__new__(ModbusDriver)        # 실제 통신 연결 없이 생성
     d.m = {"relays": relays or CFG["modbus"]["relays"]}
     d.client = FakeClient()
-    d._unmapped = set()
+    d._unmapped, d._coils, d._beat = set(), {}, False
     return d
 
 
