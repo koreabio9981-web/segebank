@@ -1,0 +1,398 @@
+/* 계보도 공통 규칙: 회원 오피스(/office/tree, /office/binary)와 관리자(/admin/tree) 계보도가 함께 씁니다.
+   자바스크립트 없이 CSS 만으로 동작합니다.
+   붙이는 곳
+   - 계보도 전체 묶음: .scope            - 단계 드롭다운(<select>, 1~20 · all): .depthSel
+   - 보기 라디오: 수직 트리 .vert, 가로 트리 .hor (목록은 둘 다 아님)
+   - 트리 맨 위 <ul>: .tree (그 아래 ul > li 가 한 단계씩)
+   - 단계 묶음 data-depth, 단계별 인원 칸 data-sum (형제끼리 순서대로), "아래 N명" 표시 data-more
+   - 연결선 굵기·색: 묶음 안 어디서든 --tree-line (예: 2px solid var(--line))
+   단계는 20단계까지입니다. 늘리려면 아래 단계 규칙을 같은 모양으로 이어 붙이고 TSX 의 MAX_DEPTH 도 바꾸세요. */
+.depthSel {
+  min-height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.depthSel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 단계 선택: 고른 단계 바로 아래 묶음(data-depth)을 숨기면 그 아래도 함께 숨음.
+   인원 칸은 고른 단계보다 깊은 칸과 그 뒤 칸(~)을 흐리게 */
+.scope:has(.depthSel option[value='1']:checked) [data-depth='2'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='1']:checked) [data-more='2'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='1']:checked) :is([data-sum='2'], [data-sum='2'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='2']:checked) [data-depth='3'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='2']:checked) [data-more='3'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='2']:checked) :is([data-sum='3'], [data-sum='3'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='3']:checked) [data-depth='4'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='3']:checked) [data-more='4'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='3']:checked) :is([data-sum='4'], [data-sum='4'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='4']:checked) [data-depth='5'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='4']:checked) [data-more='5'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='4']:checked) :is([data-sum='5'], [data-sum='5'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='5']:checked) [data-depth='6'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='5']:checked) [data-more='6'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='5']:checked) :is([data-sum='6'], [data-sum='6'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='6']:checked) [data-depth='7'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='6']:checked) [data-more='7'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='6']:checked) :is([data-sum='7'], [data-sum='7'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='7']:checked) [data-depth='8'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='7']:checked) [data-more='8'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='7']:checked) :is([data-sum='8'], [data-sum='8'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='8']:checked) [data-depth='9'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='8']:checked) [data-more='9'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='8']:checked) :is([data-sum='9'], [data-sum='9'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='9']:checked) [data-depth='10'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='9']:checked) [data-more='10'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='9']:checked) :is([data-sum='10'], [data-sum='10'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='10']:checked) [data-depth='11'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='10']:checked) [data-more='11'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='10']:checked) :is([data-sum='11'], [data-sum='11'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='11']:checked) [data-depth='12'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='11']:checked) [data-more='12'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='11']:checked) :is([data-sum='12'], [data-sum='12'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='12']:checked) [data-depth='13'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='12']:checked) [data-more='13'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='12']:checked) :is([data-sum='13'], [data-sum='13'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='13']:checked) [data-depth='14'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='13']:checked) [data-more='14'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='13']:checked) :is([data-sum='14'], [data-sum='14'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='14']:checked) [data-depth='15'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='14']:checked) [data-more='15'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='14']:checked) :is([data-sum='15'], [data-sum='15'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='15']:checked) [data-depth='16'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='15']:checked) [data-more='16'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='15']:checked) :is([data-sum='16'], [data-sum='16'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='16']:checked) [data-depth='17'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='16']:checked) [data-more='17'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='16']:checked) :is([data-sum='17'], [data-sum='17'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='17']:checked) [data-depth='18'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='17']:checked) [data-more='18'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='17']:checked) :is([data-sum='18'], [data-sum='18'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='18']:checked) [data-depth='19'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='18']:checked) [data-more='19'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='18']:checked) :is([data-sum='19'], [data-sum='19'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='19']:checked) [data-depth='20'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='19']:checked) [data-more='20'] {
+  display: inline-block;
+}
+.scope:has(.depthSel option[value='19']:checked) :is([data-sum='20'], [data-sum='20'] ~ [data-sum]) {
+  opacity: 0.4;
+}
+.scope:has(.depthSel option[value='20']:checked) [data-depth='21'] {
+  display: none !important;
+}
+.scope:has(.depthSel option[value='20']:checked) [data-more='21'] {
+  display: inline-block;
+}
+
+/* 수직 트리: 위 → 아래, 부모 칸은 자식들 가운데 위 (가운데 정렬) */
+.scope:has(.vert:checked) .tree,
+.scope:has(.vert:checked) .tree ul {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.scope:has(.vert:checked) .tree ul {
+  position: relative;
+  padding-top: 20px;
+}
+.scope:has(.vert:checked) .tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 5px 0;
+}
+.scope:has(.vert:checked) .tree > li {
+  padding-top: 0;
+}
+.scope:has(.vert:checked) .tree li::before,
+.scope:has(.vert:checked) .tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 20px;
+  width: 50%;
+}
+.scope:has(.vert:checked) .tree li::before {
+  right: 50%;
+  border-top: var(--tree-line);
+}
+.scope:has(.vert:checked) .tree li::after {
+  left: 50%;
+  border-top: var(--tree-line);
+  border-left: var(--tree-line);
+}
+.scope:has(.vert:checked) .tree li:first-child::before {
+  display: none;
+}
+.scope:has(.vert:checked) .tree li:first-child::after {
+  border-radius: 8px 0 0 0;
+}
+.scope:has(.vert:checked) .tree li:last-child::after {
+  display: none;
+}
+.scope:has(.vert:checked) .tree li:last-child::before {
+  border-right: var(--tree-line);
+  border-radius: 0 8px 0 0;
+  margin-right: -2px;
+}
+.scope:has(.vert:checked) .tree li:only-child::after {
+  display: block;
+  border-top: 0;
+  border-radius: 0;
+}
+.scope:has(.vert:checked) .tree > li::before,
+.scope:has(.vert:checked) .tree > li::after,
+.scope:has(.vert:checked) .tree > li:only-child::after {
+  display: none;
+}
+.scope:has(.vert:checked) .tree ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 20px;
+  border-left: var(--tree-line);
+}
+
+/* 가로 트리: 왼쪽 → 오른쪽, 부모 칸은 자식들 세로 가운데 */
+.scope:has(.hor:checked) .tree,
+.scope:has(.hor:checked) .tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.scope:has(.hor:checked) .tree ul {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 22px;
+}
+.scope:has(.hor:checked) .tree li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 5px 0 5px 22px;
+}
+.scope:has(.hor:checked) .tree > li {
+  padding: 0;
+}
+.scope:has(.hor:checked) .tree li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 22px;
+  border-top: var(--tree-line);
+}
+.scope:has(.hor:checked) .tree li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: var(--tree-line);
+}
+.scope:has(.hor:checked) .tree li:first-child::after {
+  top: 50%;
+}
+.scope:has(.hor:checked) .tree li:last-child::after {
+  bottom: 50%;
+}
+.scope:has(.hor:checked) .tree li:only-child::after,
+.scope:has(.hor:checked) .tree > li::before,
+.scope:has(.hor:checked) .tree > li::after {
+  display: none;
+}
+.scope:has(.hor:checked) .tree ul::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 22px;
+  border-top: var(--tree-line);
+}
+
+/* 휴대폰: 고른 단계보다 깊은 단계 인원 칸은 숨겨 줄 수를 줄임 (전체 인원은 그대로 표시) */
+@media (max-width: 640px) {
+  .scope:has(.depthSel option[value='1']:checked) :is([data-sum='2'], [data-sum='2'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='2']:checked) :is([data-sum='3'], [data-sum='3'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='3']:checked) :is([data-sum='4'], [data-sum='4'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='4']:checked) :is([data-sum='5'], [data-sum='5'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='5']:checked) :is([data-sum='6'], [data-sum='6'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='6']:checked) :is([data-sum='7'], [data-sum='7'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='7']:checked) :is([data-sum='8'], [data-sum='8'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='8']:checked) :is([data-sum='9'], [data-sum='9'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='9']:checked) :is([data-sum='10'], [data-sum='10'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='10']:checked) :is([data-sum='11'], [data-sum='11'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='11']:checked) :is([data-sum='12'], [data-sum='12'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='12']:checked) :is([data-sum='13'], [data-sum='13'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='13']:checked) :is([data-sum='14'], [data-sum='14'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='14']:checked) :is([data-sum='15'], [data-sum='15'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='15']:checked) :is([data-sum='16'], [data-sum='16'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='16']:checked) :is([data-sum='17'], [data-sum='17'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='17']:checked) :is([data-sum='18'], [data-sum='18'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='18']:checked) :is([data-sum='19'], [data-sum='19'] ~ [data-sum]) {
+    display: none;
+  }
+  .scope:has(.depthSel option[value='19']:checked) :is([data-sum='20'], [data-sum='20'] ~ [data-sum]) {
+    display: none;
+  }
+}

@@ -1,10 +1,12 @@
 // 계보도 (추천 / 후원 바이너리). 스크립트 없이 CSS 만으로 동작합니다.
 // - 보기 종류·단계·보는 형태는 같은 name 의 라디오 + 버튼 모양 label 로 고르고,
-//   단계는 드롭다운(1~20단계 · 전체), .wrap:has(.depthSel option[value='2']:checked) [data-depth='3'] 규칙으로 깊은 단계를 숨깁니다.
+//   단계는 드롭다운(1~20단계 · 전체). 단계 숨김·트리 연결선은 오피스 계보도와 같은 공통 규칙(@/ui/tree/orgTreeBase.module.css)을 씁니다.
 //   보는 형태: 수직 트리(가운데 정렬) / 가로 트리 / 목록
 // - 정적 HTML 로 찍어 내도 그대로 동작합니다. 오피스(/office/tree, /office/binary)에서도 쓸 수 있게 데이터만 받습니다.
 import type { ReactNode } from 'react';
 import { CenterTree } from '@/ui/tree/CenterTree';
+import { DepthOptions } from '@/ui/tree/DepthOptions';
+import t from '@/ui/tree/orgTreeBase.module.css';
 import s from './orgtree.module.css';
 
 export type OrgRank = '판매원' | '실버' | '골드' | '플래티넘' | '다이아몬드';
@@ -28,7 +30,6 @@ export interface OrgBinNode {
 
 const RANK_KEY: Record<OrgRank, string> = { 판매원: 'r0', 실버: 'r1', 골드: 'r2', 플래티넘: 'r3', 다이아몬드: 'r4' };
 const n = (v: number) => v.toLocaleString('ko-KR');
-const MAX_DEPTH = 20;
 
 /* ───── 집계 ───── */
 function countRef(node: OrgNode, depth = 0, acc: number[] = []): number[] {
@@ -209,6 +210,7 @@ function Radio({
   label,
   attr,
   checked,
+  cls,
 }: {
   uid: string;
   name: string;
@@ -216,11 +218,20 @@ function Radio({
   label: string;
   attr: string;
   checked?: boolean;
+  /** 입력칸에 더 붙일 class (공통 규칙의 .vert / .hor) */
+  cls?: string;
 }) {
   const id = `${uid}-${name}-${value}`;
   return (
     <>
-      <input type="radio" className={s.sr} name={`${uid}-${name}`} id={id} defaultChecked={checked} {...{ [attr]: value }} />
+      <input
+        type="radio"
+        className={cls ? `${s.sr} ${cls}` : s.sr}
+        name={`${uid}-${name}`}
+        id={id}
+        defaultChecked={checked}
+        {...{ [attr]: value }}
+      />
       <label htmlFor={id} className={s.opt}>
         {label}
       </label>
@@ -250,7 +261,7 @@ export function OrgTree({
   const R = binRoot ? teamBin(binRoot.right) : { count: 0, pv: 0 };
   const small = Math.min(L.pv, R.pv);
   return (
-    <div className={s.wrap}>
+    <div className={`${s.wrap} ${t.scope}`}>
       <CenterTree />
       <div className={s.controls}>
         {views.length > 1 ? (
@@ -269,13 +280,8 @@ export function OrgTree({
             단계
           </label>
           <div className={s.depthBox}>
-            <select id={`${uid}-depth`} className={s.depthSel} defaultValue={String(defaultDepth)}>
-              {Array.from({ length: MAX_DEPTH }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={String(d)}>
-                  {d}단계까지
-                </option>
-              ))}
-              <option value="all">전체</option>
+            <select id={`${uid}-depth`} className={t.depthSel} defaultValue={String(defaultDepth)}>
+              <DepthOptions />
             </select>
           </div>
         </div>
@@ -291,8 +297,8 @@ export function OrgTree({
         <fieldset className={`${s.group} ${s.layoutGroup}`}>
           <legend>보는 형태</legend>
           <div className={s.opts}>
-            <Radio uid={uid} name="layout" value="chart" label="수직 트리" attr="data-layout" checked />
-            <Radio uid={uid} name="layout" value="hchart" label="가로 트리" attr="data-layout" />
+            <Radio uid={uid} name="layout" value="chart" label="수직 트리" attr="data-layout" cls={t.vert} checked />
+            <Radio uid={uid} name="layout" value="hchart" label="가로 트리" attr="data-layout" cls={t.hor} />
             <Radio uid={uid} name="layout" value="list" label="목록" attr="data-layout" />
           </div>
         </fieldset>
@@ -302,7 +308,7 @@ export function OrgTree({
         <section data-pane="ref" aria-label="추천 관계도">
           <DepthSummary counts={refCounts} />
           <div className={s.chart} data-center tabIndex={0} aria-label="추천 관계도 그림 (영역 안에서 스크롤)">
-            <ul className={s.tree}>
+            <ul className={`${s.tree} ${t.tree}`}>
               <RefChart node={refRoot} depth={0} />
             </ul>
           </div>
@@ -340,7 +346,7 @@ export function OrgTree({
             }
           />
           <div className={s.chart} data-center tabIndex={0} aria-label="후원 바이너리 그림 (영역 안에서 스크롤)">
-            <ul className={s.tree}>
+            <ul className={`${s.tree} ${t.tree}`}>
               <BinChart node={binRoot} depth={0} />
             </ul>
           </div>

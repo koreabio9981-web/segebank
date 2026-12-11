@@ -1,5 +1,6 @@
-/* 계보도(추천 · 후원 바이너리) 공통 부품. 서버 컴포넌트, 자바스크립트 없이 CSS 만으로 동작합니다.
-   - 단계 선택: 드롭다운 1~20단계 · 전체 (.wrap:has(option:checked) 로 더 깊은 단계 숨김)
+/* 계보도(추천 · 후원 바이너리) 오피스 부품. 서버 컴포넌트, 자바스크립트 없이 CSS 만으로 동작합니다.
+   - 단계 숨김·트리 연결선은 관리자 계보도와 같은 공통 규칙(@/ui/tree/orgTreeBase.module.css)을 씀
+   - 단계 선택: 드롭다운 1~20단계 · 전체
    - 보기 전환: 수직 트리(가운데 정렬) / 가로 트리 / 목록(들여쓰기, <details> 접기·펼치기)
    - 트리는 영역 안에서만 스크롤, 페이지 전체는 넘치지 않음
    사용: <OrgTree uid="ref" root={노드} mode="referral" />  (uid 는 한 화면 안에서 겹치지 않는 영문 이름) */
@@ -7,10 +8,9 @@ import type { ReactNode } from 'react';
 import type { OrgNode } from '@/mock/office';
 import { num } from '@/ui/kit';
 import { CenterTree } from '@/ui/tree/CenterTree';
+import { DepthOptions } from '@/ui/tree/DepthOptions';
+import t from '@/ui/tree/orgTreeBase.module.css';
 import s from './orgTree.module.css';
-
-const MAX_DEPTH = 20;
-const DEPTHS = Array.from({ length: MAX_DEPTH }, (_, i) => i + 1);
 
 const rankTone: Record<string, string | undefined> = {
   실버: s.rSilver,
@@ -137,7 +137,6 @@ export function OrgTree({
   mode,
   defaultDepth = 3,
   legend,
-  listOnly = false,
 }: {
   uid: string;
   root: OrgNode;
@@ -145,21 +144,15 @@ export function OrgTree({
   /** 1~20, 0 = 전체 */
   defaultDepth?: number;
   legend?: ReactNode;
-  /** 트리 그림 없이 목록만 (추천 목록 화면) */
-  listOnly?: boolean;
 }) {
   const counts = countByDepth(root);
   const total = counts.reduce((a, b) => a + (b ?? 0), 0);
   return (
-    <div className={s.wrap}>
+    <div className={`${s.wrap} ${t.scope}`}>
       <CenterTree />
-      {listOnly ? null : (
-        <>
-          <input type="radio" name={`${uid}-view`} id={`${uid}-vv`} className={`${s.sr} ${s.vv}`} defaultChecked />
-          <input type="radio" name={`${uid}-view`} id={`${uid}-vh`} className={`${s.sr} ${s.vh}`} />
-          <input type="radio" name={`${uid}-view`} id={`${uid}-vl`} className={`${s.sr} ${s.vl}`} />
-        </>
-      )}
+      <input type="radio" name={`${uid}-view`} id={`${uid}-vv`} className={`${s.sr} ${s.vv} ${t.vert}`} defaultChecked />
+      <input type="radio" name={`${uid}-view`} id={`${uid}-vh`} className={`${s.sr} ${s.vh} ${t.hor}`} />
+      <input type="radio" name={`${uid}-view`} id={`${uid}-vl`} className={`${s.sr} ${s.vl}`} />
 
       {mode === 'binary' ? (
         <>
@@ -171,28 +164,21 @@ export function OrgTree({
       <div className={s.controls}>
         <label className={s.depthBox} htmlFor={`${uid}-depth`}>
           단계
-          <select id={`${uid}-depth`} className={s.depthSel} defaultValue={defaultDepth === 0 ? 'all' : String(defaultDepth)}>
-            {DEPTHS.map((d) => (
-              <option key={d} value={String(d)}>
-                {d}단계까지
-              </option>
-            ))}
-            <option value="all">전체</option>
+          <select id={`${uid}-depth`} className={t.depthSel} defaultValue={defaultDepth === 0 ? 'all' : String(defaultDepth)}>
+            <DepthOptions />
           </select>
         </label>
-        {listOnly ? null : (
-          <div className={s.seg} role="group" aria-label="보기 방식">
-            <label htmlFor={`${uid}-vv`} className={s.lvv}>
-              수직 트리
-            </label>
-            <label htmlFor={`${uid}-vh`} className={s.lvh}>
-              가로 트리
-            </label>
-            <label htmlFor={`${uid}-vl`} className={s.lvl}>
-              목록
-            </label>
-          </div>
-        )}
+        <div className={s.seg} role="group" aria-label="보기 방식">
+          <label htmlFor={`${uid}-vv`} className={s.lvv}>
+            수직 트리
+          </label>
+          <label htmlFor={`${uid}-vh`} className={s.lvh}>
+            가로 트리
+          </label>
+          <label htmlFor={`${uid}-vl`} className={s.lvl}>
+            목록
+          </label>
+        </div>
         {mode === 'binary' ? (
           <div className={s.seg} role="group" aria-label="빈자리 칸">
             <label htmlFor={`${uid}-ss`} className={s.lss}>
@@ -218,18 +204,16 @@ export function OrgTree({
       {legend ? <div className={s.legend}>{legend}</div> : null}
 
       <div className={s.body}>
-        {listOnly ? null : (
-          <div className={`${s.scroll} ${s.treeView}`} data-center tabIndex={0} aria-label="계보도 (영역 안에서 스크롤)">
-            <div className={`${s.tree} ${mode === 'binary' ? s.bin : ''}`}>
-              <ul>
-                <li>
-                  <NodeCard n={root} depth={0} mode={mode} />
-                  {kidsOf(root, mode).length ? <TreeLevel nodes={kidsOf(root, mode)} depth={1} mode={mode} /> : null}
-                </li>
-              </ul>
-            </div>
+        <div className={`${s.scroll} ${s.treeView}`} data-center tabIndex={0} aria-label="계보도 (영역 안에서 스크롤)">
+          <div className={`${s.tree} ${mode === 'binary' ? s.bin : ''}`}>
+            <ul className={t.tree}>
+              <li>
+                <NodeCard n={root} depth={0} mode={mode} />
+                {kidsOf(root, mode).length ? <TreeLevel nodes={kidsOf(root, mode)} depth={1} mode={mode} /> : null}
+              </li>
+            </ul>
           </div>
-        )}
+        </div>
         <div className={`${s.scroll} ${s.listView}`}>
           <ListRow n={root} depth={0} mode={mode} />
         </div>
