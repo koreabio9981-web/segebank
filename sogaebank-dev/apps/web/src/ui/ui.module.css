@@ -1,0 +1,129 @@
+/* 공통 작은 부품: 카드 · 버튼 · 자리표시 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-1);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.screenId {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+
+.note {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.help {
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.help code {
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--rb);
+  background: var(--pri);
+  color: var(--on-pri);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  filter: brightness(0.94);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ghost {
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+
+.accent {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+
+/* 전체 메뉴 격자 */
+.mgrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  gap: 10px;
+}
+
+.mg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mg:hover {
+  border-color: var(--sub);
+}
+
+.mgi {
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--r) + 2px);
+  display: grid;
+  place-items: center;
+  background: var(--pri);
+  color: var(--on-pri);
+}

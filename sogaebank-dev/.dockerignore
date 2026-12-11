@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+.git
+.env
+**/.env.local
+simulation
+reference
+docs

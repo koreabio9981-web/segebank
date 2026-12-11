@@ -1,0 +1,35 @@
+{
+  "name": "sogaebank-dev",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm check:phrases && pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d db",
+    "db:reset": "docker compose down -v && docker compose up -d db",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:app-role": "psql \"$DATABASE_URL\" -v app_password=\"$APP_DB_PASSWORD\" -f scripts/create-app-role.sql",
+    "db:seed": "psql \"$DATABASE_URL\" -f scripts/seed-dev.sql",
+    "check:phrases": "node scripts/check-banned-phrases.mjs",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "e2e": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "pg": "8.23.1",
+    "prettier": "3.10.2",
+    "typescript-eslint": "8.75.0"
+  }
+}

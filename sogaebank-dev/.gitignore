@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+.expo/
+*.log
+.DS_Store
+
+next-env.d.ts
+*.tsbuildinfo
+
+# 화면 흐름 자동 테스트 결과
+test-results/
+playwright-report/

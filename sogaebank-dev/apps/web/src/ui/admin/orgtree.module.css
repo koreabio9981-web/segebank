@@ -1,0 +1,1093 @@
+/* 계보도 (CSS 만으로 동작). 색은 tokens.css 변수만 사용 */
+.wrap {
+  min-width: 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.groupLabel {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.group legend {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.opt:hover {
+  border-color: var(--pri);
+}
+.sr:checked + .opt {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
+}
+.sr:focus-visible + .opt {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 보기 종류 전환 */
+.wrap [data-pane='bin'] {
+  display: none;
+}
+.wrap:has(input[data-view='bin']:checked) [data-pane='bin'] {
+  display: block;
+}
+.wrap:has(input[data-view='bin']:checked) [data-pane='ref'] {
+  display: none;
+}
+
+/* 단계별 인원 요약 */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.sum li {
+  display: grid;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  min-width: 72px;
+}
+.sum span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.sum b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sumTotal {
+  background: var(--pri-soft) !important;
+  border-color: transparent !important;
+}
+.sumTotal b {
+  color: var(--pri);
+}
+.sumTeam {
+  background: var(--bg) !important;
+}
+
+/* 그림 (조직도) — 넓으면 이 상자 안에서만 스크롤 */
+.chart {
+  overflow: auto;
+  max-height: 620px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  padding: 16px 8px;
+  overscroll-behavior: contain;
+}
+.chart:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tree {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 8px;
+}
+/* 수직 트리: 위 → 아래, 부모 칸은 자식들 가운데 위 (가운데 정렬) */
+.wrap:has(input[data-layout='chart']:checked) .tree,
+.wrap:has(input[data-layout='chart']:checked) .tree ul {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree ul {
+  position: relative;
+  padding-top: 20px;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 5px 0;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree > li {
+  padding-top: 0;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li::before,
+.wrap:has(input[data-layout='chart']:checked) .tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 20px;
+  width: 50%;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li::before {
+  right: 50%;
+  border-top: 1px solid var(--sub);
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li::after {
+  left: 50%;
+  border-top: 1px solid var(--sub);
+  border-left: 1px solid var(--sub);
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li:first-child::before {
+  display: none;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li:first-child::after {
+  border-radius: 8px 0 0 0;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li:last-child::after {
+  display: none;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li:last-child::before {
+  border-right: 1px solid var(--sub);
+  border-radius: 0 8px 0 0;
+  margin-right: -2px;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree li:only-child::after {
+  display: block;
+  border-top: 0;
+  border-radius: 0;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree > li::before,
+.wrap:has(input[data-layout='chart']:checked) .tree > li::after,
+.wrap:has(input[data-layout='chart']:checked) .tree > li:only-child::after {
+  display: none;
+}
+.wrap:has(input[data-layout='chart']:checked) .tree ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 20px;
+  border-left: 1px solid var(--sub);
+}
+
+/* 가로 트리: 왼쪽 → 오른쪽, 부모 칸은 자식들 세로 가운데 */
+.wrap:has(input[data-layout='hchart']:checked) .tree,
+.wrap:has(input[data-layout='hchart']:checked) .tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree ul {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 22px;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 5px 0 5px 22px;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree > li {
+  padding: 0;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 22px;
+  border-top: 1px solid var(--sub);
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--sub);
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li:first-child::after {
+  top: 50%;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li:last-child::after {
+  bottom: 50%;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree li:only-child::after,
+.wrap:has(input[data-layout='hchart']:checked) .tree > li::before,
+.wrap:has(input[data-layout='hchart']:checked) .tree > li::after {
+  display: none;
+}
+.wrap:has(input[data-layout='hchart']:checked) .tree ul::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 22px;
+  border-top: 1px solid var(--sub);
+}
+
+/* 노드 칸 */
+.node {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 132px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.35;
+}
+.lv {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.nm {
+  font-size: 14px;
+}
+.id {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meta em {
+  font-style: normal;
+  font-weight: 700;
+}
+.st {
+  font-weight: 700;
+  color: var(--bad);
+}
+.off {
+  opacity: 0.55;
+}
+.more {
+  display: none;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pri-soft);
+  color: var(--pri);
+  font-weight: 700;
+}
+.empty {
+  border-style: dashed;
+  border-top-width: 1px;
+  background: transparent;
+  color: var(--sub);
+  min-height: 64px;
+  align-content: center;
+}
+.r0 {
+  border-top-color: var(--line);
+}
+.r1 {
+  border-top-color: var(--sub);
+}
+.r2 {
+  border-top-color: var(--warn);
+}
+.r2 .meta em {
+  color: var(--warn);
+}
+.r3 {
+  border-top-color: var(--pri);
+}
+.r3 .meta em {
+  color: var(--pri);
+}
+.r4 {
+  border-top-color: var(--acc);
+}
+.r4 .meta em {
+  color: var(--acc);
+}
+
+/* 목록 (들여쓰기, <details>) */
+.list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 1px dashed var(--line);
+  margin-left: 10px;
+}
+.list li {
+  margin: 6px 0;
+}
+.list summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+.list summary::before {
+  content: '▸';
+  color: var(--sub);
+  width: 14px;
+  flex: none;
+}
+.list details[open] > summary::before {
+  content: '▾';
+}
+.leaf {
+  padding-left: 20px;
+}
+.list .node {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px 8px;
+  text-align: left;
+  border-top-width: 1px;
+  border-left: 4px solid var(--line);
+}
+.list .r1 {
+  border-left-color: var(--sub);
+}
+.list .r2 {
+  border-left-color: var(--warn);
+}
+.list .r3 {
+  border-left-color: var(--pri);
+}
+.list .r4 {
+  border-left-color: var(--acc);
+}
+.list .empty {
+  min-height: 0;
+  border-left-style: dashed;
+  border-left-width: 1px;
+}
+
+/* 보는 형태: 그림 / 목록 */
+.wrap:has(input[data-layout='list']:checked) .chart {
+  display: none;
+}
+.wrap:has(input[data-layout='list']:checked) .list {
+  display: block;
+}
+.depthBox {
+  display: flex;
+}
+.depthSel {
+  min-height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.depthSel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 단계 선택(1~20, 전체): 고른 단계 바로 아래 묶음을 숨기면 그 아래도 함께 숨음 (자동 생성 규칙) */
+.wrap:has(.depthSel option[value='1']:checked) [data-depth='2'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='1']:checked) .more[data-more='2'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='1']:checked)
+  :is(
+    [data-sum='2'],
+    [data-sum='3'],
+    [data-sum='4'],
+    [data-sum='5'],
+    [data-sum='6'],
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='2']:checked) [data-depth='3'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='2']:checked) .more[data-more='3'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='2']:checked)
+  :is(
+    [data-sum='3'],
+    [data-sum='4'],
+    [data-sum='5'],
+    [data-sum='6'],
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='3']:checked) [data-depth='4'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='3']:checked) .more[data-more='4'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='3']:checked)
+  :is(
+    [data-sum='4'],
+    [data-sum='5'],
+    [data-sum='6'],
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='4']:checked) [data-depth='5'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='4']:checked) .more[data-more='5'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='4']:checked)
+  :is(
+    [data-sum='5'],
+    [data-sum='6'],
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='5']:checked) [data-depth='6'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='5']:checked) .more[data-more='6'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='5']:checked)
+  :is(
+    [data-sum='6'],
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='6']:checked) [data-depth='7'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='6']:checked) .more[data-more='7'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='6']:checked)
+  :is(
+    [data-sum='7'],
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='7']:checked) [data-depth='8'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='7']:checked) .more[data-more='8'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='7']:checked)
+  :is(
+    [data-sum='8'],
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='8']:checked) [data-depth='9'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='8']:checked) .more[data-more='9'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='8']:checked)
+  :is(
+    [data-sum='9'],
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='9']:checked) [data-depth='10'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='9']:checked) .more[data-more='10'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='9']:checked)
+  :is(
+    [data-sum='10'],
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='10']:checked) [data-depth='11'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='10']:checked) .more[data-more='11'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='10']:checked)
+  :is(
+    [data-sum='11'],
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='11']:checked) [data-depth='12'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='11']:checked) .more[data-more='12'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='11']:checked)
+  :is(
+    [data-sum='12'],
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='12']:checked) [data-depth='13'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='12']:checked) .more[data-more='13'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='12']:checked)
+  :is(
+    [data-sum='13'],
+    [data-sum='14'],
+    [data-sum='15'],
+    [data-sum='16'],
+    [data-sum='17'],
+    [data-sum='18'],
+    [data-sum='19'],
+    [data-sum='20']
+  ) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='13']:checked) [data-depth='14'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='13']:checked) .more[data-more='14'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='13']:checked)
+  :is([data-sum='14'], [data-sum='15'], [data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='14']:checked) [data-depth='15'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='14']:checked) .more[data-more='15'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='14']:checked)
+  :is([data-sum='15'], [data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='15']:checked) [data-depth='16'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='15']:checked) .more[data-more='16'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='15']:checked) :is([data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='16']:checked) [data-depth='17'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='16']:checked) .more[data-more='17'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='16']:checked) :is([data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='17']:checked) [data-depth='18'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='17']:checked) .more[data-more='18'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='17']:checked) :is([data-sum='18'], [data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='18']:checked) [data-depth='19'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='18']:checked) .more[data-more='19'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='18']:checked) :is([data-sum='19'], [data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='19']:checked) [data-depth='20'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='19']:checked) .more[data-more='20'] {
+  display: inline-block;
+}
+.wrap:has(.depthSel option[value='19']:checked) :is([data-sum='20']) {
+  opacity: 0.4;
+}
+.wrap:has(.depthSel option[value='20']:checked) [data-depth='21'] {
+  display: none !important;
+}
+.wrap:has(.depthSel option[value='20']:checked) .more[data-more='21'] {
+  display: inline-block;
+}
+
+/* 빈자리 칸 보기 / 숨기기 (바이너리 계보도에서만) */
+.wrap:has(input[data-view='ref']:checked) .slotGroup {
+  display: none;
+}
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] li:has(> [data-vacant]),
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] .leaf:has(> [data-vacant]),
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] .tree ul:not(:has(> li > .node:not([data-vacant]))) {
+  display: none;
+}
+/* 숨긴 빈자리 쪽으로 뻗던 연결선 정리 */
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='chart']:checked) .tree li:has(+ li > [data-vacant])::after,
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='chart']:checked) .tree li:has(> [data-vacant]) + li::before {
+  border-top: 0;
+  border-radius: 0;
+}
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='hchart']:checked) .tree li:has(+ li > [data-vacant])::after,
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='hchart']:checked) .tree li:has(> [data-vacant]) + li::after {
+  display: none;
+}
+
+/* 휴대폰: 고른 단계보다 깊은 단계 인원 칸은 숨겨 줄 수를 줄임 (전체 인원은 그대로 표시) */
+@media (max-width: 640px) {
+  .wrap:has(.depthSel option[value='1']:checked)
+    :is(
+      [data-sum='2'],
+      [data-sum='3'],
+      [data-sum='4'],
+      [data-sum='5'],
+      [data-sum='6'],
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='2']:checked)
+    :is(
+      [data-sum='3'],
+      [data-sum='4'],
+      [data-sum='5'],
+      [data-sum='6'],
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='3']:checked)
+    :is(
+      [data-sum='4'],
+      [data-sum='5'],
+      [data-sum='6'],
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='4']:checked)
+    :is(
+      [data-sum='5'],
+      [data-sum='6'],
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='5']:checked)
+    :is(
+      [data-sum='6'],
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='6']:checked)
+    :is(
+      [data-sum='7'],
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='7']:checked)
+    :is(
+      [data-sum='8'],
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='8']:checked)
+    :is(
+      [data-sum='9'],
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='9']:checked)
+    :is(
+      [data-sum='10'],
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='10']:checked)
+    :is(
+      [data-sum='11'],
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='11']:checked)
+    :is(
+      [data-sum='12'],
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='12']:checked)
+    :is(
+      [data-sum='13'],
+      [data-sum='14'],
+      [data-sum='15'],
+      [data-sum='16'],
+      [data-sum='17'],
+      [data-sum='18'],
+      [data-sum='19'],
+      [data-sum='20']
+    ) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='13']:checked)
+    :is([data-sum='14'], [data-sum='15'], [data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='14']:checked)
+    :is([data-sum='15'], [data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='15']:checked) :is([data-sum='16'], [data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='16']:checked) :is([data-sum='17'], [data-sum='18'], [data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='17']:checked) :is([data-sum='18'], [data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='18']:checked) :is([data-sum='19'], [data-sum='20']) {
+    display: none;
+  }
+  .wrap:has(.depthSel option[value='19']:checked) :is([data-sum='20']) {
+    display: none;
+  }
+}
