@@ -1,0 +1,432 @@
+/* 분양 시안 전용 부품. 색은 tokens.css 변수만 사용 */
+
+/* ── 단계 표시 ── */
+.steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  counter-reset: none;
+}
+.step {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--sub);
+}
+.stepLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  min-height: 28px;
+  width: 100%;
+}
+.stepNo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.stepText {
+  display: grid;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  min-width: 0;
+}
+.stepText small {
+  font-weight: 500;
+  font-size: 12px;
+}
+.step[data-state='done'] {
+  color: var(--ink);
+}
+.step[data-state='done'] .stepNo {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--on-pri);
+}
+.step[data-state='done'] small {
+  color: var(--ok);
+}
+.step[data-state='now'] {
+  border-color: var(--pri);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--pri);
+}
+.step[data-state='now'] .stepNo {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
+}
+.step[data-state='now'] small {
+  color: var(--pri);
+}
+.step[data-state='bad'] {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.step[data-state='bad'] .stepNo {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--on-pri);
+}
+
+/* ── 체크 목록 ── */
+.check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.check li + li {
+  border-top: 1px solid var(--line);
+}
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 2px;
+  min-height: var(--tap);
+  color: var(--ink);
+}
+a.checkRow:hover .checkLabel {
+  text-decoration: underline;
+}
+.checkMark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 1px;
+}
+.checkLabel {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.check [data-state='done'] .checkMark {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.check [data-state='todo'] .checkMark {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.check [data-state='opt'] .checkMark {
+  background: var(--bg);
+  color: var(--sub);
+}
+.check [data-state='opt'] .checkLabel {
+  color: var(--sub);
+}
+
+/* ── 브라우저 틀 ── */
+.frame {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+  min-width: 0;
+}
+.frameBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.url {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.frameBody {
+  min-width: 0;
+}
+
+/* ── 안내 상자 ── */
+.notice {
+  padding: 10px 14px;
+  border-radius: var(--rb);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+  background: var(--pri-soft);
+  color: var(--ink);
+}
+.notice[data-tone='warn'] {
+  background: var(--warn-soft);
+  color: var(--ink);
+  border-left: 4px solid var(--warn);
+}
+.notice[data-tone='bad'] {
+  background: color-mix(in srgb, var(--bad) 10%, var(--card));
+  color: var(--bad);
+  border-left: 4px solid var(--bad);
+}
+.notice p {
+  margin: 0;
+}
+.notice p + p {
+  margin-top: 4px;
+}
+
+/* ── 접미 문구 입력칸 ── */
+.suffix {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  overflow: hidden;
+}
+.suffix:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.suffixInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+.suffixInput[readonly] {
+  color: var(--sub);
+}
+.suffixText {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 14px;
+  border-left: 1px solid var(--line);
+}
+.checkLine {
+  font-weight: 600;
+}
+.checkLine[data-ok='true'] {
+  color: var(--ok) !important;
+}
+.checkLine[data-ok='false'] {
+  color: var(--bad) !important;
+}
+
+/* ── 기타 ── */
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.btnStart {
+  justify-content: flex-start;
+}
+.help {
+  margin: 8px 0 0;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.help code,
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.two {
+  display: grid;
+  min-width: 0;
+}
+.two small {
+  color: var(--sub);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.cardGrid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cardGrid > section {
+  margin-bottom: 0;
+}
+.hot {
+  border-color: var(--pri) !important;
+  box-shadow: inset 0 0 0 1px var(--pri) !important;
+}
+.price {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 2px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.dangerText {
+  color: var(--bad);
+  font-weight: 800;
+}
+.small {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+}
+.dangerBtn {
+  background: var(--bad) !important;
+  color: var(--on-pri) !important;
+  border-color: var(--bad) !important;
+}
+.featGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.feat {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  min-width: 0;
+}
+.feat input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pri);
+  flex: none;
+}
+.feat b {
+  display: block;
+  font-size: 14px;
+}
+.feat small {
+  display: block;
+  color: var(--sub);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.feat[data-locked='true'] {
+  background: var(--bg);
+}
+.radioRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.radio {
+  flex: 1 1 220px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  cursor: pointer;
+}
+.radio input {
+  margin-top: 3px;
+  accent-color: var(--pri);
+}
+.radio:has(input:checked) {
+  border-color: var(--pri);
+  box-shadow: inset 0 0 0 1px var(--pri);
+}
+.radio b {
+  display: block;
+}
+.radio small {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+.dns {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--rb);
+  font-size: 13px;
+  overflow-x: auto;
+}
+.dns b {
+  color: var(--sub);
+  font-weight: 600;
+}
+.dns span {
+  overflow-wrap: anywhere;
+}
+.inlineBtns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

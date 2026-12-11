@@ -1,0 +1,579 @@
+/* 오피스 영역 전용 부품 스타일. 색은 tokens.css 변수만 */
+.callout {
+  border-radius: var(--rb);
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.callout b {
+  display: block;
+  margin-bottom: 2px;
+}
+.info {
+  background: var(--pri-soft);
+  border-color: transparent;
+}
+.ok {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  border-color: transparent;
+}
+.ok b {
+  color: var(--ok);
+}
+.warn {
+  background: var(--warn-soft);
+  border-color: transparent;
+}
+.warn b {
+  color: var(--warn);
+}
+.bad {
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border-color: transparent;
+}
+.bad b {
+  color: var(--bad);
+}
+.disclaimer {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--sub);
+  padding-left: 10px;
+  border-left: 3px solid var(--acc);
+}
+.muted {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+/* 홈 · 추천 코드 띠 */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border-radius: var(--r);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+.hero small {
+  display: block;
+  opacity: 0.8;
+  font-size: 13px;
+}
+.hero b {
+  display: block;
+  font-size: 20px;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.heroLink {
+  font-size: 13px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.heroBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--rb);
+  border: 1px solid color-mix(in srgb, var(--hero-ink) 50%, transparent);
+  color: var(--hero-ink);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.tile {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.tile:hover {
+  border-color: var(--pri);
+}
+.tileAcc .tileIcon {
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
+  color: var(--acc);
+}
+.tileIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+.tileText {
+  min-width: 0;
+  display: grid;
+}
+.tileText span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.tileText b {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.tileText small {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+/* 진행 막대 */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.progressTrack {
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.progressTrack i {
+  display: block;
+  height: 100%;
+  background: var(--pri);
+  border-radius: 7px;
+}
+.progressTrack i.progressDone {
+  background: var(--ok);
+}
+.progressVal {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: right;
+}
+
+/* 칩 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--sub);
+  background: var(--card);
+  white-space: nowrap;
+}
+.chips .chipOn {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
+  font-weight: 600;
+}
+
+/* 단계 표시 */
+.steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.steps li span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.steps .stepDone span {
+  background: var(--ok);
+  color: var(--card);
+  border-color: var(--ok);
+}
+.steps .stepOn {
+  color: var(--ink);
+  font-weight: 700;
+}
+.steps .stepOn span {
+  background: var(--pri);
+  color: var(--on-pri);
+  border-color: var(--pri);
+}
+
+/* 체크 목록 */
+.checklist {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.checklist label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 36px;
+  padding: 6px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.checklist input,
+.radio input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--pri);
+  flex: none;
+}
+.req {
+  font-style: normal;
+  color: var(--bad);
+  font-weight: 700;
+  font-size: 13px;
+}
+.radio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 14px;
+}
+.radio label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+}
+.textarea {
+  font: inherit;
+  font-size: 16px;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+  resize: vertical;
+}
+
+/* 펼침 목록 */
+.acc details {
+  border-bottom: 1px solid var(--line);
+}
+.acc details:last-child {
+  border-bottom: 0;
+}
+.acc summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 2px;
+}
+.acc summary::-webkit-details-marker {
+  display: none;
+}
+.accTitle {
+  font-weight: 600;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.accMeta {
+  color: var(--sub);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.accBody {
+  padding: 2px 2px 14px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.plus {
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+.minus {
+  color: var(--bad);
+  font-variant-numeric: tabular-nums;
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* 출금 미리보기 */
+.calc {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--rb);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.calc div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.calc b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.calcTotal {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  font-size: 16px;
+}
+.calcTotal b {
+  color: var(--pri);
+}
+.err {
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 600;
+  margin: -6px 0 10px;
+}
+.okMsg {
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 600;
+  margin: -6px 0 10px;
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 0 14px;
+}
+.quick button {
+  font: inherit;
+  font-size: 13px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.quick button:hover {
+  border-color: var(--pri);
+}
+
+/* 판매원 등록증 */
+.cert {
+  max-width: 420px;
+  margin: 0 auto 16px;
+  border: 2px solid var(--pri);
+  border-radius: var(--r);
+  background: var(--card);
+  overflow: hidden;
+}
+.certHead {
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  text-align: center;
+  padding: 14px 12px;
+  font-family: var(--font-h);
+  font-size: 18px;
+  font-weight: 700;
+}
+.certBody {
+  padding: 16px 18px;
+}
+.certFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--sub);
+}
+.qr {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  color: var(--ink);
+}
+
+/* 언어 선택 */
+.langs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.lang {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+.lang input {
+  accent-color: var(--pri);
+  width: 18px;
+  height: 18px;
+}
+.lang:has(input:checked) {
+  border-color: var(--pri);
+  background: var(--pri-soft);
+}
+.lang b {
+  display: block;
+  font-size: 16px;
+}
+.lang small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.preview {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 18px;
+  font-size: 14px;
+  margin: 0;
+}
+.preview dt {
+  color: var(--sub);
+}
+.preview dd {
+  margin: 0;
+}
+
+/* 로그아웃 확인 */
+.confirm {
+  max-width: 460px;
+  margin: 24px auto;
+  text-align: center;
+}
+.confirmIcon {
+  width: 56px;
+  height: 56px;
+  margin: 4px auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pri-soft);
+  color: var(--pri);
+}
+.confirm h2 {
+  font-family: var(--font-h);
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.confirm p {
+  color: var(--sub);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.confirmBtns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.danger {
+  background: color-mix(in srgb, var(--bad) 14%, transparent) !important;
+  color: var(--bad) !important;
+}
+
+/* 표 안 작은 글씨 */
+.cellSub {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.strike {
+  text-decoration: line-through;
+  color: var(--sub);
+}
+.mine td {
+  background: var(--pri-soft);
+}
+.inline {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.inline > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .tile {
+    padding: 12px;
+    gap: 8px;
+  }
+  .tileIcon {
+    width: 32px;
+    height: 32px;
+  }
+  .tileText b {
+    font-size: 16px;
+  }
+}

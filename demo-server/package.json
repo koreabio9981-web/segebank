@@ -1,0 +1,10 @@
+{
+  "name": "sogaebank-demo-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "소개뱅크 공유 데모 서버 (시안 화면 + PostgreSQL 공유 데이터)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "dependencies": { "pg": "8.23.1" }
+}

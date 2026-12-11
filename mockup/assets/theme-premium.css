@@ -1,0 +1,11 @@
+/* 테마 C · 차분한 프리미엄: 크림 바탕 + 남색 + 금색 포인트, 제목은 명조 */
+:root{--bg:#f3efe7;--card:#fffdf9;--ink:#1c2534;--sub:#6f6a61;--line:#e2dacb;--pri:#1f3050;--pri2:#e6e9f0;--pri-soft:#e9e6dc;--acc:#a8844a;--ok:#3d7a57;--warn:#a8742a;--bad:#a83a32;
+  --r:8px;--rb:6px;--hero-bg:#1f3050;--hero-ink:#f3efe7;--side-bg:#1f3050;--banner-bg:#1f3050;--banner-ink:#f3efe7;
+  --font-h:"Noto Serif KR","Nanum Myeongjo",serif}
+.side a{color:#d9dde6!important}.side a .mi{color:#9aa4b8!important}.side a:hover{background:rgba(255,255,255,.06)!important}
+.side a.on{background:rgba(168,132,74,.22)!important;color:#f3e6cc!important}.side a.on .mi{color:#d8b77a!important}
+.side .logo{color:#fff!important}.side .logo span{color:#d8b77a!important}.side .grp{color:#8f99ad!important}
+.side .role{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;color:#d9dde6}
+.side .role select{background:#2a3d60!important;color:#fff!important;border-color:rgba(255,255,255,.15)!important}
+.grid>.card.kpi:first-child .v{color:#e8cf9c!important}
+h1,.top h1{font-weight:700;letter-spacing:-.02em}

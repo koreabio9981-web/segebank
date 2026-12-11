@@ -1,0 +1,331 @@
+/* 계보도 (CSS 만으로 동작). 색은 tokens.css 변수만 사용 */
+.wrap {
+  min-width: 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-bottom: 12px;
+}
+.group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.groupLabel {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.group legend {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.opt:hover {
+  border-color: var(--pri);
+}
+.sr:checked + .opt {
+  background: var(--pri);
+  border-color: var(--pri);
+  color: var(--on-pri);
+}
+.sr:focus-visible + .opt {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 보기 종류 전환 */
+.wrap [data-pane='bin'] {
+  display: none;
+}
+.wrap:has(input[data-view='bin']:checked) [data-pane='bin'] {
+  display: block;
+}
+.wrap:has(input[data-view='bin']:checked) [data-pane='ref'] {
+  display: none;
+}
+
+/* 단계별 인원 요약 */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.sum li {
+  display: grid;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  min-width: 72px;
+}
+.sum span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.sum b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sumTotal {
+  background: var(--pri-soft) !important;
+  border-color: transparent !important;
+}
+.sumTotal b {
+  color: var(--pri);
+}
+.sumTeam {
+  background: var(--bg) !important;
+}
+
+/* 그림 (조직도) — 넓으면 이 상자 안에서만 스크롤 */
+.chart {
+  overflow: auto;
+  max-height: 620px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  padding: 16px 8px;
+  overscroll-behavior: contain;
+}
+.chart:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tree {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 8px;
+  --tree-line: 1px solid var(--sub);
+}
+
+/* 노드 칸 */
+.node {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 132px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--line);
+  border-radius: var(--rb);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.35;
+}
+.lv {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.nm {
+  font-size: 14px;
+}
+.id {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meta em {
+  font-style: normal;
+  font-weight: 700;
+}
+.st {
+  font-weight: 700;
+  color: var(--bad);
+}
+.off {
+  opacity: 0.55;
+}
+.more {
+  display: none;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pri-soft);
+  color: var(--pri);
+  font-weight: 700;
+}
+.empty {
+  border-style: dashed;
+  border-top-width: 1px;
+  background: transparent;
+  color: var(--sub);
+  min-height: 64px;
+  align-content: center;
+}
+.r0 {
+  border-top-color: var(--line);
+}
+.r1 {
+  border-top-color: var(--sub);
+}
+.r2 {
+  border-top-color: var(--warn);
+}
+.r2 .meta em {
+  color: var(--warn);
+}
+.r3 {
+  border-top-color: var(--pri);
+}
+.r3 .meta em {
+  color: var(--pri);
+}
+.r4 {
+  border-top-color: var(--acc);
+}
+.r4 .meta em {
+  color: var(--acc);
+}
+
+/* 목록 (들여쓰기, <details>) */
+.list {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 1px dashed var(--line);
+  margin-left: 10px;
+}
+.list li {
+  margin: 6px 0;
+}
+.list summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+.list summary::before {
+  content: '▸';
+  color: var(--sub);
+  width: 14px;
+  flex: none;
+}
+.list details[open] > summary::before {
+  content: '▾';
+}
+.leaf {
+  padding-left: 20px;
+}
+.list .node {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px 8px;
+  text-align: left;
+  border-top-width: 1px;
+  border-left: 4px solid var(--line);
+}
+.list .r1 {
+  border-left-color: var(--sub);
+}
+.list .r2 {
+  border-left-color: var(--warn);
+}
+.list .r3 {
+  border-left-color: var(--pri);
+}
+.list .r4 {
+  border-left-color: var(--acc);
+}
+.list .empty {
+  min-height: 0;
+  border-left-style: dashed;
+  border-left-width: 1px;
+}
+
+/* 보는 형태: 그림 / 목록 */
+.wrap:has(input[data-layout='list']:checked) .chart {
+  display: none;
+}
+.wrap:has(input[data-layout='list']:checked) .list {
+  display: block;
+}
+.depthBox {
+  display: flex;
+}
+
+/* 빈자리 칸 보기 / 숨기기 (바이너리 계보도에서만) */
+.wrap:has(input[data-view='ref']:checked) .slotGroup {
+  display: none;
+}
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] li:has(> [data-vacant]),
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] .leaf:has(> [data-vacant]),
+.wrap:has(input[data-slot='hide']:checked) [data-pane='bin'] .tree ul:not(:has(> li > .node:not([data-vacant]))) {
+  display: none;
+}
+/* 숨긴 빈자리 쪽으로 뻗던 연결선 정리 */
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='chart']:checked) .tree li:has(+ li > [data-vacant])::after,
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='chart']:checked) .tree li:has(> [data-vacant]) + li::before {
+  border-top: 0;
+  border-radius: 0;
+}
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='hchart']:checked) .tree li:has(+ li > [data-vacant])::after,
+.wrap:has(input[data-slot='hide']:checked):has(input[data-layout='hchart']:checked) .tree li:has(> [data-vacant]) + li::after {
+  display: none;
+}
