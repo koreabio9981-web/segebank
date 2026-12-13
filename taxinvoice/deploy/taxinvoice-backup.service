@@ -1,0 +1,16 @@
+[Unit]
+Description=Tax invoice DB backup
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=taxinvoice
+Group=taxinvoice
+WorkingDirectory=/opt/taxinvoice
+EnvironmentFile=/etc/taxinvoice/env
+ExecStart=/opt/taxinvoice/scripts/backup_db.sh
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/taxinvoice/backups
