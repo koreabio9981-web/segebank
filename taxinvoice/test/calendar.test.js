@@ -16,7 +16,7 @@ const NOW = new Date('2026-12-13T03:00:00Z'); // 한국 시간 2026-12-13 12:00
 test('일정 관리', { skip: !url && 'TEST_DATABASE_URL 미설정' }, async (t) => {
   const pool = createPool(url);
   t.after(() => pool.end());
-  await pool.query(`DROP TABLE IF EXISTS calendar_feeds, calendar_holidays, calendar_events, tax_invoice_events,
+  await pool.query(`DROP TABLE IF EXISTS notification_log, calendar_feeds, calendar_holidays, calendar_events, tax_invoice_events,
     tax_invoice_items, tax_invoices, issuers, schema_migrations CASCADE`);
   await migrate(pool);
 

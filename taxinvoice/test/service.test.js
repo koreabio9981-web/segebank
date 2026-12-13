@@ -18,7 +18,7 @@ const BUYER = corp('333333333');
 test('세금계산서 서비스(DB 연동)', { skip: !url && 'TEST_DATABASE_URL 미설정' }, async (t) => {
   const pool = createPool(url);
   t.after(() => pool.end());
-  await pool.query(`DROP TABLE IF EXISTS calendar_feeds, calendar_holidays, calendar_events, tax_invoice_events, tax_invoice_items, tax_invoices, issuers, schema_migrations CASCADE`);
+  await pool.query(`DROP TABLE IF EXISTS notification_log, calendar_feeds, calendar_holidays, calendar_events, tax_invoice_events, tax_invoice_items, tax_invoices, issuers, schema_migrations CASCADE`);
   await migrate(pool);
 
   const provider = createMockProvider();

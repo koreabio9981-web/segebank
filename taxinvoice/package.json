@@ -4,7 +4,9 @@
   "private": true,
   "description": "전자세금계산서 발급 모듈 (자사 발급 + 고객사 대리 발급, 팝빌 연동)",
   "main": "src/index.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "migrate": "node scripts/migrate.js",
     "start": "node src/server.js",
@@ -12,6 +14,7 @@
   },
   "dependencies": {
     "express": "^4.21.2",
+    "nodemailer": "10.6.1",
     "pg": "^8.13.1",
     "popbill": "1.64.2"
   }

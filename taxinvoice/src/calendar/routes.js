@@ -6,7 +6,7 @@ const express = require('express');
  * authorize(req, { issuerId }) — 세금계산서 라우터와 같은 규칙
  *   issuerId 가 null 이면 '전체/회사 공통' 접근 → 관리자만 true
  */
-function createCalendarRouter({ calendar, authorize }) {
+function createCalendarRouter({ calendar, authorize, notifier = null }) {
   if (typeof authorize !== 'function') throw new Error('authorize 함수가 필요합니다.');
   const r = express.Router();
   r.use('/calendar', express.json({ limit: '50kb' }));
@@ -64,6 +64,13 @@ function createCalendarRouter({ calendar, authorize }) {
   r.post('/calendar/sync', wrap(async (req, res) => {
     await guard(req, null);
     res.json(await calendar.syncAuto());
+  }));
+
+  // 알림 메일 지금 보내기 (관리자). force=true 면 오늘 이미 보냈어도 다시 발송
+  r.post('/calendar/digest', wrap(async (req, res) => {
+    await guard(req, null);
+    if (!notifier) { const e = new Error('메일 발송 설정(SMTP_HOST 등)이 없습니다.'); e.status = 409; throw e; }
+    res.json(await notifier.sendDailyDigest({ date: req.body.date, force: req.body.force === true }));
   }));
 
   // 공휴일 관리 (관리자)

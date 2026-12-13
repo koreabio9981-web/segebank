@@ -8,6 +8,7 @@ const { createTaxInvoiceService } = require('./service');
 const { createTaxInvoiceRouter } = require('./routes');
 const { createCalendarService } = require('./calendar/service');
 const { createCalendarRouter } = require('./calendar/routes');
+const { createNotifier, createTransportFromEnv } = require('./notify/service');
 
 const token = process.env.TAXINVOICE_ADMIN_TOKEN || '';
 if (token.length < 32) {
@@ -28,8 +29,25 @@ const app = express();
 app.set('trust proxy', 1);
 app.get('/health', (req, res) => res.json({ ok: true }));
 const calendar = createCalendarService({ pool });
+
+// 알림 메일: SMTP_HOST 와 NOTIFY_ADMIN_TO 가 있을 때만 켬
+const transport = createTransportFromEnv();
+const notifier = transport && process.env.NOTIFY_ADMIN_TO
+  ? createNotifier({
+    pool, calendar, transport,
+    from: process.env.NOTIFY_FROM || process.env.SMTP_USER,
+    adminTo: process.env.NOTIFY_ADMIN_TO,
+    notifyCustomers: process.env.NOTIFY_CUSTOMERS === 'true',
+  })
+  : null;
+if (notifier) {
+  const [h, m] = String(process.env.NOTIFY_TIME || '08:30').split(':').map(Number);
+  notifier.startDailySchedule({ hour: h, minute: m });
+} else {
+  console.log('[notify] 알림 메일 꺼짐 (SMTP_HOST, NOTIFY_ADMIN_TO 미설정)');
+}
 // 일정 라우터를 먼저: 구독 주소(.ics)는 토큰으로만 확인하므로 세금계산서 라우터의 처리 순서와 섞이지 않게 함
-app.use('/api/tax', createCalendarRouter({ calendar, authorize }));
+app.use('/api/tax', createCalendarRouter({ calendar, authorize, notifier }));
 app.use('/api/tax', createTaxInvoiceRouter({ service, authorize }));
 
 // 10분마다: 국세청 전송 결과·응답 유실 건 재확인 → 자동 일정 갱신
