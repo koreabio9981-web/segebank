@@ -6,6 +6,8 @@ const { createPool } = require('./db');
 const { createProviderFromEnv } = require('./providers');
 const { createTaxInvoiceService } = require('./service');
 const { createTaxInvoiceRouter } = require('./routes');
+const { createCalendarService } = require('./calendar/service');
+const { createCalendarRouter } = require('./calendar/routes');
 
 const token = process.env.TAXINVOICE_ADMIN_TOKEN || '';
 if (token.length < 32) {
@@ -25,10 +27,18 @@ const service = createTaxInvoiceService({ pool, provider: createProviderFromEnv(
 const app = express();
 app.set('trust proxy', 1);
 app.get('/health', (req, res) => res.json({ ok: true }));
+const calendar = createCalendarService({ pool });
+// 일정 라우터를 먼저: 구독 주소(.ics)는 토큰으로만 확인하므로 세금계산서 라우터의 처리 순서와 섞이지 않게 함
+app.use('/api/tax', createCalendarRouter({ calendar, authorize }));
 app.use('/api/tax', createTaxInvoiceRouter({ service, authorize }));
 
-// 10분마다 국세청 전송 결과·응답 유실 건 재확인
-setInterval(() => service.syncPending().catch((e) => console.error('[sync]', e.message)), 10 * 60 * 1000).unref();
+// 10분마다: 국세청 전송 결과·응답 유실 건 재확인 → 자동 일정 갱신
+async function periodic() {
+  await service.syncPending().catch((e) => console.error('[sync]', e.message));
+  await calendar.syncAuto().catch((e) => console.error('[calendar]', e.message));
+}
+periodic();
+setInterval(periodic, 10 * 60 * 1000).unref();
 
 const port = Number(process.env.PORT || 3100);
 app.listen(port, () => console.log(`taxinvoice listening on :${port}`));

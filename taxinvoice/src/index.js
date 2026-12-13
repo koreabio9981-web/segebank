@@ -3,10 +3,14 @@
 // 예) const tax = require('./taxinvoice/src');
 //     const service = tax.createTaxInvoiceService({ pool, provider: tax.createProviderFromEnv() });
 //     app.use('/api/tax', tax.createTaxInvoiceRouter({ service, authorize }));
+//     const calendar = tax.createCalendarService({ pool });
+//     app.use('/api/tax', tax.createCalendarRouter({ calendar, authorize }));
 module.exports = {
   ...require('./db'),
   ...require('./validate'),
   ...require('./service'),
   ...require('./routes'),
   ...require('./providers'),
+  ...require('./calendar/service'),
+  ...require('./calendar/routes'),
 };
