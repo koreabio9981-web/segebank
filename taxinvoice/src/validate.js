@@ -28,9 +28,11 @@ function normalizeCorpNum(value, label = '사업자번호') {
 }
 
 // 세액: 과세는 공급가액의 10%, 원 미만 절사(회사 정책에 맞게 세무사와 확정)
+// 음수(수정세금계산서)는 절댓값 기준으로 절사: -10005 → -1000
 function calcTax(supplyCost, taxType = '과세') {
   if (taxType !== '과세') return 0;
-  return Math.floor(supplyCost * 0.1);
+  const t = Math.sign(supplyCost) * Math.floor(Math.abs(supplyCost) * 0.1);
+  return t === 0 ? 0 : t; // -0 방지
 }
 
 function isYmd(s) {
@@ -50,8 +52,10 @@ function requireText(obj, key, label, max) {
 /**
  * 발급 요청 입력을 검증하고, 품목별 세액과 합계를 계산해 돌려줌
  * input: { sourceRef, writeDate, purposeType, taxType, buyer:{...}, items:[{itemName, qty, unitCost, supplyCost, tax?}] }
+ * opts.allowNegative: 수정세금계산서용. 음수 금액 허용(합계 0원은 불가)
  */
-function normalizeInvoiceInput(input) {
+function normalizeInvoiceInput(input, opts = {}) {
+  const allowNegative = !!opts.allowNegative;
   if (!input || typeof input !== 'object') throw new ValidationError('요청 본문이 비어 있습니다.');
   const sourceRef = requireText(input, 'sourceRef', '원천 문서번호(sourceRef)', 100);
   const writeDate = String(input.writeDate || '');
@@ -89,11 +93,17 @@ function normalizeInvoiceInput(input) {
 
   const items = input.items.map((it, i) => {
     const supplyCost = Number(it.supplyCost);
-    if (!Number.isSafeInteger(supplyCost) || supplyCost < 0) {
-      throw new ValidationError(`${i + 1}번 품목의 공급가액은 0 이상의 정수(원)여야 합니다.`);
+    if (!Number.isSafeInteger(supplyCost) || (!allowNegative && supplyCost < 0)) {
+      throw new ValidationError(allowNegative
+        ? `${i + 1}번 품목의 공급가액은 정수(원)여야 합니다.`
+        : `${i + 1}번 품목의 공급가액은 0 이상의 정수(원)여야 합니다.`);
     }
     const tax = it.tax === undefined ? calcTax(supplyCost, taxType) : Number(it.tax);
-    if (!Number.isSafeInteger(tax) || tax < 0) throw new ValidationError(`${i + 1}번 품목의 세액이 올바르지 않습니다.`);
+    if (!Number.isSafeInteger(tax) || (!allowNegative && tax < 0)) {
+      throw new ValidationError(`${i + 1}번 품목의 세액이 올바르지 않습니다.`);
+    }
+    // 공급가액과 세액의 부호가 반대면 입력 실수
+    if (supplyCost * tax < 0) throw new ValidationError(`${i + 1}번 품목의 공급가액과 세액 부호가 다릅니다.`);
     if (taxType === '영세' && tax !== 0) throw new ValidationError('영세율 거래의 세액은 0원이어야 합니다.');
     const purchaseDate = String(it.purchaseDate || writeDate);
     if (!isYmd(purchaseDate)) throw new ValidationError(`${i + 1}번 품목의 거래일자가 올바르지 않습니다.`);
@@ -111,7 +121,9 @@ function normalizeInvoiceInput(input) {
 
   const supplyCost = items.reduce((s, it) => s + it.supplyCost, 0);
   const tax = items.reduce((s, it) => s + it.tax, 0);
-  if (supplyCost <= 0) throw new ValidationError('공급가액 합계는 0원보다 커야 합니다.');
+  if (allowNegative ? supplyCost === 0 : supplyCost <= 0) {
+    throw new ValidationError(allowNegative ? '공급가액 합계가 0원입니다.' : '공급가액 합계는 0원보다 커야 합니다.');
+  }
 
   return {
     sourceRef, writeDate, purposeType, taxType, buyer, items, supplyCost, tax,

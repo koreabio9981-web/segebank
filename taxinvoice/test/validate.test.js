@@ -53,3 +53,18 @@ test('잘못된 입력 거부', () => {
 });
 
 module.exports = { makeCorpNum };
+
+test('수정세금계산서용 음수 금액', () => {
+  assert.strictEqual(calcTax(-10005), -1000);
+  assert.ok(Object.is(calcTax(-5), 0)); // -0 이 아니라 0
+  const b = base();
+  b.items = [{ itemName: '환입', supplyCost: -30000 }];
+  assert.throws(() => normalizeInvoiceInput(b), ValidationError); // 일반 발급은 음수 불가
+  const r = normalizeInvoiceInput(b, { allowNegative: true });
+  assert.strictEqual(r.supplyCost, -30000);
+  assert.strictEqual(r.tax, -3000);
+  b.items = [{ itemName: 'x', supplyCost: -100, tax: 10 }];
+  assert.throws(() => normalizeInvoiceInput(b, { allowNegative: true }), /부호/);
+  b.items = [{ itemName: 'a', supplyCost: 100 }, { itemName: 'b', supplyCost: -100 }];
+  assert.throws(() => normalizeInvoiceInput(b, { allowNegative: true }), /0원/);
+});

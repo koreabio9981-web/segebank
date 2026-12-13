@@ -1,6 +1,6 @@
 'use strict';
 const { withTx } = require('./db');
-const { ValidationError, normalizeCorpNum, normalizeInvoiceInput } = require('./validate');
+const { ValidationError, normalizeCorpNum, normalizeInvoiceInput, isYmd } = require('./validate');
 
 class NotFoundError extends Error {
   constructor(message) { super(message); this.name = 'NotFoundError'; this.status = 404; }
@@ -11,6 +11,16 @@ class ConflictError extends Error {
 
 // 이 시간보다 오래 ISSUING에 머문 건은 응답이 유실된 것으로 보고 재조회
 const STUCK_ISSUING_MINUTES = 5;
+
+// 수정세금계산서 사유 코드 (국세청 기준)
+const MODIFY_REASONS = {
+  1: '기재사항 착오·정정',
+  2: '공급가액 변동',
+  3: '환입',
+  4: '계약의 해제',
+  5: '내국신용장 사후개설',
+  6: '착오에 의한 이중발급',
+};
 
 function createTaxInvoiceService({ pool, provider, logger = console }) {
   async function addEvent(db, invoiceId, from, to, message, payload) {
@@ -44,7 +54,10 @@ function createTaxInvoiceService({ pool, provider, logger = console }) {
     if (!rows[0]) throw new NotFoundError('세금계산서를 찾을 수 없습니다.');
     const items = await pool.query(
       'SELECT * FROM tax_invoice_items WHERE invoice_id = $1 ORDER BY serial_num', [id]);
-    return { ...rows[0], items: items.rows };
+    const mods = await pool.query(
+      `SELECT id, source_ref, mgt_key, modify_code, write_date, supply_cost, tax, status, nts_confirm_num
+       FROM tax_invoices WHERE org_invoice_id = $1 ORDER BY id`, [id]);
+    return { ...rows[0], items: items.rows, modifications: mods.rows };
   }
 
   // ── 공급자(자사·고객사) ─────────────────────────────────
@@ -99,6 +112,46 @@ function createTaxInvoiceService({ pool, provider, logger = console }) {
   }
 
   // ── 세금계산서 ─────────────────────────────────────────
+  // 트랜잭션 안에서 1건 저장. 같은 공급자+sourceRef 가 있으면 기존 건 반환
+  // mod: { modifyCode, orgInvoiceId, orgNtsConfirmNum } (수정세금계산서일 때만)
+  async function insertInvoice(db, issuerId, data, mod = null) {
+    const dup = await db.query(
+      'SELECT * FROM tax_invoices WHERE issuer_id = $1 AND source_ref = $2', [issuerId, data.sourceRef]);
+    if (dup.rows[0]) return { invoice: dup.rows[0], duplicate: true };
+
+    const { rows: [{ id }] } = await db.query(
+      `SELECT nextval(pg_get_serial_sequence('tax_invoices', 'id')) AS id`);
+    const mgtKey = `TI${data.writeDate}-${id}`; // 최대 24자, 영문·숫자·하이픈만
+
+    const { rows } = await db.query(
+      `INSERT INTO tax_invoices (id, issuer_id, source_ref, mgt_key, write_date, purpose_type, tax_type,
+         buyer_type, buyer_corp_num, buyer_corp_name, buyer_ceo_name, buyer_addr, buyer_email,
+         supply_cost, tax, remark, modify_code, org_invoice_id, org_nts_confirm_num)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+       ON CONFLICT (issuer_id, source_ref) DO NOTHING
+       RETURNING *`,
+      [id, issuerId, data.sourceRef, mgtKey, data.writeDate, data.purposeType, data.taxType,
+        data.buyer.type, data.buyer.corpNum, data.buyer.corpName, data.buyer.ceoName, data.buyer.addr,
+        data.buyer.email, data.supplyCost, data.tax, data.remark,
+        mod ? mod.modifyCode : null, mod ? mod.orgInvoiceId : null, mod ? mod.orgNtsConfirmNum : null],
+    );
+    if (!rows[0]) {
+      // 동시에 같은 요청이 들어와 다른 쪽이 먼저 저장한 경우
+      const again = await db.query(
+        'SELECT * FROM tax_invoices WHERE issuer_id = $1 AND source_ref = $2', [issuerId, data.sourceRef]);
+      return { invoice: again.rows[0], duplicate: true };
+    }
+    for (const it of data.items) {
+      await db.query(
+        `INSERT INTO tax_invoice_items (invoice_id, serial_num, purchase_date, item_name, spec, qty, unit_cost, supply_cost, tax)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [id, it.serialNum, it.purchaseDate, it.itemName, it.spec, it.qty, it.unitCost, it.supplyCost, it.tax],
+      );
+    }
+    await addEvent(db, id, null, 'DRAFT', mod ? `수정세금계산서 작성(사유 ${mod.modifyCode})` : '작성');
+    return { invoice: rows[0], duplicate: false };
+  }
+
   // 같은 공급자 + 같은 sourceRef 로 다시 요청하면 새로 만들지 않고 기존 건을 돌려줌(중복 발급 방지)
   async function createInvoice(issuerId, input) {
     const data = normalizeInvoiceInput(input);
@@ -106,42 +159,148 @@ function createTaxInvoiceService({ pool, provider, logger = console }) {
       const issuer = await getIssuer(db, issuerId);
       if (!issuer.is_active) throw new ConflictError('비활성화된 공급자입니다.');
       if (issuer.corp_num === data.buyer.corpNum) throw new ValidationError('공급자와 구매자 사업자번호가 같습니다.');
-
-      const dup = await db.query(
-        'SELECT id FROM tax_invoices WHERE issuer_id = $1 AND source_ref = $2', [issuerId, data.sourceRef]);
-      if (dup.rows[0]) return { invoice: dup.rows[0], duplicate: true };
-
-      const { rows: [{ id }] } = await db.query(
-        `SELECT nextval(pg_get_serial_sequence('tax_invoices', 'id')) AS id`);
-      const mgtKey = `TI${data.writeDate}-${id}`; // 최대 24자, 영문·숫자·하이픈만
-
-      const { rows } = await db.query(
-        `INSERT INTO tax_invoices (id, issuer_id, source_ref, mgt_key, write_date, purpose_type, tax_type,
-           buyer_type, buyer_corp_num, buyer_corp_name, buyer_ceo_name, buyer_addr, buyer_email,
-           supply_cost, tax, remark)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
-         ON CONFLICT (issuer_id, source_ref) DO NOTHING
-         RETURNING *`,
-        [id, issuerId, data.sourceRef, mgtKey, data.writeDate, data.purposeType, data.taxType,
-          data.buyer.type, data.buyer.corpNum, data.buyer.corpName, data.buyer.ceoName, data.buyer.addr,
-          data.buyer.email, data.supplyCost, data.tax, data.remark],
-      );
-      if (!rows[0]) {
-        // 동시에 같은 요청이 들어와 다른 쪽이 먼저 저장한 경우
-        const again = await db.query(
-          'SELECT id FROM tax_invoices WHERE issuer_id = $1 AND source_ref = $2', [issuerId, data.sourceRef]);
-        return { invoice: again.rows[0], duplicate: true };
-      }
-      for (const it of data.items) {
-        await db.query(
-          `INSERT INTO tax_invoice_items (invoice_id, serial_num, purchase_date, item_name, spec, qty, unit_cost, supply_cost, tax)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [id, it.serialNum, it.purchaseDate, it.itemName, it.spec, it.qty, it.unitCost, it.supplyCost, it.tax],
-        );
-      }
-      await addEvent(db, id, null, 'DRAFT', '작성');
-      return { invoice: rows[0], duplicate: false };
+      return insertInvoice(db, issuerId, data);
     });
+  }
+
+  // ── 수정세금계산서 ─────────────────────────────────────
+  // 원본(일반 세금계산서)을 기준으로 수정 사유에 맞는 문서를 1~2건 만들어 줌
+  //   1 착오·정정  : 원본과 같은 내용의 (-)문서 + 바로잡은 (+)문서, 작성일자 = 원본 작성일자
+  //   2 공급가액 변동: 늘거나 준 차액만큼 (+/-) 1건, 작성일자 = 변동일
+  //   3 환입       : 돌아온 만큼 (-) 1건, 작성일자 = 환입일
+  //   4 계약의 해제 : 원본 전체를 (-) 1건, 작성일자 = 계약 해제일
+  //   6 이중발급    : 원본 전체를 (-) 1건, 작성일자 = 원본 작성일자
+  // input: { modifyCode, sourceRef, writeDate?, items?, correction?, remark?, issueNow? }
+  async function createModification(orgInvoiceId, input = {}) {
+    const modifyCode = Number(input.modifyCode);
+    if (!MODIFY_REASONS[modifyCode]) throw new ValidationError('modifyCode는 1~6 중 하나여야 합니다.');
+    if (modifyCode === 5) throw new ValidationError('내국신용장 사후개설(5)은 아직 지원하지 않습니다. 세무사와 상의해 홈택스에서 발급하세요.');
+    const baseRef = typeof input.sourceRef === 'string' ? input.sourceRef.trim() : '';
+    if (!baseRef || baseRef.length > 95) throw new ValidationError('sourceRef(95자 이하)를 입력하세요. 같은 값으로 다시 요청하면 중복 작성되지 않습니다.');
+    const refs = modifyCode === 1 ? [`${baseRef}-1`, `${baseRef}-2`] : [baseRef];
+
+    const result = await withTx(pool, async (db) => {
+      const { rows: [org] } = await db.query('SELECT * FROM tax_invoices WHERE id = $1 FOR UPDATE', [orgInvoiceId]);
+      if (!org) throw new NotFoundError('원본 세금계산서를 찾을 수 없습니다.');
+
+      // 같은 요청 재전송이면 기존 건 반환
+      const dup = await db.query(
+        'SELECT * FROM tax_invoices WHERE issuer_id = $1 AND source_ref = ANY($2) ORDER BY id', [org.issuer_id, refs]);
+      if (dup.rows.length) {
+        if (dup.rows.some((r) => String(r.org_invoice_id) !== String(org.id))) {
+          throw new ConflictError('이미 다른 문서에 사용된 sourceRef입니다.');
+        }
+        return { duplicate: true, invoices: dup.rows };
+      }
+
+      if (org.modify_code != null) {
+        throw new ValidationError('수정세금계산서를 다시 수정할 수 없습니다. 처음 발급한 원본을 기준으로 작성하세요.');
+      }
+      if (org.status !== 'NTS_SENT' || !org.nts_confirm_num) {
+        throw new ConflictError(org.status === 'ISSUED'
+          ? '아직 국세청 전송 전입니다. 발행취소 후 다시 발급하거나, 전송 완료 후 수정하세요.'
+          : `국세청 전송이 끝난 세금계산서만 수정할 수 있습니다. 현재 상태: ${org.status}`);
+      }
+      const issuer = await getIssuer(db, org.issuer_id);
+      if (!issuer.is_active) throw new ConflictError('비활성화된 공급자입니다.');
+
+      const { rows: orgItems } = await db.query(
+        'SELECT * FROM tax_invoice_items WHERE invoice_id = $1 ORDER BY serial_num', [org.id]);
+      const { rows: prevMods } = await db.query(
+        `SELECT * FROM tax_invoices WHERE org_invoice_id = $1 AND status <> 'CANCELED'`, [org.id]);
+
+      const orgBuyer = {
+        type: org.buyer_type, corpNum: org.buyer_corp_num, corpName: org.buyer_corp_name,
+        ceoName: org.buyer_ceo_name, addr: org.buyer_addr, email: org.buyer_email,
+      };
+      const reason = MODIFY_REASONS[modifyCode];
+      const remark = (input.remark ? String(input.remark) : `${reason} (원본 승인번호 ${org.nts_confirm_num})`).slice(0, 150);
+
+      // 원본 전체를 (-)로 뒤집은 문서
+      const negativeCopy = (sourceRef, writeDate, keepPurchaseDate) => {
+        const items = orgItems.map((it) => ({
+          serialNum: it.serial_num,
+          purchaseDate: keepPurchaseDate ? it.purchase_date : writeDate,
+          itemName: it.item_name,
+          spec: it.spec,
+          qty: it.qty == null ? null : -Number(it.qty),
+          unitCost: it.unit_cost == null ? null : Number(it.unit_cost),
+          supplyCost: -Number(it.supply_cost),
+          tax: -Number(it.tax),
+        }));
+        return {
+          sourceRef, writeDate, purposeType: org.purpose_type, taxType: org.tax_type, buyer: orgBuyer, items,
+          supplyCost: -Number(org.supply_cost), tax: -Number(org.tax), remark,
+        };
+      };
+
+      const requireWriteDate = (label) => {
+        const wd = String(input.writeDate || '');
+        if (!isYmd(wd)) throw new ValidationError(`${label}(writeDate, YYYYMMDD)를 입력하세요.`);
+        if (wd < org.write_date) throw new ValidationError(`${label}는 원본 작성일자(${org.write_date}) 이후여야 합니다.`);
+        return wd;
+      };
+      const requireNoPrevMods = () => {
+        if (prevMods.length) {
+          throw new ConflictError('이미 수정세금계산서가 있는 원본입니다. 남은 금액 기준으로 사유 2(공급가액 변동)나 3(환입)을 사용하세요.');
+        }
+      };
+      // 원본 구매자·과세유형을 그대로 쓰는 차액 문서(사유 2, 3)
+      const diffDoc = (writeDate) => normalizeInvoiceInput({
+        sourceRef: refs[0], writeDate, purposeType: input.purposeType || org.purpose_type, taxType: org.tax_type,
+        buyer: orgBuyer, items: input.items, remark,
+      }, { allowNegative: true });
+
+      let docs;
+      if (modifyCode === 1) {
+        if (!input.correction || typeof input.correction !== 'object') {
+          throw new ValidationError('착오·정정(1)은 바로잡은 내용(correction: buyer, items 등)이 필요합니다.');
+        }
+        const fixed = normalizeInvoiceInput({
+          purposeType: org.purpose_type, taxType: org.tax_type, buyer: orgBuyer, remark,
+          ...input.correction, sourceRef: refs[1], writeDate: org.write_date,
+        });
+        if (fixed.buyer.corpNum === issuer.corp_num) throw new ValidationError('공급자와 구매자 사업자번호가 같습니다.');
+        docs = [negativeCopy(refs[0], org.write_date, true), fixed];
+      } else if (modifyCode === 2) {
+        docs = [diffDoc(requireWriteDate('변동일'))];
+      } else if (modifyCode === 3) {
+        const d = diffDoc(requireWriteDate('환입일'));
+        if (d.supplyCost >= 0) throw new ValidationError('환입은 공급가액을 음수(-)로 입력해야 합니다.');
+        docs = [d];
+      } else if (modifyCode === 4) {
+        requireNoPrevMods();
+        docs = [negativeCopy(refs[0], requireWriteDate('계약 해제일'), false)];
+      } else { // 6
+        requireNoPrevMods();
+        docs = [negativeCopy(refs[0], org.write_date, true)];
+      }
+
+      // 원본 + 기존 수정분 + 이번 수정분 합계가 음수가 되면 안 됨(원본보다 많이 깎는 실수 방지)
+      const sum = (key, list) => list.reduce((a, r) => a + Number(r[key]), 0);
+      const netSupply = Number(org.supply_cost) + sum('supply_cost', prevMods) + sum('supplyCost', docs);
+      const netTax = Number(org.tax) + sum('tax', prevMods) + sum('tax', docs);
+      if (netSupply < 0 || netTax < 0) {
+        throw new ValidationError(`원본에서 남은 금액보다 많이 차감할 수 없습니다. (차감 후 공급가액 ${netSupply}원, 세액 ${netTax}원)`);
+      }
+
+      const mod = { modifyCode, orgInvoiceId: org.id, orgNtsConfirmNum: org.nts_confirm_num };
+      const invoices = [];
+      for (const d of docs) invoices.push((await insertInvoice(db, org.issuer_id, d, mod)).invoice);
+      return { duplicate: false, invoices };
+    });
+
+    // 바로 발급: (-)문서를 먼저, 실패하면 거기서 멈춤
+    if (input.issueNow && !result.duplicate) {
+      const issued = [];
+      for (const inv of result.invoices) {
+        const r = await issueInvoice(inv.id);
+        issued.push(r);
+        if (r.status === 'FAILED' || r.status === 'ISSUING') break;
+      }
+      result.invoices = result.invoices.map((inv) => issued.find((r) => String(r.id) === String(inv.id)) || inv);
+    }
+    return result;
   }
 
   // 발급: DRAFT/FAILED 건만 ISSUING으로 '선점'한 뒤 중계 사업자 호출 → 두 번 눌러도 한 번만 발급
@@ -251,6 +410,7 @@ function createTaxInvoiceService({ pool, provider, logger = console }) {
               (date_trunc('month', to_date(t.write_date, 'YYYYMMDD')) + interval '1 month 9 days')::date AS deadline
        FROM tax_invoices t JOIN issuers i ON i.id = t.issuer_id
        WHERE t.status IN ('DRAFT', 'FAILED', 'ISSUING')
+         AND (t.modify_code IS NULL OR t.modify_code NOT IN (1, 6))  -- 착오정정·이중발급은 이 기한 대상 아님
          AND (date_trunc('month', to_date(t.write_date, 'YYYYMMDD')) + interval '1 month 9 days')::date
              <= $1::date + $2::int
        ORDER BY deadline, t.id`, [today.toISOString().slice(0, 10), days]);
@@ -267,9 +427,9 @@ function createTaxInvoiceService({ pool, provider, logger = console }) {
 
   return {
     createIssuer, joinProviderMember, getCertRegistUrl, refreshCertExpiry,
-    createInvoice, issueInvoice, getInvoice, syncStatus, syncPending, cancelInvoice,
+    createInvoice, createModification, issueInvoice, getInvoice, syncStatus, syncPending, cancelInvoice,
     findDeadlineRisk, findExpiringCerts,
   };
 }
 
-module.exports = { createTaxInvoiceService, NotFoundError, ConflictError };
+module.exports = { createTaxInvoiceService, NotFoundError, ConflictError, MODIFY_REASONS };

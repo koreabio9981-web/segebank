@@ -66,6 +66,16 @@ function createTaxInvoiceRouter({ service, authorize }) {
     res.json(await service.syncStatus(inv.id));
   }));
 
+  // 수정세금계산서 작성(+ issueNow=true 이면 바로 발급)
+  r.post('/invoices/:id/modifications', wrap(async (req, res) => {
+    const org = await loadInvoice(req);
+    const { duplicate, invoices } = await service.createModification(org.id, req.body || {});
+    res.status(duplicate ? 200 : 201).json({
+      duplicate,
+      invoices: await Promise.all(invoices.map((i) => service.getInvoice(i.id))),
+    });
+  }));
+
   r.post('/invoices/:id/cancel', wrap(async (req, res) => {
     const inv = await loadInvoice(req);
     res.json(await service.cancelInvoice(inv.id, req.body && req.body.memo));

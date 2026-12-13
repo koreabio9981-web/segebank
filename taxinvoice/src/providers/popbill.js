@@ -45,12 +45,18 @@ function toPopbillInvoice(issuer, inv, items) {
     totalAmount: String(Number(inv.supply_cost) + Number(inv.tax)),
     remark1: inv.remark || '',
 
+    // 수정세금계산서일 때만 (필드명은 팝빌 테스트 환경에서 최종 확인)
+    ...(inv.modify_code != null ? {
+      modifyCode: Number(inv.modify_code),
+      orgNTSConfirmNum: inv.org_nts_confirm_num,
+    } : {}),
+
     detailList: items.map((it) => ({
       serialNum: it.serial_num,
       purchaseDT: it.purchase_date,
       itemName: it.item_name,
       spec: it.spec || '',
-      qty: it.qty == null ? '' : String(it.qty),
+      qty: it.qty == null ? '' : String(Number(it.qty)), // DB NUMERIC '2.00' → '2'
       unitCost: it.unit_cost == null ? '' : String(it.unit_cost),
       supplyCost: String(it.supply_cost),
       tax: String(it.tax),
