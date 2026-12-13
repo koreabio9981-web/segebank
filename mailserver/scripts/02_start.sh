@@ -31,7 +31,8 @@ done
 echo "▶ 3/4 전체 서비스 실행"
 # 메일 서버는 계정이 하나도 없으면 시작을 기다리므로, 실행 직후 바로 계정을 만듭니다.
 mkdir -p data/dms/config
-docker compose up -d
+"$MAIL_DIR/scripts/sogo_setup.sh"
+docker compose up -d --remove-orphans   # 예전 웹메일(roundcube) 컨테이너가 있으면 정리
 
 echo "▶ 4/4 메일 계정"
 sleep 5
@@ -47,10 +48,16 @@ if [ -z "$(docker exec mailserver setup email list 2>/dev/null | grep '@' || tru
 else
   ok "기존 계정 유지"
 fi
+for i in $(seq 1 12); do   # 그룹웨어 DB 준비 대기 후 로그인 목록 동기화
+  docker compose exec -T sogo-db pg_isready -U sogo -q && break
+  sleep 5
+done
+"$MAIL_DIR/scripts/sogo_sync_users.sh"
 
 echo
 docker compose ps
 echo
-echo "웹메일 : https://webmail.$DOMAIN   (아이디: info@$DOMAIN)"
+echo "그룹웨어: https://webmail.$DOMAIN   (아이디: info@$DOMAIN, 메일·캘린더·주소록)"
+echo "캘린더 : 휴대폰·아웃룩 CalDAV 서버 주소 https://webmail.$DOMAIN/SOGo/dav/"
 echo "메일러 : https://news.$DOMAIN/admin (아이디: $LISTMONK_ADMIN_USER)"
 echo "다음   : ./scripts/check_dns.sh 로 DNS 점검"
