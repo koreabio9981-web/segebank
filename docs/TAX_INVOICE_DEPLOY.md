@@ -60,7 +60,11 @@ AWS 콘솔 → Secrets Manager → "다른 유형의 보안 암호" → 키/값.
   "SMTP_PASS": "메일 비밀번호",
   "NOTIFY_FROM": "noreply@example.com",
   "NOTIFY_ADMIN_TO": "admin@example.com",
-  "BACKUP_S3_BUCKET": "백업 버킷 이름"
+  "BACKUP_S3_BUCKET": "백업 버킷 이름",
+  "SOLAPI_API_KEY": "솔라피 키 (문자 알림을 쓸 때만)",
+  "SOLAPI_API_SECRET": "솔라피 시크릿",
+  "SOLAPI_FROM": "등록한 발신번호",
+  "NOTIFY_ADMIN_PHONES": "01012345678"
 }
 ```
 

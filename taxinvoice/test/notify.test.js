@@ -78,7 +78,7 @@ test('알림 메일 발송(DB 연동)', { skip: !url && 'TEST_DATABASE_URL 미�
   await t.test('관리자에게 1통, 같은 날 두 번째는 건너뜀', async () => {
     const n = mk();
     const r = await n.sendDailyDigest();
-    assert.deepStrictEqual(r.results, [{ target: 'admin', status: 'SENT', count: 3 }]);
+    assert.deepStrictEqual(r.results, [{ channel: 'email', target: 'admin', status: 'SENT', count: 3 }]);
     assert.strictEqual(sent.length, 1);
     assert.strictEqual(sent[0].to, 'boss@example.com, acct@example.com');
     assert.match(sent[0].subject, /3건 \(기한 지남 1건\)/);
@@ -136,5 +136,35 @@ test('알림 메일 발송(DB 연동)', { skip: !url && 'TEST_DATABASE_URL 미�
     await s.tick();
     assert.strictEqual(sent.length, 1);
     s.stop();
+  });
+
+  await t.test('문자 알림: 메일과 따로 하루 1회, 실패해도 메일은 나감', async () => {
+    sent.length = 0;
+    const texts = [];
+    let smsFail = false;
+    const sender = { async send({ to, text }) {
+      if (smsFail) throw new Error('솔라피 발송 요청 실패 (NotEnoughBalance: 잔액 부족)');
+      texts.push({ to, text }); return { accepted: to.length, failed: [] };
+    } };
+    const n = mk({ sms: { sender, adminPhones: ['01012345678'] } });
+    const r = await n.sendDailyDigest({ date: '2026-12-20' });
+    assert.deepStrictEqual(r.results.map((x) => `${x.channel}:${x.status}`), ['email:SENT', 'sms:SENT']);
+    assert.strictEqual(texts.length, 1);
+    assert.deepStrictEqual(texts[0].to, ['01012345678']);
+    assert.match(texts[0].text, /^\[세금계산서\] 2026-12-20 일정 /);
+    assert.deepStrictEqual((await n.sendDailyDigest({ date: '2026-12-20' })).results.map((x) => x.status), ['SKIPPED', 'SKIPPED']);
+
+    smsFail = true;
+    const r2 = await n.sendDailyDigest({ date: '2026-12-21' });
+    assert.deepStrictEqual(r2.results.map((x) => `${x.channel}:${x.status}`), ['email:SENT', 'sms:FAILED']);
+    const log = await pool.query(`SELECT error FROM notification_log WHERE kind = 'daily_sms' AND sent_date = '2026-12-21'`);
+    assert.match(log.rows[0].error, /잔액 부족/);
+
+    // 문자만 설정한 경우
+    texts.length = 0; smsFail = false;
+    const onlySms = createNotifier({ pool, calendar: cal, sms: { sender, adminPhones: ['01012345678'] }, now, logger: silent });
+    const r3 = await onlySms.sendDailyDigest({ date: '2026-12-22' });
+    assert.deepStrictEqual(r3.results.map((x) => `${x.channel}:${x.status}`), ['sms:SENT']);
+    assert.throws(() => createNotifier({ pool, calendar: cal, now }), /하나 이상/);
   });
 });

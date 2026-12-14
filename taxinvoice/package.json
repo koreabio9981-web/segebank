@@ -10,6 +10,7 @@
   "scripts": {
     "migrate": "node scripts/migrate.js",
     "start": "node src/server.js",
+    "sms:test": "node scripts/sms_test.js",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {

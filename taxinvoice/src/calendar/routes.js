@@ -69,7 +69,7 @@ function createCalendarRouter({ calendar, authorize, notifier = null }) {
   // 알림 메일 지금 보내기 (관리자). force=true 면 오늘 이미 보냈어도 다시 발송
   r.post('/calendar/digest', wrap(async (req, res) => {
     await guard(req, null);
-    if (!notifier) { const e = new Error('메일 발송 설정(SMTP_HOST 등)이 없습니다.'); e.status = 409; throw e; }
+    if (!notifier) { const e = new Error('알림 발송 설정(메일 SMTP_HOST 또는 문자 SOLAPI_*)이 없습니다.'); e.status = 409; throw e; }
     res.json(await notifier.sendDailyDigest({ date: req.body.date, force: req.body.force === true }));
   }));
 

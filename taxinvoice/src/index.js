@@ -14,4 +14,5 @@ module.exports = {
   ...require('./calendar/service'),
   ...require('./calendar/routes'),
   ...require('./notify/service'),
+  ...require('./notify/sms'),
 };

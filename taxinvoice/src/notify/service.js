@@ -4,6 +4,7 @@ const nodemailer = require('nodemailer');
 const { kstToday, toIso } = require('../calendar/dates');
 const { ValidationError } = require('../validate');
 const { buildDigest } = require('./digest');
+const { buildSmsText } = require('./sms');
 
 const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 
@@ -31,12 +32,20 @@ function createTransportFromEnv(env = process.env) {
  * transport: nodemailer transport (sendMail 함수가 있는 객체)
  * from: 보내는 주소, adminTo: 관리자 받는 주소 목록(쉼표 구분 문자열 또는 배열)
  * notifyCustomers: true 면 고객사 담당자(issuers.contact_email)에게 자기 회사 일정만 따로 발송
+ * sms: { sender: createSolapiSender() 결과, adminPhones: ['010…'] } — 관리자에게 문자도 발송 (선택)
+ * 메일과 문자 중 하나 이상은 있어야 함
  */
-function createNotifier({ pool, calendar, transport, from, adminTo, notifyCustomers = false, now = () => new Date(), logger = console }) {
-  if (!transport) throw new Error('메일 발송 설정(transport)이 없습니다.');
-  if (!from || !EMAIL_RE.test(String(from).replace(/^.*<([^>]+)>$/, '$1'))) throw new Error('보내는 주소(from)가 올바르지 않습니다.');
-  const admins = Array.isArray(adminTo) ? adminTo : parseRecipients(adminTo);
-  if (!admins.length) throw new Error('관리자 받는 주소(adminTo)가 없습니다.');
+function createNotifier({ pool, calendar, transport = null, from, adminTo, notifyCustomers = false, sms = null, now = () => new Date(), logger = console }) {
+  if (!transport && !sms) throw new Error('메일(transport)이나 문자(sms) 발송 설정이 하나 이상 필요합니다.');
+  let admins = [];
+  if (transport) {
+    if (!from || !EMAIL_RE.test(String(from).replace(/^.*<([^>]+)>$/, '$1'))) throw new Error('보내는 주소(from)가 올바르지 않습니다.');
+    admins = Array.isArray(adminTo) ? adminTo : parseRecipients(adminTo);
+    if (!admins.length) throw new Error('관리자 받는 주소(adminTo)가 없습니다.');
+  }
+  if (sms && (!sms.sender || !Array.isArray(sms.adminPhones) || !sms.adminPhones.length)) {
+    throw new Error('문자 발송에는 sender 와 adminPhones(관리자 휴대폰 번호)가 필요합니다.');
+  }
 
   // 오늘 이 대상에게 보낼 권리를 '선점'. 이미 보냈거나 다른 서버가 보내는 중이면 false
   async function claim(kind, target, date, force) {
@@ -59,22 +68,29 @@ function createNotifier({ pool, calendar, transport, from, adminTo, notifyCustom
       [id, status, fields.recipients || null, fields.count ?? null, fields.error || null]);
   }
 
-  async function sendOne({ kind, target, date, to, reminders, heading, force }) {
+  // channel: 'email' | 'sms'. 기록은 kind 로 나눠서(메일 daily_digest, 문자 daily_sms) 서로 영향 없음
+  async function sendOne({ kind, channel = 'email', target, date, to, reminders, heading, force }) {
     const id = await claim(kind, target, date, force);
-    if (!id) return { target, status: 'SKIPPED' };
+    if (!id) return { channel, target, status: 'SKIPPED' };
     if (!reminders.length) {
       await finish(id, 'EMPTY', { count: 0 });
-      return { target, status: 'EMPTY' };
+      return { channel, target, status: 'EMPTY' };
     }
-    const mail = buildDigest({ date, reminders, heading });
     try {
-      await transport.sendMail({ from, to: to.join(', '), subject: mail.subject, text: mail.text, html: mail.html });
-      await finish(id, 'SENT', { recipients: to.join(', '), count: reminders.length });
-      return { target, status: 'SENT', count: reminders.length };
+      if (channel === 'sms') {
+        const r = await sms.sender.send({ to, text: buildSmsText({ date, reminders }) });
+        const note = r.failed.length ? `일부 실패: ${r.failed.map((f) => `${f.to} ${f.statusCode}`).join(', ')}` : null;
+        await finish(id, 'SENT', { recipients: to.join(', '), count: reminders.length, error: note });
+      } else {
+        const mail = buildDigest({ date, reminders, heading });
+        await transport.sendMail({ from, to: to.join(', '), subject: mail.subject, text: mail.text, html: mail.html });
+        await finish(id, 'SENT', { recipients: to.join(', '), count: reminders.length });
+      }
+      return { channel, target, status: 'SENT', count: reminders.length };
     } catch (err) {
-      logger.error(`[notify] ${target} 발송 실패: ${err.message}`);
+      logger.error(`[notify] ${channel} ${target} 발송 실패: ${err.message}`);
       await finish(id, 'FAILED', { recipients: to.join(', '), count: reminders.length, error: err.message.slice(0, 1000) });
-      return { target, status: 'FAILED', error: err.message };
+      return { channel, target, status: 'FAILED', error: err.message };
     }
   }
 
@@ -82,11 +98,20 @@ function createNotifier({ pool, calendar, transport, from, adminTo, notifyCustom
     const d = date ? toIso(date) : kstToday(now());
     if (!d) throw new ValidationError('date는 YYYY-MM-DD 형식이어야 합니다.');
     const results = [];
-    results.push(await sendOne({
-      kind: 'daily_digest', target: 'admin', date: d, to: admins, force,
-      reminders: await calendar.dueReminders({ date: d }), heading: '세금계산서 업무',
-    }));
-    if (notifyCustomers) {
+    const adminReminders = await calendar.dueReminders({ date: d });
+    if (transport) {
+      results.push(await sendOne({
+        kind: 'daily_digest', target: 'admin', date: d, to: admins, force,
+        reminders: adminReminders, heading: '세금계산서 업무',
+      }));
+    }
+    if (sms) {
+      results.push(await sendOne({
+        kind: 'daily_sms', channel: 'sms', target: 'admin', date: d, to: sms.adminPhones, force,
+        reminders: adminReminders,
+      }));
+    }
+    if (transport && notifyCustomers) {
       const { rows } = await pool.query(
         `SELECT id, corp_name, contact_email FROM issuers
          WHERE issuer_type = 'CUSTOMER' AND is_active AND contact_email IS NOT NULL ORDER BY id`);
@@ -112,7 +137,7 @@ function createNotifier({ pool, calendar, transport, from, adminTo, notifyCustom
       try {
         const r = await sendDailyDigest();
         const sent = r.results.filter((x) => x.status !== 'SKIPPED');
-        if (sent.length) logger.log(`[notify] ${r.date} ${sent.map((x) => `${x.target}:${x.status}`).join(', ')}`);
+        if (sent.length) logger.log(`[notify] ${r.date} ${sent.map((x) => `${x.channel}/${x.target}:${x.status}`).join(', ')}`);
       } catch (e) {
         logger.error(`[notify] ${e.message}`);
       } finally {
