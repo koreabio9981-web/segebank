@@ -1,4 +1,4 @@
-# 회사 메일 서버: 수신(docker-mailserver) + 웹메일(Roundcube) + 메일러(listmonk) + HTTPS(Caddy)
+# 회사 메일 서버: 수신(docker-mailserver) + 그룹웨어(SOGo: 웹메일·캘린더·주소록) + 메일러(listmonk) + HTTPS(Caddy)
 # 보내는 메일은 모두 Amazon SES(587번 포트)로 나갑니다.
 # 실행: ./scripts/02_start.sh   (직접 실행하지 말고 스크립트 사용 권장)
 
@@ -34,6 +34,8 @@ services:
       - ENABLE_SPAMASSASSIN=0
       - ENABLE_CLAMAV=0                            # 백신: 메모리 1GB+ 사용, 필요 시 1 로 변경 후 서버 사양 상향
       - MOVE_SPAM_TO_JUNK=1
+      # 그룹웨어의 메일 필터·부재중 응답 (4190 포트는 외부에 열지 않고 내부에서만 사용)
+      - ENABLE_MANAGESIEVE=1
       # 무차별 비밀번호 대입 차단
       - ENABLE_FAIL2BAN=1
       # 보내는 메일은 전부 SES 로 중계
@@ -51,22 +53,41 @@ services:
     restart: always
     stop_grace_period: 1m
 
-  # ── 웹메일 (https://webmail.<도메인>) ──
-  roundcube:
-    image: roundcube/roundcubemail:${ROUNDCUBE_VERSION}
-    container_name: roundcube
+  # ── 그룹웨어 DB (일정·주소록·설정) ──
+  sogo-db:
+    image: postgres:17-alpine
+    container_name: sogo_db
     environment:
-      - ROUNDCUBEMAIL_DEFAULT_HOST=ssl://mail.${DOMAIN}
-      - ROUNDCUBEMAIL_DEFAULT_PORT=993
-      - ROUNDCUBEMAIL_SMTP_SERVER=ssl://mail.${DOMAIN}
-      - ROUNDCUBEMAIL_SMTP_PORT=465
-      - ROUNDCUBEMAIL_DB_TYPE=sqlite
-      - ROUNDCUBEMAIL_SKIN=elastic
-      - ROUNDCUBEMAIL_UPLOAD_MAX_FILESIZE=25M
+      - POSTGRES_USER=sogo
+      - POSTGRES_PASSWORD=${SOGO_DB_PASSWORD}
+      - POSTGRES_DB=sogo
     volumes:
-      - ./data/roundcube/db:/var/roundcube/db
+      - ./data/sogo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sogo"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: always
+
+  # ── 그룹웨어: 웹메일 + 캘린더 + 주소록 (https://webmail.<도메인>) ──
+  # 로그인은 메일 계정 그대로. 계정 목록은 scripts/sogo_sync_users.sh 가 맞춤
+  sogo:
+    image: salvoxia/sogo:${SOGO_VERSION}
+    container_name: sogo
+    environment:
+      - TZ=Asia/Seoul
+      - CRON_EXPIRE_SESSIONS=1                     # 60분 동안 사용하지 않으면 로그아웃
+      - CRON_CLEANUP=1                             # 지운 일정·연락처를 30일 뒤 완전 삭제
+      - CRON_EALARMS_NOTIFY=${SOGO_EMAIL_ALARMS:-0} # 일정 메일 알림 (설정 방법은 문서 참고)
+    volumes:
+      - ./data/sogo:/srv                           # sogo.conf 는 scripts/sogo_setup.sh 가 생성
+      - ./sogo/apache-SOGo.conf:/srv/etc/apache-SOGo.conf:ro
     depends_on:
-      - mailserver
+      sogo-db:
+        condition: service_healthy
+      mailserver:
+        condition: service_started
     restart: always
 
   # ── 메일러 DB ──

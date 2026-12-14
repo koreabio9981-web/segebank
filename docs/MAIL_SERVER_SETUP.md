@@ -8,7 +8,7 @@
 ```
 [고객·문의자] ──메일──▶ MX: mail.<도메인>  (EC2: docker-mailserver) ──▶ 메일함
                                                     │
-직원 (웹메일 / Outlook) ──답장──▶ mailserver ──중계(587)──▶ Amazon SES ──▶ 고객
+직원 (그룹웨어 / Outlook) ──답장──▶ mailserver ──중계(587)──▶ Amazon SES ──▶ 고객
                                                                   ▲
 listmonk 메일러 (news.<도메인>) ──대량 발송(587)─────────────────────┘
           ▲
@@ -18,7 +18,7 @@ SES 반송·스팸신고 ──▶ SNS ──▶ listmonk 웹훅 (해당 주소 
 | 주소 | 용도 |
 |---|---|
 | `mail.<도메인>` | 메일 수신(MX), 직원 메일 프로그램(IMAP 993, SMTP 465/587) |
-| `https://webmail.<도메인>` | 웹메일 (Roundcube) |
+| `https://webmail.<도메인>` | 그룹웨어 SOGo: 웹메일·캘린더·주소록 ([GROUPWARE_CALENDAR.md](GROUPWARE_CALENDAR.md)) |
 | `https://news.<도메인>/admin` | 고객 발송 메일러 (listmonk) |
 | `news.<도메인>` | 마케팅 발송 전용 도메인 (평판 분리) |
 
@@ -29,12 +29,15 @@ SES 반송·스팸신고 ──▶ SNS ──▶ listmonk 웹훅 (해당 주소 
 ```
 mailserver/
 ├── .env.example          # 설정값 견본 → .env 로 복사해서 사용
-├── docker-compose.yml    # 메일서버·웹메일·메일러·DB·HTTPS
+├── docker-compose.yml    # 메일서버·그룹웨어·메일러·DB·HTTPS
 ├── Caddyfile             # HTTPS 인증서 자동 발급 + 웹 연결
+├── sogo/                 # 그룹웨어 설정 견본(sogo.conf.template, apache-SOGo.conf)
 └── scripts/
     ├── 01_server_init.sh # EC2 초기 설정 (1회)
     ├── 02_start.sh       # 점검 → 인증서 → 실행 → 첫 계정
-    ├── add_account.sh    # 계정·별칭 추가/삭제/비밀번호 변경
+    ├── add_account.sh    # 계정·별칭 추가/삭제/비밀번호 변경 (그룹웨어 계정 자동 동기화)
+    ├── sogo_setup.sh     # 그룹웨어 설정 파일 생성
+    ├── sogo_sync_users.sh# 메일 계정 → 그룹웨어 로그인 목록 동기화
     ├── check_dns.sh      # DNS 설정 점검
     └── backup.sh         # 매일 백업 (선택: S3)
 ```
@@ -79,7 +82,7 @@ mailserver/
 | 종류 | 이름 | 값 | 용도 |
 |---|---|---|---|
 | A | `mail` | Elastic IP | 메일 서버 |
-| A | `webmail` | Elastic IP | 웹메일 |
+| A | `webmail` | Elastic IP | 그룹웨어(웹메일·캘린더) |
 | A | `news` | Elastic IP | 메일러 |
 | MX | (비움) | `10 mail.example.com` | 메일 수신 |
 | TXT | (비움) | `"v=spf1 include:amazonses.com -all"` | 발송 허용 서버 |
@@ -113,7 +116,7 @@ exit
 ssh -i mail-key.pem ubuntu@<Elastic_IP>
 cd /opt/mail
 cp .env.example .env && chmod 600 .env
-nano .env          # DOMAIN, ACME_EMAIL, SES_SMTP_USER/PASS, LISTMONK_* 입력
+nano .env          # DOMAIN, ACME_EMAIL, SES_SMTP_USER/PASS, LISTMONK_*, SOGO_DB_PASSWORD 입력
                    # 비밀번호에 특수문자($ ` " 등)가 있으면 '작은따옴표'로 감싸기
 
 ./scripts/02_start.sh        # 점검 → 인증서 → 실행 → info@ 계정 생성
@@ -150,11 +153,12 @@ nano .env          # DOMAIN, ACME_EMAIL, SES_SMTP_USER/PASS, LISTMONK_* 입력
 
 | 테스트 | 방법 | 기대 결과 |
 |---|---|---|
-| 수신 | Gmail·네이버에서 `info@` 로 발송 | 웹메일 받은편지함 도착 |
-| 답장 | 웹메일에서 Gmail 로 답장 → Gmail "원본 보기" | SPF·DKIM·DMARC 모두 PASS |
+| 수신 | Gmail·네이버에서 `info@` 로 발송 | 그룹웨어 받은편지함 도착 |
+| 답장 | 그룹웨어에서 Gmail 로 답장 → Gmail "원본 보기" | SPF·DKIM·DMARC 모두 PASS |
 | 점수 | mail-tester.com 주소로 발송 | 9/10 이상 |
 | 메일러 | 테스트 목록에 내 주소만 넣고 캠페인 발송 | 받은편지함 도착, 수신거부 링크 동작 |
 | 반송 처리 | 구독자 `bounce@simulator.amazonses.com` 로 발송 | listmonk Bounces 에 기록, 자동 차단 |
+| 캘린더 | [GROUPWARE_CALENDAR.md](GROUPWARE_CALENDAR.md) 의 테스트 표 | 웹·휴대폰 양쪽에 같은 일정 |
 
 ## 6단계: 운영 설정
 
@@ -199,7 +203,7 @@ sudo crontab -e
 | 메일이 안 들어옴 | `./scripts/check_dns.sh` → 보안 그룹 25 → `docker compose logs mailserver` |
 | 답장이 안 나감 | `docker exec mailserver postqueue -p` (대기열) → `.env` SES 값 → SES 샌드박스 여부 |
 | 스팸함으로 감 | SES 자격 증명 DKIM "성공" 확인 → SPF 에 `include:amazonses.com` → 발송량 천천히 늘리기 |
-| 웹메일 로그인 실패 | 아이디는 전체 주소(`info@도메인`) → `./scripts/add_account.sh passwd info@도메인` |
+| 그룹웨어 로그인 실패 | 아이디는 전체 주소(`info@도메인`) → `./scripts/sogo_sync_users.sh` → `docker compose logs sogo` |
 | 메모리 부족 | `free -h` → ClamAV 꺼짐 확인 → 서버 사양 상향 |
 
 ## 현장 체크리스트
@@ -208,6 +212,7 @@ sudo crontab -e
 - [ ] SES 프로덕션 액세스 승인
 - [ ] Elastic IP + 역방향 DNS `mail.도메인`
 - [ ] `./scripts/check_dns.sh` 모두 통과
+- [ ] 그룹웨어 로그인·메일·캘린더·휴대폰 동기화 확인
 - [ ] 수신·답장·메일러 테스트 통과, mail-tester 9점 이상
 - [ ] SES 반송 시뮬레이터 테스트 → listmonk 자동 차단 확인
 - [ ] `.env` 권한 600, 보안 그룹 22번 내 IP만

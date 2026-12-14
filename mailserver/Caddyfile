@@ -7,9 +7,11 @@ mail.{$DOMAIN} {
 	respond "mail server" 200
 }
 
-# 웹메일
+# 그룹웨어 (웹메일·캘린더·주소록) — 휴대폰 캘린더 자동 찾기 주소 포함
 webmail.{$DOMAIN} {
-	reverse_proxy roundcube:80
+	redir /.well-known/caldav /SOGo/dav/ 301
+	redir /.well-known/carddav /SOGo/dav/ 301
+	reverse_proxy sogo:8080
 }
 
 # 메일러 (관리 화면: /admin, 구독·수신거부 페이지 포함)

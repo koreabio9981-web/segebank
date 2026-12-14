@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily tax invoice DB backup (03:10 KST)
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 Asia/Seoul
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

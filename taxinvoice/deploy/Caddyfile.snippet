@@ -1,0 +1,13 @@
+# 메일 서버와 같은 EC2 에 둘 때: mailserver/Caddyfile 맨 아래에 붙이고 도메인을 바꾸세요.
+# (Caddy 가 Docker 안에 있으므로 호스트의 3100 포트는 host.docker.internal 로 접근.
+#  docker-compose 의 caddy 서비스에  extra_hosts: ["host.docker.internal:host-gateway"]  추가 필요)
+tax.example.com {
+	encode gzip
+	# 세금 일정 구독 주소(ICS)와 API 만 외부 공개
+	reverse_proxy host.docker.internal:3100
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}

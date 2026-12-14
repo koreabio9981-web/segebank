@@ -1,0 +1,38 @@
+# 세금계산서 서버 (systemd)
+# 설치: deploy/install.sh 가 /etc/systemd/system/ 에 복사
+[Unit]
+Description=Tax invoice service (segebank)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=taxinvoice
+Group=taxinvoice
+WorkingDirectory=/opt/taxinvoice
+Environment=NODE_ENV=production
+# 시작할 때마다 Secrets Manager 에서 최신 비밀값을 받아 파일로 저장 (+ 는 root 권한으로 실행)
+ExecStartPre=+/usr/bin/node /opt/taxinvoice/deploy/load-secrets.js ${TAXINVOICE_SECRET_ID} /etc/taxinvoice/env
+ExecStartPre=+/bin/chown root:taxinvoice /etc/taxinvoice/env
+ExecStartPre=+/bin/chmod 0640 /etc/taxinvoice/env
+EnvironmentFile=/etc/taxinvoice/secret-id
+EnvironmentFile=-/etc/taxinvoice/env
+# DB 구조 변경(마이그레이션)을 먼저 적용하고 서버 시작
+ExecStartPre=/usr/bin/node scripts/migrate.js
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+
+# 보안: 필요한 것 외에는 접근 차단
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/taxinvoice/backups
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
