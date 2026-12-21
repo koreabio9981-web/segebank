@@ -1,0 +1,12 @@
+/* C-03 업체 몰 브랜드 색 (업체가 정한 색 예시: 청록). 이 화면에서만 tokens 밖 색을 씀 */
+.brand {
+  --brand: #0f766e;
+  --brand-ink: #ffffff;
+  --brand-text: #0f766e;
+}
+@media (prefers-color-scheme: dark) {
+  .brand {
+    --brand: #0f766e;
+    --brand-text: #5eead4;
+  }
+}

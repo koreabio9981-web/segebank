@@ -1,0 +1,8 @@
+node_modules
+.next
+pnpm-lock.yaml
+*.md
+*.sql
+test-results
+playwright-report
+apps/web/public

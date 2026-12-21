@@ -1,0 +1,7 @@
+**
+!demo-server/package.json
+!demo-server/package-lock.json
+!demo-server/server.mjs
+!demo-server/merge.mjs
+!demo-site/**
+demo-site/sogaebank_demo_site.zip

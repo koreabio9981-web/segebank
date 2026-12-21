@@ -1,0 +1,392 @@
+/* 계보도 오피스 부품 모양. 색은 tokens.css 변수만. 자바스크립트 없이 동작
+   - 단계 숨김·트리 연결선·단계 드롭다운 모양은 공통 규칙 @/ui/tree/orgTreeBase.module.css
+   - 여기에는 칸 모양, 보기(수직 트리 / 가로 트리 / 목록) 버튼, 목록, 빈자리 숨기기만 */
+.wrap {
+  min-width: 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 위쪽 선택 줄 ── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.depthBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  overflow: hidden;
+  background: var(--card);
+  max-width: 100%;
+}
+.seg label {
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+  user-select: none;
+  white-space: nowrap;
+}
+.seg label:last-child {
+  border-right: 0;
+}
+.seg label:hover {
+  background: var(--bg);
+}
+.vv:checked ~ .controls .lvv,
+.vh:checked ~ .controls .lvh,
+.vl:checked ~ .controls .lvl {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+.vv:focus-visible ~ .controls .lvv,
+.vh:focus-visible ~ .controls .lvh,
+.vl:focus-visible ~ .controls .lvl {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* ── 단계별 인원 수 ── */
+.summary {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.summary li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pri-soft);
+  color: var(--ink);
+  font-size: 13px;
+  transition: opacity 0.15s;
+}
+.summary b {
+  color: var(--pri);
+}
+.summary .sumTotal {
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--sub);
+  margin-bottom: 10px;
+}
+
+/* 보기 전환: 트리(수직·가로) / 목록 */
+.vv:checked ~ .body .listView,
+.vh:checked ~ .body .listView,
+.vl:checked ~ .body .treeView {
+  display: none;
+}
+
+/* ── 스크롤 영역: 트리가 넓어져도 이 안에서만 넘침 ── */
+.body {
+  min-width: 0;
+}
+.scroll {
+  overflow: auto;
+  max-height: min(70vh, 720px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+.scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.tree {
+  width: max-content;
+  min-width: 100%;
+  padding: 16px;
+  --node-w: 132px;
+  --tree-line: 2px solid var(--line);
+}
+.tree.bin {
+  --node-w: 116px;
+}
+
+.node {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-items: start;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.node {
+  width: var(--node-w);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.35;
+  position: relative;
+}
+.node b {
+  font-size: 14px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.node small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.root {
+  border: 2px solid var(--pri);
+  background: var(--pri-soft);
+}
+.suspended {
+  border-color: var(--bad);
+}
+.vacant {
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--sub);
+}
+.vacant b {
+  color: var(--sub);
+  font-weight: 600;
+}
+.nextDot {
+  color: var(--pri) !important;
+  font-weight: 600;
+}
+.nextDot::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pri);
+  margin-right: 4px;
+}
+.depth {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 18px;
+  background: var(--card);
+  white-space: nowrap;
+}
+.side {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--pri-soft);
+  color: var(--pri);
+  line-height: 18px;
+}
+.meta {
+  display: inline-flex;
+  gap: 4px;
+}
+.rank {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 6px;
+  line-height: 18px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--sub);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.rSilver {
+  color: var(--ink);
+}
+.rGold {
+  color: var(--acc);
+  border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+}
+.rPlat {
+  color: var(--pri);
+  border-color: color-mix(in srgb, var(--pri) 45%, transparent);
+  background: var(--pri-soft);
+}
+.rDia {
+  color: var(--on-pri);
+  background: var(--pri);
+  border-color: var(--pri);
+}
+.stop {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 6px;
+  line-height: 18px;
+  border-radius: 999px;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+.pv {
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.qOk,
+.qNo {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.qNo {
+  background: var(--line);
+  border: 1px solid var(--sub);
+}
+
+/* ── 목록(들여쓰기) ── */
+.listView {
+  padding: 8px 10px;
+  background: var(--card);
+}
+.det > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+.det > summary::-webkit-details-marker {
+  display: none;
+}
+.det > summary::before {
+  content: '▸';
+  color: var(--sub);
+  width: 12px;
+  flex: none;
+  transition: transform 0.15s;
+}
+.det[open] > summary::before {
+  transform: rotate(90deg);
+}
+.det > summary:hover {
+  background: var(--bg);
+}
+.row {
+  padding: 6px 4px 6px 24px;
+}
+.rowVacant {
+  color: var(--sub);
+}
+.rowLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+.sub {
+  color: var(--sub);
+  font-size: 13px;
+}
+.rowPv {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.kids {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.listKids {
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+@media (max-width: 600px) {
+  .seg label {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .listKids {
+    margin-left: 6px;
+    padding-left: 6px;
+  }
+}
+
+/* 빈자리 칸 보기 / 숨기기 (바이너리) */
+.slotShow:checked ~ .controls .lss,
+.slotHide:checked ~ .controls .lsh {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+.slotShow:focus-visible ~ .controls .lss,
+.slotHide:focus-visible ~ .controls .lsh {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.wrap:has(.slotHide:checked) li:has(> [data-vacant]),
+.wrap:has(.slotHide:checked) .listView [data-vacant],
+.wrap:has(.slotHide:checked) .tree ul ul:not(:has(> li > .node:not([data-vacant]))),
+.wrap:has(.slotHide:checked) .listKids:not(:has(> :not([data-vacant]))) {
+  display: none;
+}
+/* 숨긴 빈자리 쪽으로 뻗던 연결선 정리 */
+.wrap:has(.slotHide:checked):has(.vv:checked) .tree li:has(+ li > [data-vacant])::after {
+  border-top: 0;
+  border-radius: 0;
+}
+.wrap:has(.slotHide:checked):has(.vv:checked) .tree li:has(> [data-vacant]) + li::before {
+  border-top: 0;
+  border-radius: 0;
+}
+.wrap:has(.slotHide:checked):has(.vh:checked) .tree li:has(+ li > [data-vacant])::after,
+.wrap:has(.slotHide:checked):has(.vh:checked) .tree li:has(> [data-vacant]) + li::after {
+  display: none;
+}

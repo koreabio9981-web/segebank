@@ -1,0 +1,57 @@
+# 자동 검사: PR과 main 푸시마다 실행. 통과해야 병합합니다.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: sogaebank }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      # 통합 테스트가 이 계정으로 테스트 DB(sgb_test)를 새로 만들고, 앱 전용 계정으로 접속해 검사합니다
+      TEST_OWNER_URL: postgres://postgres:ci@localhost:5432/sogaebank
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint # 코드 검사 (INF-1)
+      - run: pnpm format:check # 자동 정렬 규칙 확인 (INF-1)
+      - run: pnpm typecheck
+      - run: pnpm test # 금지 문구 검사 + 금액 규칙 + 로그인·권한·사이트 분리 통합 테스트
+      - run: pnpm --filter web build
+      - name: 마이그레이션을 두 번 실행해도 안전한지
+        run: DATABASE_URL=postgres://postgres:ci@localhost:5432/sogaebank node scripts/migrate.mjs && DATABASE_URL=postgres://postgres:ci@localhost:5432/sogaebank node scripts/migrate.mjs
+
+  docker:
+    # 이미지가 만들어지고, 컨테이너 전체(DB → 준비 → 웹)가 뜨는지 확인
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: curl -fsS localhost:3000/api/health
+      - run: |
+          curl -fsS -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
+            -d '{"loginId":"kim01","password":"Sogae2026ok"}'
+      # 화면 흐름 자동 테스트 (PC·휴대폰 크기) — 떠 있는 컨테이너에 브라우저로 접속
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+        env: { BASE_URL: 'http://localhost:3000' }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-results, path: test-results/ }
+      - if: failure()
+        run: docker compose logs

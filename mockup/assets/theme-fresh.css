@@ -1,0 +1,4 @@
+/* 테마 B · 산뜻한 커머스: 흰 바탕 + 회색 단계 + 코럴 포인트 (국내 쇼핑 앱 느낌) */
+:root{--bg:#f4f5f7;--card:#ffffff;--ink:#191f28;--sub:#6b7684;--line:#e5e8eb;--pri:#f2542d;--pri2:#fff0eb;--pri-soft:#fff0eb;--acc:#3182f6;--ok:#12b76a;--warn:#f79009;--bad:#e5484d;
+  --r:16px;--rb:12px;--hero-bg:#191f28;--hero-ink:#fff;--side-bg:#ffffff;--banner-bg:#191f28;--banner-ink:#fff}
+.kpi .v{font-weight:800!important}

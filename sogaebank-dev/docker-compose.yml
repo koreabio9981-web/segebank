@@ -1,0 +1,48 @@
+# 소개뱅크 로컬 전체 실행: DB → DB 준비(마이그레이션·앱 계정·개발용 데이터) → 웹
+#   처음:   docker compose up -d --build        → http://localhost:3000
+#   DB만:   docker compose up -d db             (pnpm dev 로 개발할 때)
+#   초기화: docker compose down -v
+# 비밀번호는 로컬 개발 전용입니다. 운영 값은 AWS Secrets Manager 에 둡니다.
+x-owner-url: &owner_url postgres://sogaebank:dev-only-password@db:5432/sogaebank
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sogaebank
+      POSTGRES_USER: sogaebank
+      POSTGRES_PASSWORD: dev-only-password
+    ports: ['5432:5432']
+    volumes: [sgb-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sogaebank -d sogaebank']
+      interval: 3s
+      retries: 20
+
+  db-setup:
+    image: sogaebank-tools
+    build: { context: ., target: tools }
+    environment:
+      DATABASE_URL: *owner_url
+      APP_DB_PASSWORD: dev-app-password-local
+      SEED_DEV: '1'
+    depends_on:
+      db: { condition: service_healthy }
+    restart: 'no'
+
+  web:
+    image: sogaebank-web
+    build: { context: ., target: web }
+    environment:
+      # 앱 전용 계정으로 접속 (표 주인 계정이면 사이트 분리가 꺼짐)
+      DATABASE_URL: postgres://sgb_app:dev-app-password-local@db:5432/sogaebank
+      DATA_KEY: ${DATA_KEY:-ZGV2LW9ubHktZGF0YS1rZXktMzItYnl0ZXMtbG9uZyE=}
+      APP_ENV: local # 운영 아님 → 가짜 연동 허용 (운영 서버는 APP_ENV=production)
+      INTEGRATIONS_MODE: fake
+      TRUST_PROXY: '0'
+    ports: ['3000:3000']
+    depends_on:
+      db-setup: { condition: service_completed_successfully }
+
+volumes:
+  sgb-db:

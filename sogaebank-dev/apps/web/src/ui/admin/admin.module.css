@@ -1,0 +1,554 @@
+/* 관리자 영역 전용 부품. 색은 tokens.css 변수만 사용 */
+
+/* 안내 상자 */
+.notice {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--rb);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.notice b {
+  font-size: 14px;
+}
+.notice p {
+  margin: 0;
+}
+.notice.ok {
+  background: color-mix(in srgb, var(--ok) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+}
+.notice.ok b {
+  color: var(--ok);
+}
+.notice.warn {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+}
+.notice.warn b {
+  color: var(--warn);
+}
+.notice.bad {
+  background: color-mix(in srgb, var(--bad) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+}
+.notice.bad b {
+  color: var(--bad);
+}
+
+/* 단계 표시 */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  counter-reset: st;
+}
+.steps li {
+  counter-increment: st;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 600;
+}
+.steps li::before {
+  content: counter(st);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 12px;
+}
+.steps .done {
+  color: var(--ok);
+}
+.steps .done::before {
+  content: '✓';
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+.steps .cur {
+  color: var(--pri);
+  border-color: var(--pri);
+  background: var(--pri-soft);
+}
+.steps .cur::before {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+
+/* 위험한 작업 확인 상자: 확인 체크 전에는 버튼이 눌리지 않음 (스크립트 없이 CSS 만) */
+.confirm {
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
+  background: color-mix(in srgb, var(--bad) 6%, var(--card));
+  border-radius: var(--rb);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+.confirm > b {
+  color: var(--bad);
+  font-size: 14px;
+}
+.confirm p {
+  margin: 0;
+  font-size: 14px;
+}
+.confirmRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  font-size: 14px;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--pri);
+  flex: none;
+}
+.totp {
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  width: 9.5em;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  color: var(--ink);
+  letter-spacing: 0.2em;
+}
+.confirm:has(.ack:not(:checked)) .go {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* 버튼 보조 */
+.danger:is(button, a) {
+  background: var(--bad);
+  color: var(--on-pri);
+}
+.sm:is(button, a) {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 스위치 (네이티브 체크박스) */
+.switchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.switchRow:last-child {
+  border-bottom: 0;
+}
+.switchRow b {
+  font-size: 15px;
+}
+.switchRow small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.switchRow code {
+  font-size: 12px;
+  color: var(--sub);
+  margin-left: 6px;
+}
+.lockNote {
+  color: var(--warn) !important;
+}
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  cursor: pointer;
+  margin: 0;
+  transition: background 0.15s;
+}
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+  transition: transform 0.15s;
+}
+.switch input:checked {
+  background: var(--pri);
+}
+.switch input:checked::after {
+  transform: translateX(20px);
+}
+.switch input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.switch input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 체크리스트 */
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.checklist li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.checklist li::before {
+  content: '✓';
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 700;
+}
+.checklist li.no::before {
+  content: '!';
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.checklist li.no {
+  color: var(--bad);
+}
+
+/* 세로 막대 (최근 7일) */
+.vbars {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 200px;
+  padding-top: 8px;
+}
+.vbar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  text-align: center;
+  font-size: 12px;
+  min-width: 0;
+}
+.vbar small {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vbar .col {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 4px 0;
+}
+.vbar i {
+  display: block;
+  width: min(36px, 80%);
+  border-radius: 6px 6px 2px 2px;
+  background: var(--pri);
+}
+.vbar.last i {
+  background: var(--acc);
+}
+.vbar span {
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+/* 할 일 목록 */
+.todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.todo li + li {
+  border-top: 1px solid var(--line);
+}
+.todo a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 2px;
+  color: inherit;
+  text-decoration: none;
+  min-height: var(--tap);
+}
+.todo a:hover b {
+  color: var(--pri);
+}
+.todo small {
+  color: var(--sub);
+  font-size: 13px;
+  grid-column: 1;
+}
+.todo .cnt {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 링크 숫자 카드 */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kpi {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.kpi:hover {
+  border-color: var(--pri);
+}
+.kpi span {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+.kpi b {
+  display: block;
+  font-size: clamp(20px, 2vw, 24px);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi small {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.kpi.bad b {
+  color: var(--bad);
+}
+.kpi.pri b {
+  color: var(--pri);
+}
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 기타 */
+.textarea {
+  font: inherit;
+  font-size: 16px;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+  resize: vertical;
+}
+.inlineInput {
+  font: inherit;
+  font-size: 15px;
+  min-height: 38px;
+  width: 9em;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  color: var(--ink);
+}
+.strong {
+  font-weight: 700;
+}
+.neg {
+  color: var(--bad);
+}
+.dim {
+  opacity: 0.6;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  background: var(--bg);
+}
+.chips button {
+  border: 0;
+  background: transparent;
+  color: var(--sub);
+  cursor: pointer;
+  font-size: 14px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+}
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.splitBox {
+  border: 1px solid var(--line);
+  border-radius: var(--rb);
+  padding: 12px 14px;
+  background: var(--bg);
+  min-width: 0;
+}
+.splitBox span {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+.splitBox b {
+  display: block;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.splitBox small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.meter {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: hidden;
+  min-width: 80px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--pri);
+}
+.meter.warn i {
+  background: var(--warn);
+}
+.order {
+  display: inline-flex;
+  gap: 4px;
+}
+.order button {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.order button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.diffOld {
+  color: var(--sub);
+  text-decoration: line-through;
+}
+.diffNew {
+  color: var(--pri);
+  font-weight: 700;
+}
+.docLink {
+  color: var(--pri);
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+.link {
+  color: var(--pri);
+  font-weight: 700;
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.foot td {
+  font-weight: 700;
+  background: var(--bg);
+}

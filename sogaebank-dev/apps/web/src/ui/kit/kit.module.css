@@ -1,0 +1,343 @@
+/* 시안·화면 공통 부품 (표 · 숫자 카드 · 배지 · 입력 · 탭 · 막대그래프). 색은 tokens.css 변수만 사용 */
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-radius: var(--rb);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 13px;
+  font-weight: 600;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+  margin: 4px 0 16px;
+}
+.head h1 {
+  font-family: var(--font-h);
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.head p {
+  margin: 4px 0 0;
+  color: var(--sub);
+  font-size: 14px;
+}
+.headText {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  min-width: 0;
+}
+.stat span {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+.stat b {
+  display: block;
+  font-size: clamp(20px, 2vw, 24px);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.stat.tPri b {
+  color: var(--pri);
+}
+.stat.tAcc b {
+  color: var(--acc);
+}
+.stat.tBad b {
+  color: var(--bad);
+}
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--sub);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.center {
+  text-align: center !important;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--bg);
+  color: var(--sub);
+  border: 1px solid var(--line);
+}
+.ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+  border-color: transparent;
+}
+.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: transparent;
+}
+.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+  border-color: transparent;
+}
+.priB {
+  background: var(--pri-soft);
+  color: var(--pri);
+  border-color: transparent;
+}
+.accB {
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+  color: var(--acc);
+  border-color: transparent;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.field > label,
+.fieldLabel {
+  font-weight: 600;
+  font-size: 14px;
+}
+.field small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.input {
+  font: inherit;
+  font-size: 16px;
+  height: 44px;
+  line-height: 1.4;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--rb) - 2px);
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+textarea.input {
+  height: auto;
+  min-height: 88px;
+}
+
+.toolbar .input {
+  width: auto;
+  min-width: 120px;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.tabs a,
+.tabs span {
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sub);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.tabs .on {
+  color: var(--ink);
+  border-bottom-color: var(--pri);
+}
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.pager span {
+  min-width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.pager .on {
+  background: var(--pri);
+  color: var(--on-pri);
+  font-weight: 700;
+}
+.bars {
+  display: grid;
+  gap: 8px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) minmax(0, 1fr) max-content;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.bar i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--pri);
+}
+.bar .track {
+  background: var(--bg);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bar b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.empty {
+  text-align: center;
+  padding: 32px 12px;
+  color: var(--sub);
+}
+.empty b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 14px;
+}
+.kv dt {
+  color: var(--sub);
+}
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 16px;
+  align-items: start;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.muted {
+  color: var(--sub);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .stack thead {
+    display: none;
+  }
+  .stack tr {
+    display: grid;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    padding: 4px 2px;
+    text-align: right;
+  }
+  .stack td::before {
+    content: attr(data-l);
+    color: var(--sub);
+    font-size: 13px;
+    text-align: left;
+  }
+  .stack td.num {
+    text-align: right;
+  }
+}

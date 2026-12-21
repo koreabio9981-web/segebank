@@ -1,0 +1,64 @@
+/* 소개뱅크 시안 — 테마 기본층 (trend.css 다음에 불러옴, 2026-12-05)
+   "AI가 만든 듯한" 요소를 걷어 냄: 보라-파랑 그라데이션, 유리(블러) 카드, 빛나는 그림자, 그라데이션 글자, 떠오르는 움직임.
+   색은 각 테마 파일(theme-*.css)의 변수로 정함. */
+:root{--r:12px;--rb:10px;--hero-bg:var(--ink);--hero-ink:#fff;--pri-soft:var(--pri2);--side-bg:var(--card);--banner-bg:var(--pri);--banner-ink:#fff;--shadow-1:0 1px 2px rgba(20,20,20,.04);--font:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-h:var(--font)}
+body{background:var(--bg)!important;font-family:var(--font);color:var(--ink);letter-spacing:-.01em}
+h1,h2,h3,.top h1,.card h3{font-family:var(--font-h)}
+
+/* 카드: 단색 + 얇은 선, 블러·큰 그림자 없음 */
+.card,.box,.row,.owner,.opt,.mini div,.share a,.rules,.pc,.reset,.up,.role,.flow,.ph{
+  background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:1px solid var(--line)!important;box-shadow:var(--shadow-1)!important;border-radius:var(--r)!important}
+.grid .card:hover,.pc:hover,.role:hover{transform:none!important;box-shadow:var(--shadow-1)!important;border-color:var(--sub)!important}
+.kpi .l{color:var(--sub);font-weight:500}
+.kpi .v{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink)!important;font-weight:700;letter-spacing:-.02em}
+.grid>.card.kpi:first-child{background:var(--hero-bg)!important;border-color:var(--hero-bg)!important;color:var(--hero-ink)}
+.grid>.card.kpi:first-child .l{color:var(--hero-ink);opacity:.75}
+.grid>.card.kpi:first-child .v{color:var(--hero-ink)!important}
+
+/* 버튼: 단색, 그림자·움직임 없음 */
+button,.btn{background:var(--pri)!important;color:#fff;box-shadow:none!important;border-radius:var(--rb)!important;font-weight:600}
+button:hover,.btn:hover{transform:none!important;filter:brightness(.94)}
+button.ghost,.btn.ghost{background:var(--pri-soft)!important;color:var(--pri)!important}
+button.bad{background:#fbe9e7!important;color:var(--bad)!important}
+input,select,textarea{border-radius:calc(var(--rb) - 2px)!important;background:var(--card)!important;border-color:var(--line)!important}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri-soft);border-color:var(--pri)!important}
+
+/* 사이드 메뉴 */
+.side{background:var(--side-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-right:1px solid var(--line)!important}
+.side .logo span,.brand span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--pri)!important}
+.side a{color:var(--ink)!important;border-radius:calc(var(--rb) - 2px)}
+.side a .mi{color:var(--sub)!important}
+.side a:hover{background:var(--bg)!important}
+.side a.on{background:var(--pri-soft)!important;color:var(--pri)!important;box-shadow:none!important;font-weight:700}
+.side a.on .mi{color:var(--pri)!important}
+.side .role{background:var(--bg)!important;box-shadow:none!important;border:1px solid var(--line)!important}
+.top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.menu-btn{background:var(--pri-soft)!important}
+
+/* 몰 */
+.hd,.nav,.ft{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav{border-bottom:1px solid var(--line)}
+.nav a.on{background:var(--ink)!important;color:var(--card)!important;box-shadow:none!important}
+.util a{background:transparent!important;border:1px solid var(--line)}
+.banner{background:var(--banner-bg)!important;color:var(--banner-ink)!important;box-shadow:none!important;border-radius:var(--r)!important}
+.banner::after{display:none!important}
+.pc .thumb,.thumb{border-radius:calc(var(--r) - 4px)!important}
+.story li a.on{background:var(--pri)!important}
+
+/* 표·배지 */
+.tbl{border-radius:calc(var(--r) - 4px)}
+tbody tr:hover td{background:var(--bg)!important}
+.b.n{background:var(--pri-soft)!important;color:var(--pri)!important}
+
+/* 휴대폰 틀 */
+.phone{box-shadow:0 0 0 2px #2b2b2b,0 24px 48px -24px rgba(0,0,0,.35)!important}
+.avatar{background:var(--pri-soft)!important;color:var(--pri)!important}
+.emo{color:var(--pri)}
+.notice-box{border-radius:calc(var(--r) - 4px)}
+
+/* 오피스 바로가기 타일: 사탕색 대신 같은 카드 + 포인트 색 아이콘 */
+.tile{background:var(--card)!important;border:1px solid var(--line);color:var(--ink)!important;box-shadow:var(--shadow-1);text-align:left!important}
+.tile .emo,.tile .sgi{color:var(--pri)!important;margin:0 0 8px!important}
+.tile .v{font-weight:700;color:var(--ink)}
+.tile:hover{border-color:var(--sub)}

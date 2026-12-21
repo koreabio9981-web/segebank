@@ -1,0 +1,44 @@
+/* SEL-21 대표 색 견본 5개 (손님 화면 브랜드 색이라 tokens 밖 값). --brand-text 는 연한 배경 위 글자색 */
+.s0 {
+  --brand: #1a8f5a;
+  --brand-ink: #ffffff;
+  --brand-text: #157a4c;
+}
+.s1 {
+  --brand: #2457d6;
+  --brand-ink: #ffffff;
+  --brand-text: #1d47b3;
+}
+.s2 {
+  --brand: #d9622b;
+  --brand-ink: #ffffff;
+  --brand-text: #b04a1b;
+}
+.s3 {
+  --brand: #1d2433;
+  --brand-ink: #ffffff;
+  --brand-text: #1d2433;
+}
+.s4 {
+  --brand: #8e44ad;
+  --brand-ink: #ffffff;
+  --brand-text: #7a3496;
+}
+@media (prefers-color-scheme: dark) {
+  .s0 {
+    --brand-text: #6fd3a4;
+  }
+  .s1 {
+    --brand-text: #9db8ff;
+  }
+  .s2 {
+    --brand-text: #f3a37c;
+  }
+  .s3 {
+    --brand: #3a4660;
+    --brand-text: #c4cde0;
+  }
+  .s4 {
+    --brand-text: #d3a6e8;
+  }
+}

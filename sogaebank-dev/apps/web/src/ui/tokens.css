@@ -1,0 +1,135 @@
+/* 소개뱅크 디자인 토큰 (UI-1)
+   출처: 승인 시안 mockup/assets/theme-base.css · theme-warm.css · theme-premium.css
+   - warm(따뜻한 미니멀): 몰 · 가입 · 개인몰 — 아이보리 + 깊은 초록 + 테라코타
+   - premium(차분한 프리미엄): 오피스 · 판매자센터 · 관리자 — 크림 + 남색 + 금색, 제목은 명조
+   각 영역 레이아웃이 감싸는 요소에 data-theme 를 붙임. 다크 모드는 prefers-color-scheme 로 자동. */
+
+:root,
+[data-theme='warm'] {
+  --font: 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-h: var(--font);
+
+  --bg: #f7f4ee;
+  --card: #ffffff;
+  --ink: #26231f;
+  --sub: #7b746a;
+  --line: #e7e1d6;
+  --pri: #2f5d50;
+  --on-pri: #ffffff;
+  --pri-soft: #e5eeea;
+  --acc: #c8643b;
+  --on-acc: #ffffff;
+  --ok: #2f7d4f;
+  --warn: #b7791f;
+  --warn-soft: #fbf1df;
+  --bad: #c0392b;
+
+  --r: 12px;
+  --rb: 10px;
+  --shadow-1: 0 1px 2px rgba(20, 20, 20, 0.04);
+  --hero-bg: #2f5d50;
+  --hero-ink: #ffffff;
+
+  /* 사이드 메뉴(warm 은 밝은 사이드) */
+  --side-bg: #fbf9f5;
+  --side-ink: var(--ink);
+  --side-sub: var(--sub);
+  --side-hover: var(--bg);
+  --side-on-bg: var(--pri-soft);
+  --side-on-ink: var(--pri);
+  --side-line: var(--line);
+  --side-logo-acc: var(--pri);
+
+  --focus: #2f5d50;
+  --tab-bg: rgba(255, 255, 255, 0.94);
+  --tap: 44px;
+  color-scheme: light;
+}
+
+[data-theme='premium'],
+:root:has(body [data-theme='premium']) {
+  --font-h: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+
+  --bg: #f3efe7;
+  --card: #fffdf9;
+  --ink: #1c2534;
+  --sub: #6f6a61;
+  --line: #e2dacb;
+  --pri: #1f3050;
+  --on-pri: #f3efe7;
+  --pri-soft: #e9e6dc;
+  --acc: #a8844a;
+  --on-acc: #ffffff;
+  --ok: #3d7a57;
+  --warn: #a8742a;
+  --warn-soft: #f6eedd;
+  --bad: #a83a32;
+
+  --r: 8px;
+  --rb: 6px;
+  --hero-bg: #1f3050;
+  --hero-ink: #f3efe7;
+
+  --side-bg: #1f3050;
+  --side-ink: #d9dde6;
+  --side-sub: #9aa4b8;
+  --side-hover: rgba(255, 255, 255, 0.06);
+  --side-on-bg: rgba(168, 132, 74, 0.22);
+  --side-on-ink: #f3e6cc;
+  --side-line: rgba(255, 255, 255, 0.12);
+  --side-logo-acc: #d8b77a;
+
+  --focus: #a8844a;
+  --tab-bg: rgba(255, 253, 249, 0.94);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  [data-theme='warm'] {
+    --bg: #171513;
+    --card: #211e1b;
+    --ink: #ece6dc;
+    --sub: #a69e92;
+    --line: #36312b;
+    --pri: #86b8a8;
+    --on-pri: #10201b;
+    --pri-soft: #23342e;
+    --acc: #e08a62;
+    --on-acc: #1d0f08;
+    --ok: #6cc08e;
+    --warn: #e0b060;
+    --warn-soft: #3a2f1c;
+    --bad: #ef7f72;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --hero-bg: #23342e;
+    --hero-ink: #ece6dc;
+    --side-bg: #1c1a17;
+    --focus: #86b8a8;
+    --tab-bg: rgba(33, 30, 27, 0.94);
+    color-scheme: dark;
+  }
+
+  [data-theme='premium'],
+  :root:has(body [data-theme='premium']) {
+    --bg: #12161f;
+    --card: #1a2030;
+    --ink: #e8e4da;
+    --sub: #9c988f;
+    --line: #2c3446;
+    --pri: #c9a467;
+    --on-pri: #161b26;
+    --pri-soft: #2a2f3b;
+    --acc: #c9a467;
+    --on-acc: #161b26;
+    --ok: #7cc39a;
+    --warn: #d9a75a;
+    --warn-soft: #362c1b;
+    --bad: #e58a80;
+    --hero-bg: #1f3050;
+    --hero-ink: #f3efe7;
+    --side-bg: #0d1220;
+    --side-line: rgba(255, 255, 255, 0.08);
+    --focus: #c9a467;
+    --tab-bg: rgba(26, 32, 48, 0.94);
+  }
+}

@@ -1,0 +1,12 @@
+/* SF-03 손님 화면 브랜드 색 (판매자가 SEL-21 에서 고른 대표 색 예시: 파랑). 이 화면에서만 tokens 밖 색을 씀 */
+.brand {
+  --brand: #2457d6;
+  --brand-ink: #ffffff;
+  --brand-text: #1d47b3;
+}
+@media (prefers-color-scheme: dark) {
+  .brand {
+    --brand: #2f5fd8;
+    --brand-text: #9db8ff;
+  }
+}
