@@ -51,7 +51,7 @@ export default function SettingsPage() {
             <Select options={['바로 판매', '관리자 검수 후 판매']} />
           </Field>
           <Field label="상품 판매가 상한 (원, 부가세 포함)" help="판매자센터 등록 검사에 바로 적용">
-            <Input inputMode="numeric" defaultValue="2,000,000" />
+            <Input inputMode="numeric" defaultValue="20,000,000" />
           </Field>
         </FormGrid>
       </Card>

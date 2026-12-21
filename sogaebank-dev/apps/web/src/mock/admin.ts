@@ -998,6 +998,7 @@ export const holidays: { date: string; name: string }[] = [
   { date: '2027-02-06', name: '설날 연휴' },
 ];
 export const settingsLog: { at: string; item: string; change: string; by: string }[] = [
+  { at: '2026-12-21 10:00', item: '상품 판매가 상한', change: '2,000,000원 → 20,000,000원', by: '운영자 A' },
   { at: '2026-12-04 11:20', item: '상품 판매가 상한', change: '없음 → 2,000,000원', by: '운영자 A' },
   { at: '2026-11-28 09:05', item: '기능: points', change: '꺼짐 → 켜짐', by: '대표 (2단계 인증)' },
 ];

@@ -152,7 +152,7 @@ export const seller: SellerProfile = {
   settleCycle: 'SEMIMONTHLY',
   bank: { name: '예시은행', masked: '***-****-7890', holder: '예시상회' },
   manager: { name: '이담당', role: '온라인 운영', phone: '010-****-0000', email: 'manager@example.com' },
-  priceCap: 2_000_000,
+  priceCap: 20_000_000,
   freeShipOver: 50_000,
   shipFee: 3_000,
 };
@@ -604,10 +604,10 @@ export const bulkRows: BulkRow[] = [
     line: 8,
     name: '안마 의자 프리미엄',
     category: '건강',
-    price: '2,490,000',
+    price: '24,900,000',
     listPrice: '',
     stock: '3',
-    errors: ['판매가 상한 초과 (관리자 지정 2,000,000원)'],
+    errors: ['판매가 상한 초과 (관리자 지정 20,000,000원)'],
   },
   { line: 9, name: '국산 들기름 350ml', category: '식품', price: '16,500', listPrice: '', stock: '0', errors: [] },
 ];

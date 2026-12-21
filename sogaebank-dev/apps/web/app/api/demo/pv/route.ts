@@ -7,7 +7,7 @@ import { ApiError } from '@/lib/errors';
 import { siteFeatures } from '@/modules/catalog';
 
 const Input = z.object({
-  price: z.coerce.number().int().min(0).max(2_000_000), // 규칙 10: 판매가 상한 200만 원
+  price: z.coerce.number().int().min(0).max(20_000_000), // 규칙 10: 판매가 상한 2,000만 원
   mode: z.enum(['DIRECT', 'CONSIGN', 'MARKET']).default('DIRECT'),
 });
 

@@ -6,7 +6,8 @@ test('몰: 홈 → 카테고리 → 상품 상세 (PV 표시)', async ({ page })
   await expect(page.getByText('추천 상품')).toBeVisible();
   await expectNoOverflow(page);
 
-  await page.goto('/category/건강');
+  // 건강 카테고리는 코웨이 상품(seed-coway)이 앞에 오므로 낮은 가격순으로 봄
+  await page.goto('/category/건강?sort=price_asc');
   await expectNoOverflow(page);
   await page
     .getByRole('link', { name: /발 마사지기 프리미엄/ })

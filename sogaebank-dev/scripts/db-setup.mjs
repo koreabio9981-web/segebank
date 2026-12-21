@@ -35,7 +35,7 @@ try {
     if (process.env.NODE_ENV === 'production') throw new Error('운영에서는 SEED_DEV 를 쓸 수 없습니다');
     await c.query(await readFile(join(here, 'seed-dev.sql'), 'utf8'));
     // 영역별 개발용 데이터 (있는 것만): 약관, 상품·카테고리
-    for (const f of ['seed-terms.sql', 'seed-catalog.sql']) {
+    for (const f of ['seed-terms.sql', 'seed-catalog.sql', 'seed-coway.sql']) {
       const sql = await readFile(join(here, f), 'utf8').catch(() => null);
       if (sql) {
         await c.query(sql);
