@@ -142,6 +142,7 @@ for i, w in enumerate(WIRES):
 w3 = wb.create_sheet("조립·점검")
 setup(w3, "조립·점검 순서", "순서대로 — 전원부를 먼저 확인한 뒤 모듈을 꽂습니다",
       [("순서", 6), ("작업", 90), ("합격 기준", 16), ("확인", 8)], landscape=False)
+w3.page_setup.fitToHeight = 1        # 한 쪽에 (빈 쪽 방지)
 for i, s in enumerate(STEPS):
     put(w3, 4 + i, list(s) + ["☐"]); w3.row_dimensions[4 + i].height = 30
 

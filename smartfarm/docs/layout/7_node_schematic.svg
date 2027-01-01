@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#263238"/></marker><marker id="sup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e88e5"/></marker><marker id="ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00897b"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker><marker id="pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker><marker id="rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3949ab"/></marker><marker id="rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d4c41"/></marker><marker id="air" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker></defs>
+<rect x="0.0" y="0.0" width="1800.0" height="1180.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<text x="32.0" y="44.0" font-size="24" font-weight="700" fill="#263238" text-anchor="start">⑦ 사람 감지 노드 회로도 — ATmega2560 + RD-03D + RS485</text>
+<text x="32.0" y="70.0" font-size="14" font-weight="400" fill="#607d8b" text-anchor="start">부품 기호 = 파트 리스트(RD-03D_node_partlist.xlsx) · 핀 번호 = 펌웨어(rd03d_node.ino) · 같은 이름의 전원 표시(+5V·+3V3·GND)는 서로 연결됨</text>
+<rect x="30.0" y="100.0" width="820.0" height="330.0" rx="8" fill="none" stroke="#c62828" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="44.0" y="122.0" font-size="14" font-weight="700" fill="#c62828" text-anchor="start">① 전원 입력·보호·5 V / 3.3 V</text>
+<rect x="70.0" y="170.0" width="90.0" height="210.0" rx="4" fill="#fafafa" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="115.0" y="146.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">J1</text>
+<text x="115.0" y="162.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">플러그 단자 5P</text>
+<line x1="160.0" y1="200.0" x2="188.0" y2="200.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="154.0" y="204.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">1 +24V</text>
+<line x1="160.0" y1="238.0" x2="188.0" y2="238.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="154.0" y="242.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">2 0V</text>
+<line x1="160.0" y1="276.0" x2="188.0" y2="276.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="154.0" y="280.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">3 A</text>
+<line x1="160.0" y1="314.0" x2="188.0" y2="314.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="154.0" y="318.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">4 B</text>
+<line x1="160.0" y1="352.0" x2="188.0" y2="352.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="154.0" y="356.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">5 SH</text>
+<rect x="215.0" y="188.0" width="60.0" height="24.0" rx="3" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="245.0" y="180.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">F1</text>
+<text x="245.0" y="227.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">PTC 0.5A</text>
+<path d="M188.0,200.0 L215.0,200.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M275.0,200.0 L320.0,200.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M320,189 L340,200 L320,211 Z" stroke="#37474f" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/>
+<line x1="340.0" y1="189.0" x2="340.0" y2="211.0" stroke="#37474f" stroke-width="2"/>
+<text x="330.0" y="182.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">D1</text>
+<text x="330.0" y="228.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">SS34</text>
+<path d="M340.0,200.0 L420.0,200.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="420.0" cy="200.0" r="3.8" fill="#c62828" stroke="none" stroke-width="1"/>
+<path d="M420.0,200.0 L420.0,250.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M409,280 L420,260 L431,280 Z" stroke="#c62828" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/>
+<line x1="409.0" y1="260.0" x2="431.0" y2="260.0" stroke="#c62828" stroke-width="2"/>
+<text x="436.0" y="270.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">TVS1</text>
+<text x="436.0" y="285.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start">SMBJ33A</text>
+<path d="M420.0,280.0 L420.0,300.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="420.0" y1="300.0" x2="420.0" y2="312.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="406.0" y1="312.0" x2="434.0" y2="312.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="411.0" y1="316.0" x2="429.0" y2="316.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="416.0" y1="320.0" x2="424.0" y2="320.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M420.0,200.0 L480.0,200.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="480.0" cy="200.0" r="3.8" fill="#c62828" stroke="none" stroke-width="1"/>
+<line x1="480.0" y1="230.0" x2="480.0" y2="246.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="467.0" y1="246.0" x2="493.0" y2="246.0" stroke="#37474f" stroke-width="2.4"/>
+<path d="M467,258 Q480,250 493,258" stroke="#37474f" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<line x1="480.0" y1="255.0" x2="480.0" y2="270.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="462.0" y="244.0" font-size="11" font-weight="400" fill="#263238" text-anchor="middle">+</text>
+<text x="498.0" y="248.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">C1</text>
+<text x="498.0" y="263.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start">470µF 35V</text>
+<path d="M480.0,200.0 L480.0,230.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="480.0" y1="270.0" x2="480.0" y2="282.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="466.0" y1="282.0" x2="494.0" y2="282.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="471.0" y1="286.0" x2="489.0" y2="286.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="476.0" y1="290.0" x2="484.0" y2="290.0" stroke="#37474f" stroke-width="1.6"/>
+<rect x="590.0" y="180.0" width="120.0" height="110.0" rx="4" fill="#fafafa" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="650.0" y="156.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">U1</text>
+<text x="650.0" y="172.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">DC-DC 24→5 V 2 A</text>
+<line x1="562.0" y1="210.0" x2="590.0" y2="210.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="596.0" y="214.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">IN+</text>
+<line x1="562.0" y1="258.0" x2="590.0" y2="258.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="596.0" y="262.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">IN-</text>
+<line x1="710.0" y1="210.0" x2="738.0" y2="210.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="704.0" y="214.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">OUT+</text>
+<line x1="710.0" y1="258.0" x2="738.0" y2="258.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="704.0" y="262.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">OUT-</text>
+<path d="M480.0,200.0 L562.0,200.0 L562.0,210.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M562.0,258.0 L562.0,278.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="562.0" y1="278.0" x2="562.0" y2="290.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="548.0" y1="290.0" x2="576.0" y2="290.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="553.0" y1="294.0" x2="571.0" y2="294.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="558.0" y1="298.0" x2="566.0" y2="298.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M738.0,210.0 L830.0,210.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="830.0" y1="210.0" x2="830.0" y2="196.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="820.0" y1="196.0" x2="840.0" y2="196.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="830.0" y="190.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<circle cx="790.0" cy="210.0" r="3.8" fill="#c62828" stroke="none" stroke-width="1"/>
+<path d="M790.0,210.0 L790.0,240.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="790.0" y1="240.0" x2="790.0" y2="256.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="777.0" y1="256.0" x2="803.0" y2="256.0" stroke="#37474f" stroke-width="2.4"/>
+<path d="M777,268 Q790,260 803,268" stroke="#37474f" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<line x1="790.0" y1="265.0" x2="790.0" y2="280.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="772.0" y="254.0" font-size="11" font-weight="400" fill="#263238" text-anchor="middle">+</text>
+<text x="808.0" y="258.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">C2</text>
+<text x="808.0" y="273.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start">220µF</text>
+<line x1="790.0" y1="280.0" x2="790.0" y2="292.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="776.0" y1="292.0" x2="804.0" y2="292.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="781.0" y1="296.0" x2="799.0" y2="296.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="786.0" y1="300.0" x2="794.0" y2="300.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M738.0,258.0 L748.0,258.0 L748.0,318.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="748.0" y1="318.0" x2="748.0" y2="330.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="734.0" y1="330.0" x2="762.0" y2="330.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="739.0" y1="334.0" x2="757.0" y2="334.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="744.0" y1="338.0" x2="752.0" y2="338.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M188.0,238.0 L190.0,238.0 L190.0,252.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="190.0" y1="252.0" x2="190.0" y2="264.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="176.0" y1="264.0" x2="204.0" y2="264.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="181.0" y1="268.0" x2="199.0" y2="268.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="186.0" y1="272.0" x2="194.0" y2="272.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M228,266 L297,266 L305,276 L297,286 L228,286 Z" stroke="#3949ab" stroke-width="1.4" fill="#fff" stroke-linejoin="round"/>
+<text x="263.5" y="280.0" font-size="10.5" font-weight="700" fill="#3949ab" text-anchor="middle">RS485_A</text>
+<path d="M188.0,276.0 L228.0,276.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M228,304 L297,304 L305,314 L297,324 L228,324 Z" stroke="#3949ab" stroke-width="1.4" fill="#fff" stroke-linejoin="round"/>
+<text x="263.5" y="318.0" font-size="10.5" font-weight="700" fill="#3949ab" text-anchor="middle">RS485_B</text>
+<path d="M188.0,314.0 L228.0,314.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="196.0" y="356.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start">노드 쪽 연결 안 함 (차폐는 제어반 한 점 접지)</text>
+<rect x="600.0" y="355.0" width="110.0" height="50.0" rx="4" fill="#fafafa" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="655.0" y="331.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">U5</text>
+<text x="655.0" y="347.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">AMS1117-3.3</text>
+<line x1="572.0" y1="385.0" x2="600.0" y2="385.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="606.0" y="389.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">IN</text>
+<line x1="710.0" y1="385.0" x2="738.0" y2="385.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="704.0" y="389.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">OUT</text>
+<text x="655.0" y="400.0" font-size="10" font-weight="400" fill="#607d8b" text-anchor="middle">GND</text>
+<line x1="572.0" y1="385.0" x2="572.0" y2="371.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="562.0" y1="371.0" x2="582.0" y2="371.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="572.0" y="365.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<line x1="758.0" y1="385.0" x2="758.0" y2="371.0" stroke="#ef6c00" stroke-width="1.8"/>
+<line x1="748.0" y1="371.0" x2="768.0" y2="371.0" stroke="#ef6c00" stroke-width="2.4"/>
+<text x="758.0" y="365.0" font-size="12" font-weight="700" fill="#ef6c00" text-anchor="middle">+3V3</text>
+<path d="M738.0,385.0 L758.0,385.0" stroke="#ef6c00" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M655.0,405.0 L655.0,412.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="655.0" y1="412.0" x2="655.0" y2="424.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="641.0" y1="424.0" x2="669.0" y2="424.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="646.0" y1="428.0" x2="664.0" y2="428.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="651.0" y1="432.0" x2="659.0" y2="432.0" stroke="#37474f" stroke-width="1.6"/>
+<rect x="30.0" y="460.0" width="820.0" height="470.0" rx="8" fill="none" stroke="#3949ab" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="44.0" y="482.0" font-size="14" font-weight="700" fill="#3949ab" text-anchor="start">② 제어 — ATmega2560 (Mega 2560 PRO)</text>
+<rect x="430.0" y="560.0" width="230.0" height="300.0" rx="4" fill="#e8eaf6" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="545.0" y="536.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">U2</text>
+<text x="545.0" y="552.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">ATmega2560 16 MHz</text>
+<line x1="402.0" y1="590.0" x2="430.0" y2="590.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="436.0" y="594.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">5V</text>
+<line x1="402.0" y1="652.0" x2="430.0" y2="652.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="436.0" y="656.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">GND</text>
+<line x1="402.0" y1="714.0" x2="430.0" y2="714.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="436.0" y="718.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">D13</text>
+<line x1="660.0" y1="590.0" x2="688.0" y2="590.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="654.0" y="594.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">TX1 (18)</text>
+<line x1="660.0" y1="652.0" x2="688.0" y2="652.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="654.0" y="656.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">RX1 (19)</text>
+<line x1="660.0" y1="714.0" x2="688.0" y2="714.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="654.0" y="718.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">TX2 (16)</text>
+<line x1="660.0" y1="776.0" x2="688.0" y2="776.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="654.0" y="780.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">RX2 (17)</text>
+<text x="545.0" y="820.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">USB (CH340) — 업로드·점검 115200</text>
+<text x="545.0" y="840.0" font-size="10.5" font-weight="700" fill="#c62828" text-anchor="middle">VIN 사용 안 함 (24 V 금지)</text>
+<line x1="382.0" y1="590.0" x2="382.0" y2="576.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="372.0" y1="576.0" x2="392.0" y2="576.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="382.0" y="570.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<path d="M402.0,590.0 L382.0,590.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M402.0,652.0 L382.0,652.0 L382.0,662.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="382.0" y1="662.0" x2="382.0" y2="674.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="368.0" y1="674.0" x2="396.0" y2="674.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="373.0" y1="678.0" x2="391.0" y2="678.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="378.0" y1="682.0" x2="386.0" y2="682.0" stroke="#37474f" stroke-width="1.6"/>
+<rect x="250.0" y="703.0" width="60.0" height="22.0" rx="3" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="280.0" y="695.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">R2</text>
+<text x="280.0" y="740.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">1 kΩ</text>
+<path d="M402.0,714.0 L310.0,714.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M250.0,714.0 L200.0,714.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M200,703 L180,714 L200,725 Z" stroke="#37474f" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/>
+<line x1="180.0" y1="703.0" x2="180.0" y2="725.0" stroke="#37474f" stroke-width="2"/>
+<text x="190.0" y="696.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle">D2</text>
+<text x="190.0" y="742.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="middle">LED 녹</text>
+<path d="M180.0,714.0 L120.0,714.0 L120.0,734.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="120.0" y1="734.0" x2="120.0" y2="746.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="106.0" y1="746.0" x2="134.0" y2="746.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="111.0" y1="750.0" x2="129.0" y2="750.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="116.0" y1="754.0" x2="124.0" y2="754.0" stroke="#37474f" stroke-width="1.6"/>
+<rect x="880.0" y="100.0" width="890.0" height="470.0" rx="8" fill="none" stroke="#ef6c00" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="894.0" y="122.0" font-size="14" font-weight="700" fill="#ef6c00" text-anchor="start">③ 레이더 RD-03D (UART 3.3 V, 256000 bps) · 레벨 변환</text>
+<rect x="1060.0" y="190.0" width="180.0" height="200.0" rx="4" fill="#fafafa" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="1150.0" y="166.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">U3</text>
+<text x="1150.0" y="182.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">레벨 변환 BSS138</text>
+<line x1="1032.0" y1="220.0" x2="1060.0" y2="220.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="224.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">HV</text>
+<line x1="1032.0" y1="264.0" x2="1060.0" y2="264.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="268.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">GND</text>
+<line x1="1032.0" y1="308.0" x2="1060.0" y2="308.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="312.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">HV1</text>
+<line x1="1032.0" y1="352.0" x2="1060.0" y2="352.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="356.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">HV2</text>
+<line x1="1240.0" y1="220.0" x2="1268.0" y2="220.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="224.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">LV</text>
+<line x1="1240.0" y1="264.0" x2="1268.0" y2="264.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="268.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">GND </text>
+<line x1="1240.0" y1="308.0" x2="1268.0" y2="308.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="312.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">LV1</text>
+<line x1="1240.0" y1="352.0" x2="1268.0" y2="352.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="356.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">LV2</text>
+<rect x="1480.0" y="190.0" width="200.0" height="200.0" rx="4" fill="#fff3e0" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="1580.0" y="166.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">M1</text>
+<text x="1580.0" y="182.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">RD-03D 24 GHz</text>
+<line x1="1452.0" y1="220.0" x2="1480.0" y2="220.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1486.0" y="224.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">5V</text>
+<line x1="1452.0" y1="264.0" x2="1480.0" y2="264.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1486.0" y="268.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">GND</text>
+<line x1="1452.0" y1="308.0" x2="1480.0" y2="308.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1486.0" y="312.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">TX</text>
+<line x1="1452.0" y1="352.0" x2="1480.0" y2="352.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1486.0" y="356.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RX</text>
+<line x1="1012.0" y1="220.0" x2="1012.0" y2="206.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="1002.0" y1="206.0" x2="1022.0" y2="206.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="1012.0" y="200.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<path d="M1032.0,220.0 L1012.0,220.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1288.0" y1="220.0" x2="1288.0" y2="206.0" stroke="#ef6c00" stroke-width="1.8"/>
+<line x1="1278.0" y1="206.0" x2="1298.0" y2="206.0" stroke="#ef6c00" stroke-width="2.4"/>
+<text x="1288.0" y="200.0" font-size="12" font-weight="700" fill="#ef6c00" text-anchor="middle">+3V3</text>
+<path d="M1268.0,220.0 L1288.0,220.0" stroke="#ef6c00" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1032.0,264.0 L1012.0,264.0 L1012.0,272.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1012.0" y1="272.0" x2="1012.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="998.0" y1="284.0" x2="1026.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1003.0" y1="288.0" x2="1021.0" y2="288.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1008.0" y1="292.0" x2="1016.0" y2="292.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M1268.0,264.0 L1288.0,264.0 L1288.0,272.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1288.0" y1="272.0" x2="1288.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1274.0" y1="284.0" x2="1302.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1279.0" y1="288.0" x2="1297.0" y2="288.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1284.0" y1="292.0" x2="1292.0" y2="292.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1422.0" y1="220.0" x2="1422.0" y2="206.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="1412.0" y1="206.0" x2="1432.0" y2="206.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="1422.0" y="200.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<path d="M1452.0,220.0 L1422.0,220.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1452.0,264.0 L1422.0,264.0 L1422.0,272.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1422.0" y1="272.0" x2="1422.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1408.0" y1="284.0" x2="1436.0" y2="284.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1413.0" y1="288.0" x2="1431.0" y2="288.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1418.0" y1="292.0" x2="1426.0" y2="292.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M1452.0,308.0 L1380.0,308.0 L1380.0,308.0 L1268.0,308.0" stroke="#ef6c00" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1268.0,352.0 L1400.0,352.0 L1400.0,352.0 L1452.0,352.0" stroke="#ef6c00" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="1310.0" y="302.0" font-size="10.5" font-weight="400" fill="#ef6c00" text-anchor="start">레이더 TX →</text>
+<text x="1310.0" y="346.0" font-size="10.5" font-weight="400" fill="#ef6c00" text-anchor="start">→ 레이더 RX</text>
+<text x="1480.0" y="450.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">함체 앞면은 플라스틱 · 안테나 앞 금속 금지</text>
+<text x="1480.0" y="470.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">핀 배열·커넥터 피치는 실물 확인</text>
+<path d="M688.0,652.0 L730.0,652.0 L730.0,438.0 L872.0,438.0 L872.0,308.0 L1032.0,308.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M688.0,590.0 L705.0,590.0 L705.0,450.0 L864.0,450.0 L864.0,352.0 L1032.0,352.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="990.0" y="302.0" font-size="10.5" font-weight="400" fill="#3949ab" text-anchor="start">→ RX1</text>
+<text x="990.0" y="346.0" font-size="10.5" font-weight="400" fill="#3949ab" text-anchor="start">TX1 →</text>
+<text x="1060.0" y="430.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start">5 V TX1 을 레이더 RX 에 직접 연결 금지 (레이더 손상)</text>
+<rect x="880.0" y="600.0" width="890.0" height="330.0" rx="8" fill="none" stroke="#3949ab" stroke-width="1.2" opacity="1" stroke-dasharray="6 4"/>
+<text x="894.0" y="622.0" font-size="14" font-weight="700" fill="#3949ab" text-anchor="start">④ RS485 (Modbus RTU 슬레이브, 주소 7·8·9, 9600 8N1)</text>
+<rect x="1060.0" y="690.0" width="180.0" height="190.0" rx="4" fill="#e8eaf6" stroke="#37474f" stroke-width="1.8" opacity="1"/>
+<text x="1150.0" y="666.0" font-size="14" font-weight="700" fill="#263238" text-anchor="middle">U4</text>
+<text x="1150.0" y="682.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">MAX485 5 V 자동 방향</text>
+<line x1="1032.0" y1="720.0" x2="1060.0" y2="720.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="724.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">VCC</text>
+<line x1="1032.0" y1="764.0" x2="1060.0" y2="764.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="768.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">GND</text>
+<line x1="1032.0" y1="808.0" x2="1060.0" y2="808.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="812.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">RXD (RO)</text>
+<line x1="1032.0" y1="852.0" x2="1060.0" y2="852.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1066.0" y="856.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">TXD (DI)</text>
+<line x1="1240.0" y1="720.0" x2="1268.0" y2="720.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="724.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">A</text>
+<line x1="1240.0" y1="764.0" x2="1268.0" y2="764.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1234.0" y="768.0" font-size="11" font-weight="400" fill="#263238" text-anchor="end">B</text>
+<line x1="1012.0" y1="720.0" x2="1012.0" y2="706.0" stroke="#c62828" stroke-width="1.8"/>
+<line x1="1002.0" y1="706.0" x2="1022.0" y2="706.0" stroke="#c62828" stroke-width="2.4"/>
+<text x="1012.0" y="700.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="middle">+5V</text>
+<path d="M1032.0,720.0 L1012.0,720.0" stroke="#c62828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1032.0,764.0 L1012.0,764.0 L1012.0,772.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1012.0" y1="772.0" x2="1012.0" y2="784.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="998.0" y1="784.0" x2="1026.0" y2="784.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1003.0" y1="788.0" x2="1021.0" y2="788.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1008.0" y1="792.0" x2="1016.0" y2="792.0" stroke="#37474f" stroke-width="1.6"/>
+<path d="M688.0,714.0 L790.0,714.0 L790.0,852.0 L1032.0,852.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M688.0,776.0 L770.0,776.0 L770.0,808.0 L1032.0,808.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="900.0" y="846.0" font-size="10.5" font-weight="400" fill="#3949ab" text-anchor="start">TX2 →</text>
+<text x="900.0" y="802.0" font-size="10.5" font-weight="400" fill="#3949ab" text-anchor="start">← RX2</text>
+<path d="M1268.0,720.0 L1600.0,720.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1268.0,764.0 L1600.0,764.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1340.0" cy="720.0" r="3.8" fill="#3949ab" stroke="none" stroke-width="1"/>
+<circle cx="1340.0" cy="764.0" r="3.8" fill="#3949ab" stroke="none" stroke-width="1"/>
+<rect x="1316.0" y="794.0" width="48.0" height="40.0" rx="3" fill="#fff" stroke="#3949ab" stroke-width="1.6" opacity="1"/>
+<text x="1340.0" y="819.0" font-size="10" font-weight="400" fill="#263238" text-anchor="middle">SM712</text>
+<path d="M1340.0,720.0 L1330.0,720.0 L1330.0,794.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1340.0,764.0 L1350.0,764.0 L1350.0,794.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1340.0,834.0 L1340.0,848.0" stroke="#37474f" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<line x1="1340.0" y1="848.0" x2="1340.0" y2="860.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1326.0" y1="860.0" x2="1354.0" y2="860.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1331.0" y1="864.0" x2="1349.0" y2="864.0" stroke="#37474f" stroke-width="1.6"/>
+<line x1="1336.0" y1="868.0" x2="1344.0" y2="868.0" stroke="#37474f" stroke-width="1.6"/>
+<text x="1310.0" y="816.0" font-size="12" font-weight="700" fill="#263238" text-anchor="end">TVS2</text>
+<circle cx="1470.0" cy="720.0" r="3.8" fill="#3949ab" stroke="none" stroke-width="1"/>
+<circle cx="1470.0" cy="764.0" r="3.8" fill="#3949ab" stroke="none" stroke-width="1"/>
+<rect x="1484.0" y="726.0" width="22.0" height="24.0" rx="3" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="1514.0" y="736.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start"></text>
+<text x="1514.0" y="751.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start"></text>
+<text x="1514.0" y="742.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start">R1 120 Ω</text>
+<path d="M1470.0,720.0 L1495.0,720.0 L1495.0,726.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1495.0,750.0 L1495.0,760.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1495.0" cy="760.0" r="3.0" fill="#fff" stroke="#3949ab" stroke-width="1.4"/>
+<circle cx="1495.0" cy="770.0" r="3.0" fill="#fff" stroke="#3949ab" stroke-width="1.4"/>
+<text x="1514.0" y="788.0" font-size="10.5" font-weight="400" fill="#607d8b" text-anchor="start">JP1 (끝 노드만 연결)</text>
+<path d="M1470.0,764.0 L1495.0,764.0 L1495.0,770.0" stroke="#3949ab" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M1600,710 L1669,710 L1677,720 L1669,730 L1600,730 Z" stroke="#3949ab" stroke-width="1.4" fill="#fff" stroke-linejoin="round"/>
+<text x="1635.5" y="724.0" font-size="10.5" font-weight="700" fill="#3949ab" text-anchor="middle">RS485_A</text>
+<path d="M1600,754 L1669,754 L1677,764 L1669,774 L1600,774 Z" stroke="#3949ab" stroke-width="1.4" fill="#fff" stroke-linejoin="round"/>
+<text x="1635.5" y="768.0" font-size="10.5" font-weight="700" fill="#3949ab" text-anchor="middle">RS485_B</text>
+<text x="1340.0" y="900.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">RS485_A·B 이름표 = J1-3·4 와 연결 → 제어반 버스 (차폐 꼬임선)</text>
+<text x="40.0" y="968.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">1. 전원 순서: J1 +24V → F1 → D1(역전압) → TVS1·C1 → U1 → +5V (보드 5V 핀·레이더·U3 HV·U4·U5)</text>
+<text x="40.0" y="990.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">2. 레벨 변환 U3 의 LV 기준은 +3V3 (U5 또는 보드 3V3 핀). 레이더 신호선은 30 cm 이내로 짧게</text>
+<text x="40.0" y="1012.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">3. GND 는 한 점으로 모음. RS485 차폐(J1-5)는 노드 쪽 연결 안 함, 제어반 쪽만 접지</text>
+<text x="40.0" y="1034.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">4. R1(120 Ω)은 버스 맨 끝 노드만 JP1 연결. U4 모듈에 종단 저항이 달려 있으면 제거 또는 해제</text>
+<text x="40.0" y="1056.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">5. 방향 핀(DE·RE)이 있는 MAX485 모듈이면 Mega 의 빈 핀에 연결하고 펌웨어 DE_PIN 에 번호 지정</text>
+<rect x="1380.0" y="955.0" width="390.0" height="200.0" rx="0" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="1394.0" y="985.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">도면</text>
+<text x="1480.0" y="985.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">⑦ 사람 감지 노드 회로도</text>
+<text x="1394.0" y="1015.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">대상</text>
+<text x="1480.0" y="1015.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">500평 NFT 온실 · P1/P2/P3</text>
+<line x1="1380.0" y1="995.0" x2="1770.0" y2="995.0" stroke="#cfd8dc" stroke-width="1"/>
+<text x="1394.0" y="1045.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">MCU</text>
+<text x="1480.0" y="1045.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">ATmega2560 16 MHz</text>
+<line x1="1380.0" y1="1025.0" x2="1770.0" y2="1025.0" stroke="#cfd8dc" stroke-width="1"/>
+<text x="1394.0" y="1075.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">펌웨어</text>
+<text x="1480.0" y="1075.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">firmware/rd03d_node v1.0.0</text>
+<line x1="1380.0" y1="1055.0" x2="1770.0" y2="1055.0" stroke="#cfd8dc" stroke-width="1"/>
+<text x="1394.0" y="1105.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">부품표</text>
+<text x="1480.0" y="1105.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">RD-03D_node_partlist.xlsx</text>
+<line x1="1380.0" y1="1085.0" x2="1770.0" y2="1085.0" stroke="#cfd8dc" stroke-width="1"/>
+<text x="1394.0" y="1135.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start">비고</text>
+<text x="1480.0" y="1135.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">시범용 — 실물 시험 후 확정</text>
+<line x1="1380.0" y1="1115.0" x2="1770.0" y2="1115.0" stroke="#cfd8dc" stroke-width="1"/>
+</svg>

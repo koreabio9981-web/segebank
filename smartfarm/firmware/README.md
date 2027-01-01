@@ -29,6 +29,8 @@ PC 프로그램(`app/presence.py`)이 이 값으로 다음 네 가지를 처리�
 
 ## 2. 배선
 
+회로도: [`docs/layout/7_node_schematic.png`](../docs/layout/7_node_schematic.png) (도면 ⑦) · 기술자료 1권·소스 묶음: `docs/node_pack/` (`python docs/make_node_pack.py` 로 다시 생성)
+
 조립용 부품 목록(부품 기호·배선표·조립 점검 순서): [`docs/bom/RD-03D_node_partlist.xlsx`](../docs/bom/RD-03D_node_partlist.xlsx)
 
 | RD-03D | 연결 | Mega 2560 |

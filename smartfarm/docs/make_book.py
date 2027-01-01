@@ -3,7 +3,7 @@
     python docs/make_book.py    → docs/SmartFarm_설계서_통합본.pdf
 
 구성: 표지 · 목차 · 1부 시스템 개요·운영(README) · 2부 제어반 설계서(CONTROL_PANEL.md)
-      · 3부 설비 도면 ①~⑥ · 4부 품목 리스트(제어반·RD-03D) · 부록 GAP 기록 양식 견본
+      · 3부 설비 도면 ①~⑦ · 4부 품목 리스트(제어반·RD-03D) · 부록 GAP 기록 양식 견본
 필요: pandoc, node + playwright(크로미움), LibreOffice(품목 리스트 PDF 갱신), pypdf, reportlab.
 원본 문서를 고친 뒤 이 스크립트만 다시 실행하면 통합본이 갱신된다.
 """
@@ -31,6 +31,7 @@ DRAWINGS = [
     ("layout/4_panel_door.png", "④ 제어반 문짝 배치도"),
     ("layout/5_panel_inside.png", "⑤ 제어반 내부 배치도"),
     ("layout/6_power_circuit.png", "⑥ 동력 단선도 + 제어 회로"),
+    ("layout/7_node_schematic.png", "⑦ 사람 감지 노드 회로도"),
 ]
 BOMS = [("bom/CP-1_panel_BOM.xlsx", "제어반 CP-1 품목 리스트"),
         ("bom/RD-03D_pilot_BOM.xlsx", "RD-03D 사람 감지 시범 설치 품목 리스트"),
