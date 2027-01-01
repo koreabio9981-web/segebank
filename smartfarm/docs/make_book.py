@@ -33,7 +33,8 @@ DRAWINGS = [
     ("layout/6_power_circuit.png", "⑥ 동력 단선도 + 제어 회로"),
 ]
 BOMS = [("bom/CP-1_panel_BOM.xlsx", "제어반 CP-1 품목 리스트"),
-        ("bom/RD-03D_pilot_BOM.xlsx", "RD-03D 사람 감지 시범 설치 품목 리스트")]
+        ("bom/RD-03D_pilot_BOM.xlsx", "RD-03D 사람 감지 시범 설치 품목 리스트"),
+        ("bom/RD-03D_node_partlist.xlsx", "사람 감지 노드 파트 리스트 (조립용)")]
 
 CSS = """
 @page { size: A4; margin: 16mm 14mm 16mm; }

@@ -29,6 +29,8 @@ PC 프로그램(`app/presence.py`)이 이 값으로 다음 네 가지를 처리�
 
 ## 2. 배선
 
+조립용 부품 목록(부품 기호·배선표·조립 점검 순서): [`docs/bom/RD-03D_node_partlist.xlsx`](../docs/bom/RD-03D_node_partlist.xlsx)
+
 | RD-03D | 연결 | Mega 2560 |
 |---|---|---|
 | 5V | DC-DC 5V | 5V 핀 (**VIN 에 24 V 금지**) |
