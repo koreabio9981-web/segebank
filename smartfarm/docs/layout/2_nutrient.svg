@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="860" viewBox="0 0 1600 860" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#263238"/></marker><marker id="sup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e88e5"/></marker><marker id="ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00897b"/></marker><marker id="fog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker><marker id="pwr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker><marker id="rs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3949ab"/></marker><marker id="rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d4c41"/></marker><marker id="air" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#546e7a"/></marker></defs>
+<rect x="0.0" y="0.0" width="1600.0" height="860.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<text x="32.0" y="44.0" font-size="24" font-weight="700" fill="#263238" text-anchor="start">② 양액 배관 흐름도 — NFT 순환식 (500평, 거터 120개)</text>
+<text x="32.0" y="70.0" font-size="14" font-weight="400" fill="#607d8b" text-anchor="start">괄호 안 = 제어 신호 (릴레이 주소-채널 / RS485 주소) · config/config.yaml 의 modbus 설정과 같음</text>
+<rect x="40.0" y="150.0" width="150.0" height="60.0" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="115.0" y="179.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">원수</text>
+<text x="115.0" y="198.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">지하수·상수</text>
+<rect x="250.0" y="150.0" width="130.0" height="60.0" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="315.0" y="179.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">필터</text>
+<text x="315.0" y="198.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">100 mesh</text>
+<rect x="440.0" y="140.0" width="170.0" height="80.0" rx="6" fill="#fff" stroke="#1e88e5" stroke-width="1.6" opacity="1"/>
+<text x="525.0" y="179.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">원수 보충 밸브</text>
+<text x="525.0" y="198.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">40 L/min (릴레이 11-1)</text>
+<path d="M190,180 L250,180" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<path d="M380,180 L440,180" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<rect x="440.0" y="260.0" width="170.0" height="70.0" rx="6" fill="#fff" stroke="#8e24aa" stroke-width="1.6" opacity="1"/>
+<text x="525.0" y="294.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">포그 고압 펌프</text>
+<text x="525.0" y="313.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 10-3)</text>
+<rect x="680.0" y="260.0" width="210.0" height="70.0" rx="6" fill="#fff" stroke="#8e24aa" stroke-width="1.6" opacity="1"/>
+<text x="785.0" y="294.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">포그 노즐 라인</text>
+<text x="785.0" y="313.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">5줄 · 노즐 약 100개</text>
+<path d="M315,210 L315,295 L440,295" stroke="#8e24aa" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#fog)"/>
+<path d="M610,295 L680,295" stroke="#8e24aa" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#fog)"/>
+<rect x="700.0" y="420.0" width="260.0" height="250.0" rx="10" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2.5" opacity="1"/>
+<text x="830.0" y="450.0" font-size="16" font-weight="700" fill="#263238" text-anchor="middle">양액 탱크 3,000 L</text>
+<line x1="700.0" y1="465.0" x2="770.0" y2="465.0" stroke="#607d8b" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="782.0" cy="465.0" r="6.0" fill="#fff" stroke="#fb8c00" stroke-width="1.8"/>
+<text x="794.0" y="469.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">만수위 H (95%)</text>
+<line x1="700.0" y1="540.0" x2="770.0" y2="540.0" stroke="#607d8b" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="782.0" cy="540.0" r="6.0" fill="#fff" stroke="#fb8c00" stroke-width="1.8"/>
+<text x="794.0" y="544.0" font-size="11" font-weight="400" fill="#263238" text-anchor="start">보충 L (60%)</text>
+<line x1="700.0" y1="632.5" x2="770.0" y2="632.5" stroke="#607d8b" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="782.0" cy="632.5" r="6.0" fill="#fff" stroke="#fb8c00" stroke-width="1.8"/>
+<text x="794.0" y="636.5" font-size="11" font-weight="400" fill="#263238" text-anchor="start">최저 LL (15%)</text>
+<text x="710.0" y="656.0" font-size="11" font-weight="400" fill="#fb8c00" text-anchor="start">플로트 3개 → RS485 주소 3</text>
+<rect x="878.0" y="512.0" width="74.0" height="60.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="1.6" opacity="1"/>
+<text x="915.0" y="541.0" font-size="11" font-weight="600" fill="#263238" text-anchor="middle">EC·pH·수온</text>
+<text x="915.0" y="560.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">주소 2</text>
+<path d="M610,180 L925,180 L925,420" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<text x="935.0" y="300.0" font-size="11" font-weight="400" fill="#1e88e5" text-anchor="start">보충수</text>
+<rect x="60.0" y="380.0" width="140.0" height="60.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="130.0" y="409.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">A 원액</text>
+<text x="130.0" y="428.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">500 L</text>
+<rect x="270.0" y="385.0" width="170.0" height="50.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="355.0" y="409.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">도징 펌프</text>
+<text x="355.0" y="428.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 10-4)</text>
+<path d="M200,410 L270,410" stroke="#6d4c41" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#rel)"/>
+<path d="M440,410 L560,410 L560,540 L700,540" stroke="#6d4c41" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#rel)"/>
+<rect x="60.0" y="470.0" width="140.0" height="60.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="130.0" y="499.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">B 원액</text>
+<text x="130.0" y="518.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">500 L</text>
+<rect x="270.0" y="475.0" width="170.0" height="50.0" rx="6" fill="#fff" stroke="#6d4c41" stroke-width="1.6" opacity="1"/>
+<text x="355.0" y="499.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">도징 펌프</text>
+<text x="355.0" y="518.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 10-5)</text>
+<path d="M200,500 L270,500" stroke="#6d4c41" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#rel)"/>
+<path d="M440,500 L560,500" stroke="#6d4c41" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<rect x="60.0" y="560.0" width="140.0" height="60.0" rx="6" fill="#fff" stroke="#8e24aa" stroke-width="1.6" opacity="1"/>
+<text x="130.0" y="589.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">산 (pH↓)</text>
+<text x="130.0" y="608.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">100 L</text>
+<rect x="270.0" y="565.0" width="170.0" height="50.0" rx="6" fill="#fff" stroke="#8e24aa" stroke-width="1.6" opacity="1"/>
+<text x="355.0" y="589.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">도징 펌프</text>
+<text x="355.0" y="608.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 10-6)</text>
+<path d="M200,590 L270,590" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#rel)"/>
+<path d="M440,590 L560,590" stroke="#8e24aa" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<rect x="60.0" y="650.0" width="140.0" height="60.0" rx="6" fill="#fff" stroke="#607d8b" stroke-width="1.6" opacity="1"/>
+<text x="130.0" y="679.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">알칼리 (pH↑)</text>
+<text x="130.0" y="698.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">100 L</text>
+<rect x="270.0" y="655.0" width="170.0" height="50.0" rx="6" fill="#fff" stroke="#607d8b" stroke-width="1.6" opacity="1"/>
+<text x="355.0" y="679.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">도징 펌프</text>
+<text x="355.0" y="698.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 10-7)</text>
+<path d="M200,680 L270,680" stroke="#607d8b" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#rel)"/>
+<path d="M440,680 L560,680" stroke="#607d8b" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<line x1="560.0" y1="410.0" x2="560.0" y2="680.0" stroke="#6d4c41" stroke-width="2"/>
+<text x="470.0" y="720.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">A·B 는 따로 투입 (침전 방지)</text>
+<text x="470.0" y="738.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start">투입 후 5분 교반 대기 → 재측정</text>
+<rect x="720.0" y="720.0" width="220.0" height="60.0" rx="6" fill="#fff" stroke="#00acc1" stroke-width="1.6" opacity="1"/>
+<text x="830.0" y="749.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">칠러 / 수온 히터</text>
+<text x="830.0" y="768.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 11-2 / 11-3)</text>
+<path d="M760,670 L760,720" stroke="#00acc1" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M900,720 L900,670" stroke="#00acc1" stroke-width="2" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<rect x="1040.0" y="470.0" width="160.0" height="70.0" rx="6" fill="#fff" stroke="#1e88e5" stroke-width="1.6" opacity="1"/>
+<text x="1120.0" y="504.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">순환 펌프 1.5 kW</text>
+<text x="1120.0" y="523.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">(릴레이 11-0, b접점)</text>
+<rect x="1260.0" y="470.0" width="130.0" height="70.0" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="1325.0" y="504.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">필터</text>
+<text x="1325.0" y="523.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">디스크 120 mesh</text>
+<rect x="1260.0" y="340.0" width="130.0" height="70.0" rx="6" fill="#fff" stroke="#fb8c00" stroke-width="1.6" opacity="1"/>
+<text x="1325.0" y="374.0" font-size="12" font-weight="600" fill="#263238" text-anchor="middle">유량계</text>
+<text x="1325.0" y="393.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">주소 3 · 기준 126 L/min</text>
+<rect x="1240.0" y="180.0" width="300.0" height="90.0" rx="6" fill="#fff" stroke="#37474f" stroke-width="1.6" opacity="1"/>
+<text x="1390.0" y="224.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">공급 헤더 3곳 → NFT 거터 120개</text>
+<text x="1390.0" y="243.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">거터당 1.5 L/min · 합계 180 L/min</text>
+<rect x="1240.0" y="640.0" width="300.0" height="80.0" rx="6" fill="#fff" stroke="#00897b" stroke-width="1.6" opacity="1"/>
+<text x="1390.0" y="679.0" font-size="13" font-weight="600" fill="#263238" text-anchor="middle">회수 홈통 → 회수관</text>
+<text x="1390.0" y="698.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="middle">경사 1~2% 자연 낙하</text>
+<path d="M960,505 L1040,505" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<path d="M1200,505 L1260,505" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<path d="M1325,470 L1325,410" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<path d="M1325,340 L1325,270" stroke="#1e88e5" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#sup)"/>
+<path d="M1500,270 L1500,640" stroke="#00897b" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#ret)"/>
+<text x="1510.0" y="460.0" font-size="12" font-weight="400" fill="#00897b" text-anchor="start" transform="rotate(90 1510.0 460.0)">베드 통과</text>
+<path d="M1240,680 L920,680 L920,670" stroke="#00897b" stroke-width="3" fill="none" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#ret)"/>
+<text x="1080.0" y="700.0" font-size="12" font-weight="400" fill="#00897b" text-anchor="start">회수 양액</text>
+<rect x="1040.0" y="760.0" width="520.0" height="70.0" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5" opacity="1"/>
+<text x="1060.0" y="788.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start">별도 안전 회로 (제어 PC 고장 대비)</text>
+<text x="1060.0" y="810.0" font-size="12" font-weight="400" fill="#263238" text-anchor="start">유량 스위치 → 경광등·부저 직결 / 최저 수위 플로트 → 순환펌프 전원 차단</text>
+<text x="40.0" y="800.0" font-size="12" font-weight="400" fill="#607d8b" text-anchor="start">※ 파란 실선 = 양액·원수, 청록 점선 = 회수, 보라 = 포그·산, 갈색 = 원액</text>
+</svg>
