@@ -5,13 +5,16 @@ import argparse
 import logging
 import os
 import time
+from datetime import datetime, timedelta
 
 import yaml
 
 from . import psychro
 from .controller import ClimateController
 from .drivers import ModbusDriver, SimDriver
+from .journal import KST, JournalStore
 from .nutrient import NutrientController
+from .presence import PresenceMonitor, sprays_from_journal
 from .settings_store import SettingsStore, apply_profile
 from .storage import Storage
 
@@ -35,7 +38,7 @@ def load_profile(settings: SettingsStore | None, base: dict, zone: str):
     return apply_profile(base, profile), profile
 
 
-ALARM_PREFIXES = ("고온", "저온", "센서", "강풍", "적설", "천창 리밋")   # 경보등을 켜는 환경 경보
+ALARM_PREFIXES = ("고온", "저온", "센서", "강풍", "적설", "천창 리밋", "야간 침입", "농약 재출입")   # 경보등을 켜는 환경 경보
 CRITICAL_CLIMATE = ("고온", "저온", "강풍", "적설")          # 시뮬레이션 알람 등급 (센서는 실제 장비만)
 
 
@@ -70,6 +73,11 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
     interval = cfg["interval_sec"]
     nutrient_every = max(1, int(cfg["nutrient"]["interval_sec"] / interval))
     stale_limit = cfg["climate"]["sensor_stale_cycles"]
+
+    pcfg = cfg.get("presence") or {}
+    presence = PresenceMonitor(pcfg) if pcfg.get("enabled") else None
+    journal = JournalStore(db_path) if (presence and db_path) else None
+    sprays, sprays_at = [], -1e9
 
     fails, cycle = 0, 0
     climate_alarm = nutrient_critical = False
@@ -112,7 +120,26 @@ def run(cfg: dict, max_cycles: int | None = None) -> None:
                 limits = driver.read_limits()
             except Exception as e:             # 리밋 입력 실패 → 시간으로만 위치 추정
                 log.error("창 리밋 입력 읽기 오류: %s", e)
-            decision = climate.step(air, sensor_ok=air is not None, weather=weather, limits=limits)
+            pstate = None
+            if presence:
+                try:
+                    wall = time.time()
+                    if journal and wall - sprays_at > 60:         # 농약 살포 기록은 1분마다 다시 읽음
+                        since = (datetime.fromtimestamp(wall, KST).date() - timedelta(days=31)).isoformat()
+                        sprays = sprays_from_journal(journal.list(zone, start=since, kind="pesticide"),
+                                                     float(pcfg.get("reentry_hours", 24)))
+                        sprays_at = wall
+                    readings = driver.read_presence()
+                    if readings is not None:           # None = 노드 없는 드라이버(시뮬레이션)
+                        pstate = presence.update(readings, wall, sprays)
+                except Exception as e:             # 사람 감지 문제로 환경 제어가 멈추면 안 됨
+                    log.error("사람 감지 처리 오류: %s", e)
+            decision = climate.step(air, sensor_ok=air is not None, weather=weather, limits=limits,
+                                    paused=pstate.paused if pstate else None,
+                                    urgent_max_pause=float(pcfg.get("urgent_max_pause_sec", 120)))
+            if pstate:
+                decision.alarms += pstate.alarms
+                store.write("presence", pstate.fields, {"zone": zone})
             climate_alarm = any(a.startswith(ALARM_PREFIXES) for a in decision.alarms)
             last_solar = (decision.weather or {}).get("solar")
             try:

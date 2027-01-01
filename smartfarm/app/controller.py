@@ -121,6 +121,7 @@ class ClimateController:
         self._humid_until = -1e9
         self._t_vent: float | None = None
         self._t_last = 0.0
+        self._paused: dict[str, float] = {}
 
         v = cfg.get("vents") or {}
         self.vents: dict[str, Vent] = {}
@@ -150,6 +151,17 @@ class ClimateController:
         self.cfg["setpoints"] = dict(sp)
 
     # ------------------------------------------------------------------
+    def _hold(self, name: str, urgent: bool, urgent_max: float, reasons: list, alarms: list | None) -> bool:
+        """사람 감지로 이 창·커튼을 멈춰야 하는지."""
+        if name not in self._paused:
+            return False
+        if urgent and self._paused[name] >= urgent_max:
+            if alarms is not None:
+                alarms.append(f"사람 감지 중이지만 비·강풍으로 {VENT_LABELS.get(name, name)} 닫음 — 현장 주의")
+            return False
+        reasons.append(f"사람 감지 → {VENT_LABELS.get(name, name)} 일시정지")
+        return True
+
     def safe_state(self, why: str) -> Decision:
         now = self.clock()
         safe = self.cfg["safe_state"]
@@ -163,11 +175,15 @@ class ClimateController:
         return Decision(self._outputs(), [f"안전 상태: {why}"], [why], self._positions())
 
     def step(self, air: AirState | None, sensor_ok: bool = True,
-             weather: dict | None = None, limits: dict | None = None) -> Decision:
+             weather: dict | None = None, limits: dict | None = None,
+             paused: dict[str, float] | None = None, urgent_max_pause: float = 120.0) -> Decision:
         """weather: 기상대 원시 값 {"wind", "wind_dir", "rain", "rain_mm", "solar", "snow_cm", ...}
         (없으면 None → 온도·습도로만 제어).
-        limits: 창 리밋 스위치 {"roof": ([열림 4개], [닫힘 4개])} (없으면 시간으로만 위치 추정)."""
+        limits: 창 리밋 스위치 {"roof": ([열림 4개], [닫힘 4개])} (없으면 시간으로만 위치 추정).
+        paused: 사람 감지로 멈출 창·커튼 {"side_a": 멈춘 지 초} (app/presence.py).
+          비·강풍 닫힘(급함)은 urgent_max_pause 초까지만 기다리고 닫는다."""
         limits = limits or {}
+        self._paused = paused or {}
         wx = self.wx.update(weather, self.shade.pos if self.shade else 0.0)
         # 육묘 관수는 환경 센서와 무관하게 계속 (일사계만 사용)
         self._irr_out, irr_reasons = self.irr.step(self.wx.clock(), (wx or {}).get("solar"))
@@ -251,6 +267,9 @@ class ClimateController:
                 round(self._t_vent, 2), sp, v, humid_vent=humid_roof, heating=want_heat, weather=wx)
             reasons += vr
             for name, vent in self.vents.items():
+                if self._hold(name, vent_blocked, urgent_max_pause, reasons, alarms):
+                    vent.stop(now)
+                    continue
                 vent.update(targets.get(name, 0.0), now, urgent=vent_blocked, limits=limits.get(name))
             # 과습 환기는 천창으로. 비·바람으로 창을 못 열 때만 배기팬
             if humid_vent and vent_blocked:
@@ -375,6 +394,9 @@ class ClimateController:
                 why = (f"광량 {p:.0f} ≥ {sh['ppfd_on']}" if p >= sh["ppfd_on"] else
                        f"고온 {air.temp}℃ + 광량 {p:.0f}" if hot else f"누적광량 {dli:.1f} ≥ {sh['dli_cap']} mol")
                 reasons.append(f"차광커튼 {target:.0f}%: {why}")
+        if self._hold("shade", False, 0.0, reasons, None):
+            self.shade.stop(now)
+            return
         self.shade.update(target, now)
 
     def _outputs(self) -> dict[str, bool]:

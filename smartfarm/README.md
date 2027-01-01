@@ -189,6 +189,20 @@ INFLUX_URL=http://localhost:8086 INFLUX_TOKEN=... python -m app.simulate --hours
 
 ![평면 배치도](docs/layout/1_plan.png)
 
+## 2-4-1. 사람 감지 (RD-03D + ATmega2560 노드, `firmware/`)
+
+RS485 버스에 사람 감지 노드(Modbus 주소 7·8·9)를 달면 `app/presence.py` 가 다음을 처리한다 (설정: `config.yaml` 의 `presence`).
+
+| 역할 | 동작 |
+|---|---|
+| guard (측창 통로) | 사람이 있으면 지정한 창·커튼을 멈춤. 10분 넘게 멈추면 알림. 비·강풍 닫힘은 최대 2분만 기다렸다가 닫음 |
+| reentry (출입구·약제창고) | 영농일지 농약 살포 기록(살포 시각·재출입 제한 시간, 비우면 24시간) 안에 사람이 들어오면 '농약 재출입 경고' + 경보등 |
+| night (출입구·약제창고) | 22:00–05:00 에 감지되면 '야간 침입 감지' + 경보등 |
+| 공통 | 노드별 체류 시간을 InfluxDB `presence` 에 기록 → 영농일지 자동 요약에 '작업자 체류(분)' 표시. 노드 고장은 경고만 내고 장비는 멈추지 않음 |
+
+레이더는 안전 장치가 아니므로 비상정지·리밋 스위치를 대신하지 않는다. 정지한 물체(장애물)는 감지하지 못한다.
+배선·레지스터 표·빌드 방법: [`firmware/README.md`](firmware/README.md), 품목: `docs/bom/RD-03D_pilot_BOM.xlsx`.
+
 ## 2-5. 문서 통합본 (PDF 1권)
 
 `docs/SmartFarm_설계서_통합본.pdf` — 표지·목차 + 시스템 개요(이 문서) + 제어반 설계서 + 도면 ①~⑥ + 품목 리스트 2종 + GAP 양식 견본.

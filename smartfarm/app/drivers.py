@@ -49,6 +49,9 @@ class SimDriver:
     def read_limits(self) -> dict | None:
         return None          # 시뮬레이션은 리밋 입력 없음 → 시간으로 위치 추정
 
+    def read_presence(self) -> dict | None:
+        return None          # 시뮬레이션은 사람 감지 노드 없음
+
     def keepalive(self) -> None:
         pass
 
@@ -64,6 +67,7 @@ class ModbusDriver:
 
         m = cfg["modbus"]
         self.m = m
+        self.presence = cfg.get("presence") or {}
         if m["mode"] == "rtu":
             self.client = ModbusSerialClient(port=m["port"], baudrate=m["baudrate"],
                                              parity=m.get("parity", "N"), stopbits=1,
@@ -197,6 +201,25 @@ class ModbusDriver:
                 continue
             out[vent] = (opened, closed)
         return out or None
+
+    def read_presence(self) -> dict | None:
+        """사람 감지 노드(presence.nodes) 레지스터 0–3 읽기 → {이름: {ok, present, count, nearest_cm}}.
+        통신 실패·레이더 이상이면 ok=False (판단부가 '센서 이상' 경고만 내고 장비는 멈추지 않음)."""
+        p = self.presence if hasattr(self, "presence") else None
+        if not p or not p.get("enabled"):
+            return None
+        out = {}
+        for n in p.get("nodes") or []:
+            try:
+                rr = self._call(self.client.read_holding_registers, 0, count=4, unit=n["unit"])
+                if rr.isError():
+                    raise RuntimeError(rr)
+                st, cnt, near, _sec = rr.registers[:4]
+                out[n["name"]] = {"ok": bool(st & 2), "present": bool(st & 1), "count": cnt, "nearest_cm": near}
+            except Exception as e:
+                log.warning("사람 감지 노드 %s(주소 %s) 읽기 실패: %s", n["name"], n.get("unit"), e)
+                out[n["name"]] = {"ok": False}
+        return out
 
     def _read_bit(self, spec: dict) -> bool | None:
         """디지털 입력 1점. fc: di(기본, 기능코드 02) 또는 hr(보유 레지스터 0/1)."""

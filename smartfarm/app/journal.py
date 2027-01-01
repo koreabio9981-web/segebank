@@ -74,6 +74,8 @@ class Entry(BaseModel):
     phi_days: int | None = Field(None, ge=0, le=365)   # 안전사용기준: 수확 ○일 전까지 사용
     max_uses: int | None = Field(None, ge=1, le=50)    # 안전사용기준: 최대 ○회
     registered: bool = True                           # 해당 작물 등록 약제
+    spray_time: str = Field("", pattern=r"^$|^([01]\d|2[0-3]):[0-5]\d$")   # 살포 시각 HH:MM (재출입 경고용)
+    reentry_hours: float | None = Field(None, ge=0, le=720)  # 재출입 제한 시간 (비우면 설정 기본값)
     protective: bool = True                           # 보호구 착용
     # 비료·양액 원료
     amount_kg: float | None = Field(None, ge=0, le=100_000)
@@ -354,6 +356,20 @@ SERIES = {   # 측정 → (필드, 5분 집계 함수)
 ON_HOURS = {"heater": "난방", "cooler": "냉방", "fan": "배기팬", "fog": "포그", "circulation": "NFT 순환"}
 
 
+def presence_nodes() -> list[tuple[str, str]]:
+    """사람 감지 노드 (이름, 표시 이름) — 제어 설정 파일(config.yaml 의 presence)에서 읽음. 없으면 []."""
+    path = os.getenv("SMARTFARM_CONFIG", "config/config.yaml")
+    try:
+        import yaml
+        with open(path, encoding="utf-8") as f:
+            p = (yaml.safe_load(f) or {}).get("presence") or {}
+    except (OSError, ValueError):
+        return []
+    if not p.get("enabled"):
+        return []
+    return [(n["name"], n.get("label") or n["name"]) for n in p.get("nodes") or []]
+
+
 def day_range(day: str) -> tuple[datetime, datetime]:
     d = Date.fromisoformat(day)
     start = datetime(d.year, d.month, d.day, tzinfo=KST)
@@ -396,10 +412,13 @@ def rising_edges(xs: list[float]) -> int:
     return sum(1 for a, b in zip([0.0] + xs, xs) if b > 0 and a == 0)
 
 
-def summarize(reader, day: str, zone: str) -> dict:
-    """하루 자동 요약. reader 는 series()·alarms() 를 가진 객체 (시험에서는 가짜)."""
+def summarize(reader, day: str, zone: str, nodes: list[tuple[str, str]] | None = None) -> dict:
+    """하루 자동 요약. reader 는 series()·alarms() 를 가진 객체 (시험에서는 가짜).
+    nodes: 사람 감지 노드 [(이름, 표시 이름)] — 없으면 설정 파일에서 읽음."""
     start, stop = day_range(day)
     data = {m: reader.series(start, stop, zone, m, fs, fn) for m, (fs, fn) in SERIES.items()}
+    nodes = presence_nodes() if nodes is None else nodes
+    pres = reader.series(start, stop, zone, "presence", [f"{n}_present" for n, _ in nodes], "mean") if nodes else {}
 
     def st(m, f, nd=1):
         xs = data[m].get(f) or []
@@ -429,6 +448,9 @@ def summarize(reader, day: str, zone: str) -> dict:
         if data["vent"].get("shade") else None,
         "roof_mean": st("vent", "roof", 0),
         "dosing_sec": dose,
+        # 사람 감지 노드별 체류 시간(분): 5분 칸의 '사람 있음' 비율 합
+        "presence_min": {label: round(sum(pres.get(f"{n}_present") or []) * 5) for n, label in nodes
+                         if pres.get(f"{n}_present")},
         "alarms": reader.alarms(start, stop, zone),
     }
     out["has_data"] = bool(hours) or any(out[k] is not None for k in ("temp", "ec", "t_out", "solar_j_cm2", "dli"))

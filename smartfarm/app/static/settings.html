@@ -411,6 +411,8 @@ const JF = {
               F("area_m2","살포 면적","㎡",{type:"number"}),
               F("phi_days","수확 ○일 전까지 사용","일",{type:"number"}),
               F("max_uses","최대 사용 횟수","회",{type:"number"}),
+              F("spray_time","살포 시각","",{type:"time"}),
+              F("reentry_hours","재출입 제한 (비우면 기본값)","시간",{type:"number"}),
               F("registered","해당 작물 등록 약제",""  ,{type:"check", def:true}),
               F("protective","보호구 착용","",{type:"check", def:true})],
   fertilizer: [F("product","제품명 (질산칼슘 등)"), F("amount_kg","사용량","kg",{type:"number"}),
@@ -480,7 +482,8 @@ function renderSum(s) {
     ${st(`${al.critical || 0} / ${al.warning || 0}`, "알람 긴급 / 주의")}
   </div>
   <p class="note">가동 시간: ${Object.entries(s.on_hours || {}).map(([k, v]) => `${k} ${fmt(v)}h`).join(" · ") || "-"}
-  ${s.shade_hours != null ? ` · 차광 ${fmt(s.shade_hours)}h` : ""}${s.roof_mean ? ` · 천창 평균 ${fmt(s.roof_mean.mean, 0)}%` : ""}${s.wind_max != null ? ` · 최대 풍속 ${fmt(s.wind_max)} m/s` : ""}</p>`;
+  ${s.shade_hours != null ? ` · 차광 ${fmt(s.shade_hours)}h` : ""}${s.roof_mean ? ` · 천창 평균 ${fmt(s.roof_mean.mean, 0)}%` : ""}${s.wind_max != null ? ` · 최대 풍속 ${fmt(s.wind_max)} m/s` : ""}</p>
+  ${Object.keys(s.presence_min || {}).length ? `<p class="note">작업자 체류(사람 감지): ${Object.entries(s.presence_min).map(([k, v]) => `${esc(k)} ${v}분`).join(" · ")}</p>` : ""}`;
 }
 function jSub(x) {
   return {planting: `${x.crop} ${x.variety || ""} ${x.plants ? fmt(x.plants, 0) + "주" : ""}`,

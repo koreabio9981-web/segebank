@@ -141,6 +141,20 @@ nutrient:
     water_temp_alarm_low: 12.0
 
 # driver: modbus 일 때 사용 — 실제 장비 사양서의 레지스터 번호로 바꾸세요
+# 사람 감지 노드 (ATmega2560 + RD-03D, Modbus 슬레이브 — firmware/rd03d_node). 없으면 enabled: false
+# 레이더는 안전 장치가 아님: 비상정지·리밋 스위치를 대신하지 않고 '알림·일시정지 보조'로만 사용
+presence:
+  enabled: true
+  nodes:
+    - {name: p1, label: 출입구, unit: 7, roles: [reentry, night]}
+    - {name: p2, label: 측창 통로, unit: 8, vents: [side_a, side_b], roles: [guard]}
+    - {name: p3, label: 약제창고·육묘장, unit: 9, roles: [reentry, night]}
+  pause_alarm_sec: 600        # 사람 때문에 창을 이만큼 넘게 멈추면 알림
+  urgent_max_pause_sec: 120   # 비·강풍 닫힘은 사람이 있어도 최대 이만큼만 기다렸다가 닫음
+  reentry_hours: 24           # 살포 기록에 재출입 제한 시간이 없을 때 기본값 (약제 라벨 확인)
+  night: {start: "22:00", end: "05:00"}
+  night_armed: true           # 야간 침입 알림 켜기
+
 modbus:
   mode: rtu                  # rtu | tcp
   port: /dev/ttyUSB0

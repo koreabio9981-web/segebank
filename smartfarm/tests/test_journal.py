@@ -36,7 +36,8 @@ class FakeReader:
             "dosing": {"a": [2.0] * 10},
             "vent": {"shade": [0.0] * 144 + [100.0] * 36 + [0.0] * 108, "roof": [20.0] * n},
         }
-        return {f: v for f, v in data[meas].items() if f in fields}
+        data["presence"] = {"p1_present": [1.0] * 6 + [0.5] * 2 + [0.0] * 280}
+        return {f: v for f, v in data.get(meas, {}).items() if f in fields}
 
     def alarms(self, start, stop, zone):
         return {} if self.empty else {"warning": 2}
@@ -122,6 +123,7 @@ def test_daily_summary_from_measurements(client):
     assert s["rain_mm"] == 3.5 and s["wind_max"] == 9.5
     assert s["alarms"] == {"warning": 2}
     assert s["shade_hours"] == 3.0 and s["roof_mean"]["mean"] == 20
+    assert s["presence_min"] == {"출입구": 35}          # 5분 칸 6개 + 절반 2개 = 35분
     # 지난 날짜는 저장해 두고 다시 계산하지 않음
     client.app.state.journal_reader = FakeReader(empty=True)
     again = client.get("/api/journal-summary", params={"date": "2026-11-10", "zone": "zone1"}).json()
